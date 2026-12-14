@@ -90,7 +90,7 @@
     }
   ];
 
-  var SUGGEST = ['penalty.html', 'index.html#special', 'index.html#calc', 'msds.html', 'inspection.html', 'hazard-cycle.html'];
+  var SUGGEST = ['penalty.html', 'special-education.html', 'accident-rate.html', 'msds.html', 'inspection.html', 'hazard-cycle.html'];
 
   function norm(s) {
     return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();

@@ -25,7 +25,7 @@
   <meta name="twitter:description" content="업종과 상시근로자 수(건설은 공사금액)를 넣으면 산업안전보건법 시행령 별표 2·3·5 기준으로 안전보건관리책임자·관리감독자·안전관리자·보건관리자·안전보건관리담당자 선임 대상과 인원, 전담 여부, 위탁 대행 가능 여부를 판정합니다.">
   <meta name="twitter:image" content="https://safetytools.app/assets/og-image.png?v=3">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.4">
+  <link rel="stylesheet" href="assets/style.css?v=3.5">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -58,18 +58,15 @@
       </div>
     </div>
     <nav class="nav-tabs" aria-label="주 메뉴">
-      <a href="index.html#about">ℹ️ 소개·안내</a>
-      <a href="accident-rate.html">📊 재해율 계산기</a>
-      <a href="appointment.html" class="active" aria-current="page">📋 관리자 선임 진단</a>
-      <a href="special-education.html">🎓 특별안전교육</a>
-      <a href="penalty.html">🧮 과태료·벌금 계산기</a>
-      <a href="inspection.html">🛠️ 안전인증·안전검사</a>
-      <a href="law-changes.html">📜 개정법령 비교</a>
-      <a href="hood.html">📷 후드·플랜지</a>
-      <a href="pressure.html">🏺 압력용기</a>
+      <a href="accident-rate.html">📊 재해율</a>
+      <a href="appointment.html" class="active" aria-current="page">📋 선임 진단</a>
+      <a href="special-education.html">🎓 특별교육</a>
+      <a href="penalty.html">🧮 과태료·벌금</a>
+      <a href="hazard-cycle.html">🔬 작측·특검</a>
       <a href="msds.html">🧪 MSDS·경고표지</a>
-      <a href="hazard-cycle.html">🔬 작측·특검 주기</a>
-      <a href="inquiry.html">✉️ 건의·문의</a>
+      <a href="inspection.html">🛠️ 안전인증·검사</a>
+      <a href="hood.html">📷 후드·플랜지</a>
+      <a href="law-changes.html">📜 개정법령</a>
     </nav>
   </header>  <div class="container">
 
@@ -219,17 +216,29 @@
   </div>
 
   <footer class="site-footer">
-    <div class="footer-links single">
+    <nav class="footer-tools" aria-label="실무 도구 10종">
+      <a href="accident-rate.html">재해율</a>
+      <a href="appointment.html">선임 진단</a>
+      <a href="special-education.html">특별교육</a>
+      <a href="penalty.html">과태료·벌금</a>
+      <a href="hazard-cycle.html">작측·특검</a>
+      <a href="msds.html">MSDS·경고표지</a>
+      <a href="inspection.html">안전인증·검사</a>
+      <a href="hood.html">후드·플랜지</a>
+      <a href="pressure.html">압력용기</a>
+      <a href="law-changes.html">개정법령</a>
+    </nav>
+    <div class="footer-links">
+      <a href="inquiry.html">건의·문의</a>
       <a href="privacy.html">개인정보처리방침</a>
     </div>
-    <div>본 사이트의 계산 결과와 법정 기준은 참고용 자료이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다.</div>
-    <div>© 2026 SafetyTools. All rights reserved.</div>
+    <div class="footer-note">본 사이트의 계산 결과와 법정 기준은 참고용 자료이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
   <div id="toast">알림</div>
 
   <script src="assets/site.js?v=3.4"></script>
-  <script src="assets/search.js?v=1.1"></script>
+  <script src="assets/search.js?v=1.2"></script>
 
   <script>
     function showToast(msg) {

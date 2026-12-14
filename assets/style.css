@@ -26,6 +26,7 @@
   --red-border: #fecaca;
   --radius: 14px;
   --radius-sm: 10px;
+  --brand-h: 56px;              /* 헤더 로고·검색 줄 높이 — 스크롤하면 이 줄만 밀려 나간다 */
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
   --shadow-lg: 0 12px 24px -6px rgba(15, 23, 42, 0.12), 0 4px 8px -4px rgba(15, 23, 42, 0.05);
@@ -61,7 +62,9 @@ header {
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(226, 232, 240, 0.85);
   position: sticky;
-  top: 0;
+  /* 로고 줄 높이만큼 위로 붙여, 스크롤하면 로고 줄은 본문과 함께 사라지고 탭 줄만 상단에 남는다.
+     헤더 높이가 바뀌지 않으므로 스크롤 중 화면이 덜컹거리지 않는다. */
+  top: calc(-1 * var(--brand-h));
   z-index: 50;
 }
 
@@ -69,6 +72,7 @@ header {
   max-width: 940px;
   margin: 0 auto;
   padding: 12px 16px 10px;
+  height: var(--brand-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -133,7 +137,13 @@ header {
   margin: 0 auto;
   overflow-x: auto;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
 }
+/* 탭 정렬은 스크립트가 scrollLeft를 즉시 지정 — 부드러운 스크롤 애니메이션이 끼어들지 않게 */
+.nav-tabs,
+.sub-nav-tabs { scroll-behavior: auto; }
 .nav-tabs::-webkit-scrollbar { display: none; }
 
 @media (min-width: 760px) {
@@ -755,9 +765,64 @@ th {
   box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
-.shortcut b { font-size: 13.5px; font-weight: 800; color: var(--slate-900); }
-.shortcut span { font-size: 11.5px; color: var(--slate-500); line-height: 1.45; }
-.hint-line { font-size: 12px; color: var(--slate-400); margin-bottom: 16px; }
+.shortcut b { font-size: 13.5px; font-weight: 800; color: var(--slate-900); word-break: keep-all; }
+.shortcut span { font-size: 11.5px; color: var(--slate-500); line-height: 1.45; word-break: keep-all; }
+.shortcut .emo { font-style: normal; margin-right: 4px; }
+.hint-line { font-size: 12px; color: var(--slate-500); margin-bottom: 16px; }
+
+/* 고지 목록 — 긴 문단 대신 짧은 항목으로 읽히게 */
+.notice-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.notice-list li {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--slate-600);
+  padding-left: 12px;
+  position: relative;
+  word-break: keep-all;
+}
+.notice-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--slate-300);
+}
+.notice-list b { color: var(--slate-900); margin-right: 4px; }
+.notice-list a,
+.hint-line a,
+.callout a {
+  color: var(--primary-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* 모바일에서는 도구 카드를 2열로 — 12개가 세로로 길게 쌓이지 않게 */
+@media (max-width: 480px) {
+  .shortcut-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .shortcut { padding: 11px 12px; min-height: 76px; }
+  .shortcut b { font-size: 13px; line-height: 1.35; }
+  .shortcut span {
+    font-size: 11.5px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
 
 /* ---- 선임 진단 요약 배너 ---- */
 .sum-banner {
@@ -971,6 +1036,7 @@ th {
 }
 
 @media (max-width: 680px) {
+  :root { --brand-h: 52px; }
   .header-inner { padding: 10px 14px 8px; gap: 8px; }
   .brand-badge { display: none; }
   .site-search {
@@ -1159,6 +1225,8 @@ th {
 
 /* 고정 헤더에 가려지지 않도록 */
 #calculator, #criminal, #rules, #faq { scroll-margin-top: 132px; }
+/* 상단 탭 [소개·안내]가 가리키는 위치 */
+#sec-about, #about { scroll-margin-top: 60px; }
 
 /* 계산 결과 표: 모바일에서는 단가·감경 열을 접고 소계가 보이게 */
 .pc-table td, .pc-table th { word-break: keep-all; }
@@ -1181,9 +1249,7 @@ th, td { word-break: keep-all; }
   .table-responsive.wide-on-mobile table { min-width: 560px; }
 }
 
-/* 내비 접기 (아래로 스크롤할 때 숨기고, 위로 올리면 다시 표시) */
-header.nav-collapsed .nav-tabs,
-header.nav-collapsed .sub-nav-tabs { display: none; }
+/* 내비 접기 규칙(nav-collapsed)은 스크롤 중 탭이 사라지는 원인이 되어 제거함 */
 
 /* 검색: 결과 강조 + 모바일 취소 버튼 */
 .sr-mark { background: #fef3c7; color: inherit; border-radius: 3px; padding: 0 1px; }

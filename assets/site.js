@@ -11,41 +11,50 @@
     if (!el) return;
     var active = el.querySelector('.active');
     if (!active) return;
-    if (el.scrollWidth <= el.clientWidth + 1) { el.scrollLeft = 0; return; }
+    var max = el.scrollWidth - el.clientWidth;
+    if (max <= 1) { el.scrollLeft = 0; return; }
+    if (!el.getBoundingClientRect().width) return; /* 아직 그려지지 않았으면 건드리지 않는다 */
     var er = el.getBoundingClientRect();
     var ar = active.getBoundingClientRect();
-    el.scrollLeft += (ar.left - er.left) - (er.width - ar.width) / 2;
+    var x = el.scrollLeft + (ar.left - er.left) - (el.clientWidth - ar.width) / 2;
+    el.scrollLeft = Math.max(0, Math.min(max, Math.round(x)));
   }
 
   function centerAll() {
     document.querySelectorAll('.nav-tabs, .sub-nav-tabs').forEach(function (el) { centerBar(el); });
   }
 
-  /* 모바일 브라우저 주소창 접힘도 resize를 일으킴 — 폭이 실제로 바뀔 때만 다시 가운데로 */
-  var barW = [];
-  function recordWidths() {
-    barW = [];
-    document.querySelectorAll('.nav-tabs, .sub-nav-tabs').forEach(function (el) { barW.push(el.clientWidth); });
+  /* 한 프레임에 한 번만 정렬 (연속된 DOM 변경·리사이즈에 대응) */
+  var centerScheduled = false;
+  function scheduleCenter() {
+    if (centerScheduled) return;
+    centerScheduled = true;
+    (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(function () {
+      centerScheduled = false;
+      centerAll();
+    });
+  }
+
+  /* 탭이 새로 그려지거나 활성 탭이 바뀌거나 탭 바 폭이 달라질 때만 다시 가운데로 */
+  function watchBars() {
+    document.querySelectorAll('.nav-tabs, .sub-nav-tabs').forEach(function (bar) {
+      if (window.MutationObserver) {
+        new MutationObserver(scheduleCenter).observe(bar, {
+          childList: true, subtree: true, attributes: true, attributeFilter: ['class']
+        });
+      }
+      if (window.ResizeObserver) {
+        var lastW = bar.clientWidth;
+        new ResizeObserver(function () {
+          if (bar.clientWidth === lastW) return;
+          lastW = bar.clientWidth;
+          scheduleCenter();
+        }).observe(bar);
+      }
+    });
   }
 
   window.SafetyNav = { center: centerBar, centerAll: centerAll };
-
-  /* 아래로 스크롤하면 내비 줄을 접고, 위로 올리면 다시 보여 준다 (모바일·노트북 세로 공간 절약) */
-  var lastY = 0, ticking = false;
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(function () {
-      var y = window.pageYOffset || document.documentElement.scrollTop;
-      var header = document.querySelector('header');
-      if (header) {
-        if (y > 120 && y > lastY + 6) header.classList.add('nav-collapsed');
-        else if (y < lastY - 6 || y < 120) header.classList.remove('nav-collapsed');
-      }
-      lastY = y;
-      ticking = false;
-    });
-  }
 
   /* 내비 이모지는 스크린리더가 읽지 않게 감싼다 */
   function hideNavEmoji() {
@@ -68,10 +77,9 @@
   }
 
   function bootNav() {
-    centerAll();
-    recordWidths();
-    hideNavEmoji();
-    setTimeout(centerAll, 80);
+    hideNavEmoji();  /* 이모지를 먼저 감싸 글자 폭을 확정하고 */
+    centerAll();     /* 그 폭으로 가운데 정렬 */
+    watchBars();
   }
 
   if (document.readyState === 'loading') {
@@ -79,14 +87,11 @@
   } else {
     bootNav();
   }
-  window.addEventListener('load', bootNav);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () {
-    var els = document.querySelectorAll('.nav-tabs, .sub-nav-tabs');
-    var changed = els.length !== barW.length;
-    els.forEach(function (el, i) { if (barW[i] !== el.clientWidth) changed = true; });
-    if (changed) { centerAll(); recordWidths(); }
-  });
+  window.addEventListener('load', scheduleCenter);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleCenter).catch(function () {});  /* 웹폰트 적용 뒤 폭이 바뀌므로 재정렬 */
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) scheduleCenter(); });
 
   function $(id) { return document.getElementById(id); }
 
@@ -95,6 +100,20 @@
   function todayKey() {
     var d = new Date();
     return 'st_visit_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  /* 같은 브라우저에서는 하루 한 번만 집계되도록 localStorage를 쓰고, 지난 날짜 키는 정리한다 */
+  function countKey() {
+    try {
+      var keep = todayKey();
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('st_visit_') === 0 && k !== keep) localStorage.removeItem(k);
+      }
+      return { get: function () { return localStorage.getItem(keep); }, set: function () { localStorage.setItem(keep, '1'); } };
+    } catch (e) {
+      return { get: function () { return null; }, set: function () {} };
+    }
   }
 
   var MIN_SHOW = 3; /* 하루 3건 미만이면 숫자가 작아 보여 숨긴다 */
@@ -128,15 +147,15 @@
 
   function run() {
     if (!$('today-visitors')) return;
-    var counted = false;
-    try { counted = sessionStorage.getItem(todayKey()) === '1'; } catch (e) {}
+    var store = countKey();
+    var counted = store.get() === '1';
     var p = counted
       ? req(API + '?action=today')
       : req(API, { type: 'hit' });
     p.then(function (res) {
       if (!res || !res.ok) { hide(); return; }
       if (typeof res.count === 'number') {
-        if (!counted) { try { sessionStorage.setItem(todayKey(), '1'); } catch (e) {} }
+        if (!counted) { store.set(); }
         showCount(res.count);
       } else {
         hide();

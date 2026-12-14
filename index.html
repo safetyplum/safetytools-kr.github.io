@@ -49,12 +49,38 @@
     #tools { scroll-margin-top: 56px; }
   </style>
   <!-- Google Analytics (GA4) -->
+  <!-- 내부 트래픽 제외 가드: 주소에 ?my=1 을 한 번 붙이면 이 브라우저는 GA4 집계에서 빠진다(?my=0 이면 해제) -->
+  <script>
+    (function () {
+      var GA_ID = 'G-P74R8VQV7W', no = (navigator.webdriver === true);
+      try {
+        var m = location.search.match(/[?&]my=([01])/);
+        if (m) {
+          if (m[1] === '1') localStorage.setItem('st_notrack', '1');
+          else localStorage.removeItem('st_notrack');
+        }
+        if (localStorage.getItem('st_notrack') === '1') no = true;
+      } catch (e) {}
+      if (no) { window['ga-disable-' + GA_ID] = true; window.__stNoTrack = true; }
+      window.__stMyParam = (location.search.match(/[?&]my=([01])/) || [])[1] || '';
+      if (window.__stMyParam === '1') {
+        var note = function () {
+          var el = document.createElement('div');
+          el.textContent = '\u2705 \uc774 \ube0c\ub77c\uc6b0\uc800\ub294 GA4 \uc9d1\uacc4\uc5d0\uc11c \uc81c\uc678\ub429\ub2c8\ub2e4';
+          el.setAttribute('style', 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;line-height:1.2;z-index:2147483647;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:Pretendard,system-ui,-apple-system,sans-serif;opacity:1;transition:opacity .4s;pointer-events:none');
+          document.body.appendChild(el);
+          setTimeout(function () { el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 500); }, 4000);
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', note); else note();
+      }
+    })();
+  </script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-P74R8VQV7W');
+    if (!window.__stNoTrack) gtag('config', 'G-P74R8VQV7W');
   </script>
 </head>
 <body>

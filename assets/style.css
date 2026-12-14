@@ -785,12 +785,19 @@ th {
   .card { padding: 16px; }
 }
 
-/* ---- 소개·안내 바로가기 카드 ---- */
+/* ---- 홈 그리드 바로가기 카드 ---- */
 .shortcut-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: 4px 0 12px;
+}
+/* 데스크톱에서는 묶음별 카드 수에 맞춰 한 줄을 꽉 채운다 (2·3·4·1) */
+@media (min-width: 760px) {
+  .shortcut-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shortcut-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shortcut-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shortcut-grid.cols-1 { grid-template-columns: minmax(0, 1fr); }
 }
 .shortcut {
   display: flex;
@@ -950,7 +957,6 @@ th {
 /* 모바일에서는 도구 카드를 2열로 — 도구가 세로로 길게 쌓이지 않게 */
 @media (max-width: 480px) {
   .shortcut-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .shortcut { padding: 11px 12px; min-height: 76px; }

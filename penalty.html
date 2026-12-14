@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>산업안전보건 과태료·벌금 계산기 | 위반 항목별 예상 과태료·형사처벌 조회 | 세이프티툴즈</title>
+  <meta name="description" content="산업안전보건법 시행령 별표 35 기준 과태료 계산기. 정기·특별안전보건교육, 관리자 미선임, MSDS·경고표지, 안전검사, 작업환경측정·특수건강진단 미실시 등 위반 항목과 차수·인원을 넣으면 예상 과태료를 바로 계산하고, 제167조~제173조 벌금·형사처벌 기준도 함께 확인할 수 있습니다.">
+  <meta name="keywords" content="산업안전 과태료 계산기, 산업안전보건법 과태료, 벌금 계산기, 특별안전보건교육 미실시 과태료, 정기안전보건교육 과태료, 안전관리자 미선임 과태료, MSDS 과태료, 안전검사 미수검 과태료, 산업재해 미보고, 별표 35, 제175조, 제167조, 양벌규정">
+  <meta name="author" content="SafetyTools">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#10b981">
+  <link rel="canonical" href="https://safetytools.app/penalty.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="세이프티툴즈 SafetyTools">
+  <meta property="og:title" content="산업안전보건 과태료·벌금 계산기 | 세이프티툴즈">
+  <meta property="og:description" content="위반 항목·차수·인원으로 예상 과태료를 계산하고, 벌금·형사처벌 기준을 조문과 함께 확인하세요. 시행령 별표 35 개별기준 반영.">
+  <meta property="og:url" content="https://safetytools.app/penalty.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="산업안전보건 과태료·벌금 계산기">
+  <meta name="twitter:description" content="위반 항목·차수·인원으로 예상 과태료 계산, 벌금·형사처벌 조문 조회.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "산업안전보건 과태료·벌금 계산기",
+    "url": "https://safetytools.app/penalty.html",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko-KR",
+    "description": "산업안전보건법 시행령 별표 35 과태료 개별기준으로 위반 항목·차수·인원에 따른 예상 과태료를 계산하고, 법 제167조~제173조의 벌금·형사처벌 기준을 조회하는 무료 도구.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+  }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="assets/style.css?v=3.2">
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-P74R8VQV7W');
+  </script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <div class="brand-icon">⛑️</div>
+        <div>
+          <span class="brand-title">SafetyTools</span>
+          <span class="brand-badge">산안 실무 도구</span>
+        </div>
+      </a>
+      <div class="header-tools">
+        <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
+        <span class="header-meta">과태료·벌금 계산</span>
+      </div>
+      <div class="site-search" id="site-search" role="search">
+        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기">🔍</button>
+        <span class="s-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" aria-label="사이트 메뉴·도구 검색" aria-expanded="false" aria-controls="site-search-results">
+        <div class="site-search-results" id="site-search-results" role="listbox" hidden></div>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="주 메뉴">
+      <a href="index.html#about">ℹ️ 소개·안내</a>
+      <a href="index.html#calc">📊 재해율 계산기</a>
+      <a href="index.html#appoint">📋 관리자 선임 진단</a>
+      <a href="index.html#special">🔍 특별안전교육</a>
+      <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
+      <a href="penalty.html" class="active" aria-current="page">🧮 과태료 계산기</a>
+      <a href="inspection.html">🛠️ 안전인증·안전검사</a>
+      <a href="law-changes.html">📜 개정법령 비교</a>
+      <a href="hood.html">📷 후드·플랜지</a>
+      <a href="pressure.html">🏺 압력용기</a>
+      <a href="msds.html">🧪 MSDS·경고표지</a>
+      <a href="hazard-cycle.html">🔬 작측·특검 주기</a>
+      <a href="inquiry.html">✉️ 건의·문의</a>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <section class="hero">
+      <h1>과태료·벌금 계산기</h1>
+      <p>산업안전보건법 <b>시행령 [별표 35]</b> 과태료 개별기준과 <b>법 제167조~제173조</b> 벌칙을 그대로 옮겨 만들었습니다. 위반 항목·차수·대상 인원(대수)을 고르면 <b>예상 과태료</b>가 바로 나오고, 사망·부상·은폐 사고의 <b>법정 징역·벌금 상한</b>도 조문과 함께 확인할 수 있습니다.</p>
+    </section>
+
+    <!-- 과태료 계산기 -->
+    <section id="calculator">
+      <div class="card">
+        <div class="card-title">🧮 과태료 계산기</div>
+        <div class="card-desc">
+          위반 항목과 차수, 대상 인원(대수)을 넣으면 예상 과태료를 계산합니다. 기준은 <b>산업안전보건법 시행령 [별표 35]</b>(개정 2026. 12. 7.) 개별기준이며, 사업장 규모에 따른 감경(제3호)도 반영합니다. 여러 항목을 추가해 합계를 낼 수 있습니다.
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>사업장 규모 <span class="label-hint">별표 35 제3호 감경</span></label>
+            <select id="pc-size">
+              <option value="over100">상시 100명(건설 40억원) 이상 — 감경 없음</option>
+              <option value="s50">상시 50명(10억원)~100명 미만 — 90%</option>
+              <option value="s10">상시 10명(3억원)~50명 미만 — 80%</option>
+              <option value="under10">상시 10명(3억원) 미만 — 70%</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>중대재해 발생 사업장 <span class="label-hint">원인조사·감독에서 적발</span></label>
+            <select id="pc-special">
+              <option value="0">아니오 — 위반 차수대로 계산</option>
+              <option value="1">예 — 3차 이상 금액 적용</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="pc-rows">
+          <div class="pc-row">
+            <select class="pc-item" aria-label="위반 항목"></select>
+            <select class="pc-round" aria-label="위반 차수">
+              <option value="1">1차</option>
+              <option value="2">2차</option>
+              <option value="3">3차 이상</option>
+            </select>
+            <div class="input-addon pc-qty-wrap">
+              <input type="number" class="pc-qty" value="1" min="1" max="9999" aria-label="대상 수량">
+              <span class="addon-text">명</span>
+            </div>
+            <button type="button" class="pc-del" aria-label="이 항목 삭제">✕</button>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" id="pc-add">+ 위반 항목 추가</button>
+          <button type="button" class="btn btn-secondary" id="pc-reset">조건 초기화</button>
+        </div>
+
+        <div class="result-box" id="pc-result"></div>
+      </div>
+    </section>
+
+    <!-- 벌금·형사처벌 조회 -->
+    <section id="criminal">
+      <div class="card">
+        <div class="card-title">⚖️ 벌금·형사처벌 기준 조회</div>
+        <div class="card-desc">
+          과태료와 달리 <b>징역·벌금</b>이 나오는 사고·위반 유형입니다. 유형을 고르면 법정형과 양벌규정(법인 벌금) 상한을 보여 줍니다. 근거는 산업안전보건법 제167조~제173조 현행 조문입니다.
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label for="cc-case">사고·위반 유형</label>
+          <select id="cc-case">
+            <optgroup label="사고">
+              <option value="death">근로자 사망 (안전·보건조치 위반)</option>
+              <option value="injury">사망에 이르지 않은 안전·보건조치 위반</option>
+            </optgroup>
+            <optgroup label="은폐·방해">
+              <option value="conceal">산업재해 은폐·현장 훼손·원인조사 방해</option>
+            </optgroup>
+            <optgroup label="도급·인증">
+              <option value="contractor">도급인·도급사업주 의무 위반</option>
+              <option value="cert">안전인증·안전검사 관련 위반</option>
+            </optgroup>
+            <optgroup label="그 밖">
+              <option value="minor">그 밖의 벌칙 (제171조·제172조)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="result-box" id="cc-result" style="margin-top:0;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📑 벌칙 조문 한눈에 보기</div>
+        <div class="card-desc">산업안전보건법 제12장 벌칙(제167조~제173조)의 법정형입니다. 법인은 양벌규정(제173조)에 따라 함께 벌금형을 받습니다.</div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>조문</th>
+                <th>주된 위반행위</th>
+                <th>법정형</th>
+                <th>법인 벌금</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>제167조①</b></td>
+                <td>안전·보건조치 위반으로 근로자 사망</td>
+                <td>7년 이하 징역 또는 1억원 이하 벌금</td>
+                <td>10억원 이하</td>
+              </tr>
+              <tr>
+                <td><b>제168조</b></td>
+                <td>사망에 이르지 않은 안전·보건조치 위반, 작업중지·중대재해 조치 위반, 석면 관련 위반 등</td>
+                <td>5년 이하 징역 또는 5천만원 이하 벌금</td>
+                <td>5천만원 이하</td>
+              </tr>
+              <tr>
+                <td><b>제169조</b></td>
+                <td>안전인증을 받지 않은 기계·기구 제조·수입·사용, 안전검사·자율검사업무 거짓 수행 등</td>
+                <td>3년 이하 징역 또는 3천만원 이하 벌금</td>
+                <td>3천만원 이하</td>
+              </tr>
+              <tr>
+                <td><b>제170조</b></td>
+                <td>산업재해 은폐·교사·공모, 중대재해 현장 훼손·원인조사 방해, 해고 등 불리한 처우</td>
+                <td>1년 이하 징역 또는 1천만원 이하 벌금</td>
+                <td>1천만원 이하</td>
+              </tr>
+              <tr>
+                <td><b>제171조</b></td>
+                <td>유해위험방지계획서 관련 명령 위반, 안전보건관리규정 비치·게시 위반 등</td>
+                <td>1천만원 이하 벌금</td>
+                <td>1천만원 이하</td>
+              </tr>
+              <tr>
+                <td><b>제172조</b></td>
+                <td>도급인의 위생시설 등 조치 위반</td>
+                <td>500만원 이하 벌금</td>
+                <td>500만원 이하</td>
+              </tr>
+              <tr>
+                <td><b>제173조</b></td>
+                <td>양벌규정 — 법인의 대표자·종업원이 업무에 관해 위반행위를 한 경우</td>
+                <td>행위자를 벌하는 외에 법인에도 벌금형</td>
+                <td>제167조①은 10억원, 제168조~제172조는 해당 조문의 벌금형</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-info">
+          양벌규정은 법인·개인이 <b>위반행위를 방지하기 위해 해당 업무에 관해 상당한 주의와 감독을 게을리하지 않은 경우</b>에는 적용되지 않습니다(제173조 단서). 반대로 관리체계가 없으면 대표자 개인과 법인이 함께 처벌받습니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- 과태료 부과 기준 -->
+    <section id="rules">
+      <div class="card">
+        <div class="card-title">📌 과태료가 정해지는 방식</div>
+        <div class="card-desc">같은 위반이라도 차수·규모·사고 이력에 따라 금액이 달라집니다. 계산기 결과를 읽을 때 함께 봐야 하는 기준입니다.</div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr><th>구분</th><th>내용</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>차수 가중</b></td>
+                <td>최근 <b>5년간 같은 위반</b>으로 과태료를 받은 경우에만 차수가 올라갑니다(별표 35 일반기준 1.가). 5년이 지난 처분은 차수 산정에서 빠집니다.</td>
+              </tr>
+              <tr>
+                <td><b>사업장 규모 감경</b></td>
+                <td>상시 50명(건설 10억원) 이상 100명(40억원) 미만은 90%, 10명(3억원) 이상 50명(10억원) 미만은 80%, 10명(3억원) 미만은 70%를 곱합니다(제3호).</td>
+              </tr>
+              <tr>
+                <td><b>중대재해 발생 사업장</b></td>
+                <td>중대재해·중대산업사고가 발생해 원인조사나 그와 관련된 감독에서 적발된 위반은 <b>3차 이상 금액</b>을 부과합니다(제2호).</td>
+              </tr>
+              <tr>
+                <td><b>100만원 미만</b></td>
+                <td>개별기준 금액이 100만원 미만이면 감경하지 않고 그대로 부과하며, 감경 후 100만원 미만이 되면 100만원으로 부과합니다(일반기준 1.마).</td>
+              </tr>
+              <tr>
+                <td><b>추가 감경</b></td>
+                <td>재해·화재로 재산상 손실이 크거나 사업 여건이 악화된 경우, 위반의 동기·결과·정도를 고려해 개별기준 금액의 2분의 1 범위에서 줄일 수 있습니다. 다만 규모 감경과 합쳐도 총 2분의 1을 넘지 않습니다.</td>
+              </tr>
+              <tr>
+                <td><b>부과 상한</b></td>
+                <td>법 제175조 각 항의 상한(5천만·3천만·1천500만·1천만·500만·300만원)은 위반행위 단위로 적용됩니다. 교육 미실시처럼 인원별로 부과하는 항목은 인원이 많으면 합계가 상한을 넘을 수 있습니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎓 교육 미실시 과태료 (자주 찾는 항목)</div>
+        <div class="card-desc">시행령 별표 35 개별기준 중 교육 관련 금액입니다. 모두 <b>교육대상 1명당</b> 금액입니다.</div>
+        <div class="table-responsive wide-on-mobile">
+          <table>
+            <thead>
+              <tr><th>교육</th><th>근거</th><th>1차</th><th>2차</th><th>3차 이상</th><th>법정 상한</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>정기안전보건교육 (근로자)</td><td>법 제29조제1항 · 파목 1)</td><td>10만원</td><td>20만원</td><td>50만원</td><td>500만원</td></tr>
+              <tr><td>정기안전보건교육 (관리감독자)</td><td>법 제29조제1항 · 파목 2)</td><td>50만원</td><td>250만원</td><td>500만원</td><td>500만원</td></tr>
+              <tr><td>채용 시·작업내용 변경 시 교육</td><td>법 제29조제2항 · 하목</td><td>10만원</td><td>20만원</td><td>50만원</td><td>500만원</td></tr>
+              <tr><td><b>특별안전보건교육 (39개 작업)</b></td><td>법 제29조제3항 · 거목</td><td><b>50만원</b></td><td><b>100만원</b></td><td><b>150만원</b></td><td>3,000만원</td></tr>
+              <tr><td>건설 일용근로자 기초안전보건교육</td><td>법 제31조제1항 · 너목</td><td>10만원</td><td>20만원</td><td>50만원</td><td>500만원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-warn">
+          <b>“특별교육은 3천만원”이 아닙니다.</b> 3,000만원은 법 제175조제2항의 <b>과태료 상한</b>이고, 실제 부과는 근로자 1명당 1차 50만원·2차 100만원·3차 이상 150만원으로 계산합니다. 반대로 정기·채용 교육은 상한이 500만원이라 인원이 많아도 위반행위 단위로 상한이 적용됩니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="card">
+        <div class="card-title">❓ 자주 묻는 것</div>
+
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">과태료와 벌금은 무엇이 다른가요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">과태료는 법원을 거치지 않고 고용노동부장관이 부과·징수하는 행정상 금전 제재입니다(법 제175조). 벌금은 형법상 형벌로 법원의 판결을 거쳐야 하며, 사망·부상 사고나 은폐·방해처럼 중한 위반에 적용됩니다(제167조~제172조).</p>
+
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">교육을 나중에 실시하면 과태료를 피할 수 있나요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">감독에서 적발된 뒤 교육을 실시하더라도 적발 시점의 미실시 사실이 기준이 되므로 과태료는 부과될 수 있습니다. 다만 위반 정도와 시정 노력은 감경 사유로 참작될 수 있습니다.</p>
+
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">차수는 언제 올라가나요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">최근 5년간 <b>같은 위반</b>으로 과태료 부과처분을 받은 경우에만 다음 차수가 적용됩니다(별표 35 일반기준 1.가·나). 다른 항목의 처분은 차수에 영향을 주지 않습니다.</p>
+
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">이 계산기 금액대로 고지서가 오나요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">아닙니다. 이 계산기는 개별기준·규모 감경만 반영한 참고값입니다. 실제 부과액은 위반 시점의 법령, 감경·가중 사유, 위반행위 단위 판단, 관할 고용노동관서의 결정에 따라 달라집니다.</p>
+      </div>
+
+      <div class="callout callout-info">
+        <b>근거 법령</b><br>
+        • 산업안전보건법 [법률 제21534호, 시행 2026. 12. 8.] 제167조~제173조(벌칙), 제175조(과태료)<br>
+        • 산업안전보건법 시행령 [별표 35] 과태료의 부과기준 (개정 2026. 12. 7., 별표 35 제4호 머목의2~머목의6은 2027. 1. 1. / 2028. 1. 1. 시행)<br>
+        • 시행규칙 [별표 4] 안전보건교육 교육과정별 교육시간, [별표 5] 제1호 라목 특별교육 대상 39개 작업<br>
+        원문은 <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터(law.go.kr)</a>에서 확인할 수 있습니다.
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-links single">
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+    <div>본 계산 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다.</div>
+    <div>© 2026 SafetyTools. All rights reserved.</div>
+  </footer>
+
+  <script src="assets/site.js?v=3.2"></script>
+  <script src="assets/search.js?v=1.0"></script>
+  <script src="assets/penalty.js?v=1.0"></script>
+</body>
+</html>

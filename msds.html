@@ -19,7 +19,7 @@
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.0">
+  <link rel="stylesheet" href="assets/style.css?v=3.2">
   <style>
     .drop {
       border: 2px dashed var(--slate-300); border-radius: var(--radius); background: var(--slate-50);
@@ -147,32 +147,43 @@
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <a href="/" class="brand">
-      <div class="brand-icon">⛑️</div>
-      <div>
-        <span class="brand-title">SafetyTools</span>
-        <span class="brand-badge">산안 실무 도구</span>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <div class="brand-icon">⛑️</div>
+        <div>
+          <span class="brand-title">SafetyTools</span>
+          <span class="brand-badge">산안 실무 도구</span>
+        </div>
+      </a>
+      <div class="header-tools">
+        <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
+        <span class="header-meta">MSDS 분석</span>
       </div>
-    </a>
-    <span class="header-meta">MSDS 분석</span>
-  </div>
-  <nav class="nav-tabs" aria-label="주 메뉴">
-    <a href="index.html#about">ℹ️ 소개·안내</a>
-    <a href="index.html#calc">📊 재해율 계산기</a>
-    <a href="index.html#appoint">📋 관리자 선임 진단</a>
-    <a href="index.html#special">🔍 특별안전교육</a>
-    <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
-    <a href="inspection.html">🛠️ 안전인증·안전검사</a>
-    <a href="law-changes.html">📜 개정법령 비교</a>
-    <a href="hood.html">📷 후드·플랜지</a>
-    <a href="pressure.html">🏺 압력용기</a>
-    <a href="msds.html" class="active" aria-current="page">🧪 MSDS·경고표지</a>
-    <a href="hazard-cycle.html">🔬 작측·특검 주기</a>
-    <a href="inquiry.html">✉️ 건의·문의</a>
-  </nav>
-</header>
+      <div class="site-search" id="site-search" role="search">
+        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기">🔍</button>
+        <span class="s-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" aria-label="사이트 메뉴·도구 검색" aria-expanded="false" aria-controls="site-search-results">
+        <div class="site-search-results" id="site-search-results" role="listbox" hidden></div>
+      </div>
+    </div>
+    <!-- Tabs -->
+    <nav class="nav-tabs" aria-label="주 메뉴">
+      <a href="index.html#about">ℹ️ 소개·안내</a>
+      <a href="index.html#calc">📊 재해율 계산기</a>
+      <a href="index.html#appoint">📋 관리자 선임 진단</a>
+      <a href="index.html#special">🔍 특별안전교육</a>
+      <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
+      <a href="penalty.html">🧮 과태료 계산기</a>
+      <a href="inspection.html">🛠️ 안전인증·안전검사</a>
+      <a href="law-changes.html">📜 개정법령 비교</a>
+      <a href="hood.html">📷 후드·플랜지</a>
+      <a href="pressure.html">🏺 압력용기</a>
+      <a href="msds.html" class="active" aria-current="page">🧪 MSDS·경고표지</a>
+      <a href="hazard-cycle.html">🔬 작측·특검 주기</a>
+      <a href="inquiry.html">✉️ 건의·문의</a>
+    </nav>
+  </header>
 
 <div class="container">
 
@@ -303,21 +314,16 @@
   </div>
 </div>
 
-<footer class="site-footer">
-  <div class="footer-links">
-    <a href="/">홈</a>
-    <a href="hood.html">후드·플랜지 분석</a>
-    <a href="pressure.html">압력용기 안전검사</a>
-    <a href="msds.html">MSDS·경고표지</a>
-    <a href="inquiry.html">건의·문의</a>
-    <a href="privacy.html">개인정보처리방침</a>
-  </div>
-  <div id="today-visitors" class="visitor-line" hidden style="margin-bottom:6px;">오늘 방문 <b id="today-count">0</b>명</div>
-  <div>분석 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다.</div>
-  <div>© 2026 SafetyTools. All rights reserved.</div>
-</footer>
+  <footer class="site-footer">
+    <div class="footer-links single">
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+    <div>분석 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다.</div>
+    <div>© 2026 SafetyTools. All rights reserved.</div>
+  </footer>
 
-<script src="assets/site.js?v=3.1"></script>
+<script src="assets/site.js?v=3.2"></script>
+  <script src="assets/search.js?v=1.0"></script>
 <script src="assets/hazard-data.js?v=1.0"></script>
 <script>
 /* =========================================================

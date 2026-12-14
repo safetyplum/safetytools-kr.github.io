@@ -34,6 +34,15 @@
       border-color: var(--primary-border);
       background: var(--primary-light);
     }
+    .page-back {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate-500);
+      text-decoration: none;
+      margin-bottom: 10px;
+    }
+    .page-back:hover { color: var(--primary-dark); }
     main { max-width: 820px; margin: 0 auto; padding: 18px 16px; }
     /* 탭 줄이 없는 페이지 — 로고 줄이 밀려 나가면 1px 테두리만 남으므로 헤더는 그대로 고정 */
     header { top: 0; }
@@ -95,6 +104,7 @@
 
   <main>
     <div class="card">
+      <a class="page-back" href="index.html#tools">← 세이프티툴즈 도구 목록으로</a>
       <h1>개인정보처리방침</h1>
       <div class="lead">세이프티툴즈(SafetyTools) · 시행일 2026년 12월 2일</div>
 

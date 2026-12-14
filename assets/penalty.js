@@ -44,6 +44,13 @@
       memo: '건설업 일용근로자 채용 시 1시간 이상'
     },
     {
+      id: 'edu_temp_worker', cat: '교육', name: '특수형태근로종사자 유해·위험작업 교육 미실시',
+      per: 'person', unitLabel: '명', a: [50, 100, 150], cap: 500,
+      src: '법 제77조제2항 · 시행령 별표 35 그목 2)',
+      basis: '법 제175조제5항제1호 (500만원 이하)',
+      memo: '특수형태근로종사자에게 유해·위험작업을 하는 경우 추가 안전보건교육을 하지 않은 경우(1인당). 최초 노무 제공 시 교육은 10·20·50만원'
+    },
+    {
       id: 'edu_manager', cat: '교육', name: '안전보건관리책임자 등 직무교육 미이수',
       per: 'person', unitLabel: '명', a: [500, 500, 500], cap: 500,
       src: '법 제32조제1항 · 시행령 별표 35 더목 1)',
@@ -82,26 +89,26 @@
     },
     {
       id: 'appoint_exclusive', cat: '선임', name: '안전·보건관리자 전담 의무 위반(다른 업무 겸직)',
-      per: 'site', unitLabel: '사업장', a: [500, 500, 500], cap: 500,
+      per: 'site', unitLabel: '사업장', a: [200, 300, 500], cap: 500,
       src: '법 제17조제3항·제18조제3항 · 시행령 별표 35 바목',
-      basis: '법 제175조제5항제2호 (500만원 이하)',
+      basis: '법 제175조제5항제1호 (500만원 이하)',
       memo: '상시 300명 이상(건설 120억원 이상) 사업장 등 전담 대상'
     },
 
     /* 화학 */
     {
       id: 'chem_msds_post', cat: '화학', name: 'MSDS 게시·갖추어 두기 미이행(직접 작성한 MSDS)',
-      per: 'place', unitLabel: '작업장', a: [100, 200, 500], cap: 500,
+      per: 'substance', unitLabel: '종', a: [100, 200, 500], cap: 500,
       src: '법 제114조제1항 · 시행령 별표 35 키목 1)',
       basis: '법 제175조제5항제3호 (500만원 이하)',
       memo: '제조·수입 사업주가 작성한 MSDS를 취급 작업장에 게시·비치하지 않은 경우(작업장 1개소당)'
     },
     {
       id: 'chem_msds_received', cat: '화학', name: 'MSDS 게시·갖추어 두기 미이행(제공받은 MSDS)',
-      per: 'place', unitLabel: '작업장', a: [10, 20, 50], cap: 500,
+      per: 'substance', unitLabel: '종', a: [100, 200, 500], cap: 500,
       src: '법 제114조제1항 · 시행령 별표 35 키목 2)',
       basis: '법 제175조제5항제3호 (500만원 이하)',
-      memo: '양도·제공받은 MSDS를 게시·비치하지 않은 경우(작업장 1개소당)'
+      memo: '제공받은 MSDS를 게시·비치하지 않은 경우(물질 1종당). 양도·제공자에게서 받지 못해 게시하지 못한 경우는 10·20·50만원'
     },
     {
       id: 'chem_msds_train', cat: '화학', name: 'MSDS 교육 미실시',
@@ -112,10 +119,10 @@
     },
     {
       id: 'chem_label', cat: '화학', name: '경고표지 미부착',
-      per: 'place', unitLabel: '개소', a: [50, 100, 300], cap: 300,
+      per: 'substance', unitLabel: '종', a: [50, 100, 300], cap: 300,
       src: '법 제115조제1항·제2항 · 시행령 별표 35 피목',
       basis: '법 제175조제6항제11호 (300만원 이하)',
-      memo: '용기·포장에 경고표시를 하지 않은 경우(양도·제공 사업장 1개소당). 표지가 지워지거나 훼손된 경우는 10·20·50만원'
+      memo: '용기·포장에 경고표시를 하지 않은 경우(물질 1종당). 표지가 지워지거나 훼손된 경우는 10·20·50만원'
     },
 
     /* 측정·건강진단 */
@@ -196,6 +203,62 @@
 
     /* 기타 */
     {
+      id: 'appoint_duty', cat: '선임', name: '선임된 안전·보건관리자 등의 업무 미수행',
+      per: 'site', unitLabel: '사업장', a: [300, 400, 500], cap: 500,
+      src: '법 제15조제1항·제17조제1항·제18조제1항·제19조제1항 · 시행령 별표 35 다목 2)·마목 2)4)6)',
+      basis: '법 제175조제5항제1호 (500만원 이하)',
+      memo: '선임은 했지만 그 업무를 수행하도록 하지 않은 경우(안전보건관리책임자·안전관리자·보건관리자·안전보건관리담당자)'
+    },
+    {
+      id: 'etc_committee_meeting', cat: '기타', name: '산업안전보건위원회 정기회의 미개최',
+      per: 'case', unitLabel: '회', a: [50, 250, 500], cap: 500,
+      src: '법 제24조제1항·시행령 제37조 · 시행령 별표 35 자목 2)',
+      basis: '법 제175조제5항제1호 (500만원 이하)',
+      memo: '정기회의를 열지 않은 경우 1회당 금액'
+    },
+    {
+      id: 'etc_rest_area', cat: '기타', name: '휴게시설 미설치',
+      per: 'case', unitLabel: '건', a: [1500, 1500, 1500], cap: 1500,
+      src: '법 제128조의2제1항 · 시행령 별표 35 햐목',
+      basis: '법 제175조제3항제2호의3 (1,500만원 이하)',
+      memo: '시행령 제96조의2에 따른 사업장의 사업주로 한정. 차수와 관계없이 1,500만원'
+    },
+    {
+      id: 'etc_rest_area_std', cat: '기타', name: '휴게시설 설치·관리기준 미준수',
+      per: 'case', unitLabel: '건', a: [50, 250, 500], cap: 500,
+      src: '법 제128조의2제2항 · 시행령 별표 35 겨목',
+      basis: '법 제175조제4항제6호의2 (1,000만원 이하)',
+      memo: '설치·관리기준 내용을 위반한 1건당 금액'
+    },
+    {
+      id: 'etc_plan_keep', cat: '기타', name: '유해위험방지계획서·심사결과서 미비치',
+      per: 'case', unitLabel: '건', a: [300, 600, 1000], cap: 1000,
+      src: '법 제42조제5항 · 시행령 별표 35 저목 2)',
+      basis: '법 제175조제4항제3호 (1,000만원 이하)',
+      memo: '작성·제출이 아니라 사업장에 갖추어 두지 않은 경우'
+    },
+    {
+      id: 'etc_delivery', cat: '기타', name: '배달종사자 안전·보건조치 미이행',
+      per: 'case', unitLabel: '건', a: [500, 700, 1000], cap: 1000,
+      src: '법 제78조 · 시행령 별표 35 느목',
+      basis: '법 제175조제4항제3호 (1,000만원 이하)',
+      memo: '택배·배달 등 배달종사자에 대한 안전조치·보건조치를 하지 않은 경우'
+    },
+    {
+      id: 'etc_cost_misuse', cat: '기타', name: '산업안전보건관리비 목적 외 사용(1천만원 이상)',
+      per: 'case', unitLabel: '건', a: [1000, 1000, 1000], cap: 1000,
+      src: '법 제72조제5항 · 시행령 별표 35 추목 1)',
+      basis: '법 제175조제4항제3호 (1,000만원 이하)',
+      memo: '건설공사도급인만 해당. 다른 목적으로 사용한 금액이 1천만원 이상이면 차수와 관계없이 1,000만원'
+    },
+    {
+      id: 'etc_health_doctor', cat: '선임', name: '산업보건의 미선임',
+      per: 'site', unitLabel: '사업장', a: [300, 400, 500], cap: 500,
+      src: '법 제22조제1항 본문 · 시행령 별표 35 아목',
+      basis: '법 제175조제5항제1호 (500만원 이하)',
+      memo: '산업보건의를 두지 않은 경우'
+    },
+    {
       id: 'etc_risk_assess', cat: '기타', name: '위험성평가 미실시', pending: '2027. 1. 1. / 2028. 1. 1. 시행',
       per: 'site', unitLabel: '사업장', a: [500, 700, 1000], cap: 1000,
       src: '법 제36조제1항 · 시행령 별표 35 머목의2',
@@ -203,15 +266,15 @@
       memo: '상시 50명 이상(건설 50억원 이상) 사업장은 2027. 1. 1.부터, 그 밖의 사업장은 2028. 1. 1.부터 적용'
     },
     {
-      id: 'etc_committee', cat: '기타', name: '산업안전보건위원회 미구성·미운영',
-      per: 'site', unitLabel: '사업장', a: [50, 250, 500], cap: 500,
+      id: 'etc_committee', cat: '기타', name: '산업안전보건위원회 미구성',
+      per: 'site', unitLabel: '사업장', a: [500, 500, 500], cap: 500,
       src: '법 제24조제1항 · 시행령 별표 35 자목 1)',
       basis: '법 제175조제5항제1호 (500만원 이하)',
-      memo: '정기회의를 열지 않은 경우는 1회당 50·250·500만원'
+      memo: '노사협의체로 갈음하는 경우는 제외. 정기회의를 열지 않은 경우는 별도 항목(1회당 50·250·500만원)'
     },
     {
       id: 'etc_rule', cat: '기타', name: '안전보건관리규정 미작성',
-      per: 'site', unitLabel: '사업장', a: [50, 250, 500], cap: 500,
+      per: 'site', unitLabel: '사업장', a: [150, 300, 500], cap: 500,
       src: '법 제25조제1항 · 시행령 별표 35 카목',
       basis: '법 제175조제5항제1호 (500만원 이하)',
       memo: '상시 100명 이상 사업장 등 작성 대상'
@@ -224,11 +287,11 @@
       memo: '1개소당 금액'
     },
     {
-      id: 'etc_contractor', cat: '기타', name: '도급사업주 안전·보건조치 미이행',
+      id: 'etc_contractor', cat: '기타', name: '특수형태근로종사자 안전·보건조치 미이행',
       per: 'case', unitLabel: '건', a: [500, 700, 1000], cap: 1000,
       src: '법 제77조제1항 · 시행령 별표 35 후목',
       basis: '법 제175조제4항제3호 (1,000만원 이하)',
-      memo: '도급인의 안전조치·보건조치를 하지 않은 경우'
+      memo: '특수형태근로종사자(노무제공자)에 대한 안전조치·보건조치를 하지 않은 경우. 도급인의 안전·보건조치(법 제63조) 위반은 과태료가 아니라 형사처벌 대상입니다'
     },
     {
       id: 'etc_plan', cat: '기타', name: '유해위험방지계획서 미작성·미제출',
@@ -278,9 +341,9 @@
     },
     {
       id: 'contractor', cat: '도급', name: '도급인·도급사업주 의무 위반',
-      law: '법 제63조 / 제64조', prison: '사망 시 7년 이하, 사망 외 5년 이하', fine: '사망 시 1억원 이하, 사망 외 5천만원 이하',
-      corp: '각 조문의 벌금형 (제173조제2호)',
-      what: '도급인의 안전·보건조치(제63조) 위반은 사망 시 제167조제1항, 사망에 이르지 않으면 제168조제1호. 도급인의 위생시설 등 조치(제64조제1항제1호~제5호·제7호·제8호, 제2항) 위반은 제172조의 500만원 이하 벌금',
+      law: '법 제63조 / 제64조', prison: '사망 시 7년 이하, 사망 외 3년 이하', fine: '사망 시 1억원 이하, 사망 외 3천만원 이하',
+      corp: '사망 10억원 이하 / 그 밖의 경우 해당 조문 벌금형 (제173조)',
+      what: '도급인의 안전·보건조치(제63조) 위반은 사망 시 제167조제1항(7년 이하 또는 1억원 이하), 사망에 이르지 않으면 제169조제1호(3년 이하 또는 3천만원 이하)입니다. 도급인의 위생시설 등 조치(제64조제1항제1호~제5호·제7호·제8호, 제2항) 위반은 제172조의 500만원 이하 벌금입니다.',
       note: '현장에서 실제 작업을 지휘한 수급인뿐 아니라 도급인도 처벌 대상이 될 수 있습니다.'
     },
     {
@@ -317,10 +380,15 @@
     return item.a[idx];
   }
 
-  /* 별표 35 일반기준 1.마 — 개별기준 금액이 100만원 미만이면 감경하지 않는다 */
+  /* 별표 35 일반기준 1.마
+     — 개별기준 금액이 100만원 미만이면 감경하지 않는다.
+     — 감경한 뒤 100만원 미만이 되면 100만원으로 부과한다(단서). */
   function applyDiscount(base, rate) {
-    if (base < 100) return { value: base, applied: false };
-    return { value: Math.round(base * rate * 10) / 10, applied: rate < 1 };
+    if (base < 100) return { value: base, applied: false, floored: false };
+    if (rate >= 1) return { value: base, applied: false, floored: false };
+    var raw = Math.round(base * rate * 10) / 10;
+    if (raw < 100) return { value: 100, applied: true, floored: true };
+    return { value: raw, applied: true, floored: false };
   }
 
   /* rows: [{id, round, qty}], opts: {size, special} */
@@ -344,7 +412,7 @@
       lines.push({
         id: item.id, name: item.name, unitLabel: item.unitLabel, src: item.src, basis: item.basis,
         memo: item.memo, pending: item.pending || '', cap: item.cap,
-        round: round, qty: qty, base: base, rate: d.applied ? rate : 1,
+        round: round, qty: qty, base: base, rate: d.applied ? rate : 1, floored: d.floored,
         unit: d.value, sub: sub, over: sub > item.cap
       });
     }
@@ -461,7 +529,7 @@
       var html = '';
       html += '<div class="result-header"><h4>예상 과태료 합계</h4><span class="pc-total-badge">' + res.lines.length + '개 항목</span></div>';
       html += '<div class="pc-total"><span class="pc-total-num">' + manwonText(res.total) + '</span><span class="pc-total-unit">만원</span></div>';
-      html += '<div class="pc-total-sub">원 환산 ' + wonText(res.total) + '원 · ' + res.sizeLabel + (res.special ? ' · 중대재해 발생 사업장(3차 금액 적용)' : '') + '</div>';
+      html += '<div class="pc-total-sub">원 환산 ' + wonText(res.total) + '원 · ' + res.sizeLabel + (res.special ? ' · 중대재해 발생 사업장(원인조사·감독 적발분 3차 금액)' : '') + '</div>';
 
       if (res.lines.length) {
         html += '<div class="table-responsive pc-table-wrap"><table class="pc-table"><thead><tr>' +
@@ -472,12 +540,12 @@
           html += '<tr>' +
             '<td><b>' + L.name + '</b><div class="pc-src">' + L.src + '<br>' + L.basis + '</div>' +
             (L.pending ? '<div class="pc-pending">⏳ ' + L.pending + '</div>' : '') +
-            (L.over ? '<div class="pc-over">⚠ 법정 상한(' + L.cap.toLocaleString('ko-KR') + '만원)을 넘는 금액입니다. 실제 부과에서는 위반행위 단위로 상한이 적용됩니다.</div>' : '') +
+            (L.over ? '<div class="pc-over">⚠ 법정 상한(' + L.cap.toLocaleString('ko-KR') + '만원)을 넘는 금액입니다. 상한을 어떤 단위로 적용할지는 관할 고용노동관서 판단에 따르므로 자동으로 자르지 않았습니다.</div>' : '') +
             '</td>' +
             '<td>' + L.round + '차</td>' +
-            '<td>' + L.qty + L.unitLabel.replace('사업장', '곳').replace('대상품', '대') + '</td>' +
+            '<td>' + L.qty + ({ '사업장': '곳', '대상품': '대', '개소': '개소', '종': '종', '건': '건', '회': '회', '명': '명', '대': '대' }[L.unitLabel] || L.unitLabel) + '</td>' +
             '<td>' + L.base.toLocaleString('ko-KR') + '만원</td>' +
-            '<td>' + (L.rate < 1 ? Math.round(L.rate * 100) + '%' : '—') + '</td>' +
+            '<td>' + (L.rate < 1 ? Math.round(L.rate * 100) + '%' + (L.floored ? '<div class="pc-src">100만원 하한</div>' : '') : '—') + '</td>' +
             '<td><b>' + manwonText(L.sub) + '만원</b></td>' +
             '</tr>';
         }
@@ -490,7 +558,7 @@
         html += '<div class="callout callout-info" style="margin-top:14px;"><b>적용 기준</b><br>• ' + uniq.join('<br>• ') + '</div>';
       }
 
-      html += '<div class="callout callout-warn" style="margin-top:10px;">이 금액은 <b>시행령 [별표 35] 개별기준 × 인원(대수) × 사업장 규모 감경</b>으로 계산한 참고값입니다. 실제 부과액은 위반행위의 동기·결과, 감경·가중 사유, 관할 고용노동관서의 판단에 따라 달라집니다.</div>';
+      html += '<div class="callout callout-warn" style="margin-top:10px;">이 금액은 <b>시행령 [별표 35] 개별기준 단가 × 인원(대수) × 사업장 규모 감경</b>으로 계산한 참고값입니다. 감경 여부는 <b>단가 기준</b>으로 해석해 적용했고(단가 100만원 미만은 감경 없음, 감경 후 100만원 하한), 실제 부과액은 위반행위의 동기·결과와 관할 고용노동관서의 판단에 따라 달라집니다.</div>';
 
       out.innerHTML = html;
     }
@@ -552,7 +620,53 @@
       renderCase();
     }
 
+    /* ---- 결과 링크 공유 ---- */
+    var shareBtn = document.getElementById('pc-share');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function () {
+        var rows = collect();
+        var q = rows.map(function (r) { return r.id + ':' + r.round + ':' + r.qty; }).join(',');
+        var url = location.origin + location.pathname + '?r=' + encodeURIComponent(q) +
+          '&s=' + encodeURIComponent(sizeSel.value) + '&c=' + (specialSel.value === '1' ? '1' : '0') + '#calculator';
+        function done() {
+          if (window.showToast) window.showToast('결과 링크를 복사했습니다.');
+          else shareBtn.textContent = '복사됨';
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done, function () { window.prompt('아래 주소를 복사하세요', url); });
+        } else {
+          window.prompt('아래 주소를 복사하세요', url);
+        }
+      });
+    }
+
+    applyParams();
     render();
+
+    function applyParams() {
+      var qs = new URLSearchParams(location.search);
+      var r = qs.get('r');
+      if (!r) return;
+      var parts = r.split(',').filter(Boolean);
+      if (!parts.length) return;
+      rowsBox.innerHTML = '';
+      parts.forEach(function (part) {
+        var f = part.split(':');
+        if (!itemById(f[0])) return;
+        rowsBox.insertAdjacentHTML('beforeend', rowHtml());
+        var row = rowsBox.lastElementChild;
+        row.querySelector('.pc-item').value = f[0];
+        row.querySelector('.pc-round').value = f[1] || '1';
+        row.querySelector('.pc-qty').value = f[2] || '1';
+      });
+      if (!rowsBox.querySelector('.pc-row')) rowsBox.innerHTML = rowHtml();
+      var size = qs.get('s');
+      if (size) sizeSel.value = size;
+      if (qs.get('c') === '1') {
+        specialSel.value = '1';
+        rowsBox.querySelectorAll('.pc-round').forEach(function (x) { x.disabled = true; });
+      }
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -17,9 +17,13 @@
   <meta property="og:description" content="MSDS 파일 한 개로 요약·법적 관리 대상 판정·경고표지·관리요령까지. PDF 텍스트 추출과 스캔본 이미지 분석을 지원합니다.">
   <meta property="og:url" content="https://safetytools.app/msds.html">
   <meta property="og:locale" content="ko_KR">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://safetytools.app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://safetytools.app/assets/og-image.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.2">
+  <link rel="stylesheet" href="assets/style.css?v=3.3">
   <style>
     .drop {
       border: 2px dashed var(--slate-300); border-radius: var(--radius); background: var(--slate-50);
@@ -31,6 +35,8 @@
     .drop .s { margin-top: 4px; font-size: 12px; color: var(--slate-500); }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .btn.small { padding: 7px 11px; font-size: 12.5px; border-radius: 8px; }
+    .mark-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--slate-500); cursor: pointer; }
+    .mark-opt input { width: 14px; height: 14px; accent-color: #10b981; }
     .muted { color: var(--slate-500); font-size: 12px; }
     .hint { font-size: 11.5px; color: var(--slate-400); font-weight: 500; }
     .filebox { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px;
@@ -161,20 +167,20 @@
         <span class="header-meta">MSDS 분석</span>
       </div>
       <div class="site-search" id="site-search" role="search">
-        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기">🔍</button>
+        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
         <span class="s-icon" aria-hidden="true">🔍</span>
-        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" aria-label="사이트 메뉴·도구 검색" aria-expanded="false" aria-controls="site-search-results">
+        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" role="combobox" aria-label="사이트 메뉴·도구 검색" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results">
         <div class="site-search-results" id="site-search-results" role="listbox" hidden></div>
+        <button type="button" class="site-search-cancel" id="site-search-cancel">취소</button>
       </div>
     </div>
     <!-- Tabs -->
     <nav class="nav-tabs" aria-label="주 메뉴">
       <a href="index.html#about">ℹ️ 소개·안내</a>
-      <a href="index.html#calc">📊 재해율 계산기</a>
-      <a href="index.html#appoint">📋 관리자 선임 진단</a>
-      <a href="index.html#special">🔍 특별안전교육</a>
-      <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
-      <a href="penalty.html">🧮 과태료 계산기</a>
+      <a href="accident-rate.html">📊 재해율 계산기</a>
+      <a href="appointment.html">📋 관리자 선임 진단</a>
+      <a href="special-education.html">🎓 특별안전교육</a>
+      <a href="penalty.html">🧮 과태료·벌금 계산기</a>
       <a href="inspection.html">🛠️ 안전인증·안전검사</a>
       <a href="law-changes.html">📜 개정법령 비교</a>
       <a href="hood.html">📷 후드·플랜지</a>
@@ -289,6 +295,7 @@
       <div class="btn-row">
         <button class="btn" id="btnLabelPng">🖼 PNG 다운로드</button>
         <button class="btn" id="btnLabelPrint">🖨 인쇄</button>
+        <label class="mark-opt"><input type="checkbox" id="markOn" checked> 출력물에 출처 표시</label>
       </div>
       <div class="notice-note">PNG는 선택한 해상도(기본 300 dpi)로 저장됩니다. 인쇄는 지정한 mm 크기 그대로 출력됩니다.</div>
     </div>
@@ -299,6 +306,7 @@
       <div class="btn-row">
         <button class="btn" id="btnNoticePng">🖼 PNG 다운로드</button>
         <button class="btn" id="btnNoticePrint">🖨 인쇄</button>
+        <label class="mark-opt"><input type="checkbox" id="markOn2" checked> 출력물에 출처 표시</label>
       </div>
       <div class="notice-note">A4 세로(210 × 297 mm) 게시용입니다. 내용이 많으면 글자가 자동으로 줄어 한 장에 맞춰집니다.</div>
     </div>
@@ -322,8 +330,8 @@
     <div>© 2026 SafetyTools. All rights reserved.</div>
   </footer>
 
-<script src="assets/site.js?v=3.2"></script>
-  <script src="assets/search.js?v=1.0"></script>
+<script src="assets/site.js?v=3.3"></script>
+  <script src="assets/search.js?v=1.1"></script>
 <script src="assets/hazard-data.js?v=1.0"></script>
 <script>
 /* =========================================================
@@ -941,6 +949,22 @@ function downloadCanvas(cv, name) {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }, 'image/png');
 }
+/* 출력물 하단 여백의 출처 표시 — 법정 표시사항(내용)이 끝난 아래에만 그린다 */
+function drawMark(cv, o) {
+  if (S.showMark === false) return;
+  const ctx = cv.getContext('2d');
+  const k = o.dpi / 25.4;
+  const fs = Math.max(1.5, Math.min(2.4, o.W / 55));
+  ctx.save();
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = 'rgba(100,116,139,0.9)';
+  ctx.font = '500 ' + fs + 'px "Malgun Gothic", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('safetytools.app에서 생성', o.W - 1.6, o.H - 1.0);
+  ctx.restore();
+}
+
 function printCanvas(cv, wmm, hmm) {
   const data = cv.toDataURL('image/png');
   let f = document.getElementById('printFrame');
@@ -989,7 +1013,8 @@ async function drawLabel() {
     if (endY <= limit + 0.5) break;
   }
   const offset = Math.max(0, Math.min((limit - endY) / 2, o.H * 0.12));
-  paintLabel(cv, o, t, false, offset);
+  const fin = paintLabel(cv, o, t, false, offset);
+  if (o.H - (fin.endY || endY) >= 3) drawMark(cv, o);
   $('labelPreview').style.display = 'block';
   S.labelShown = true;
   $('labelMeta').textContent = o.W + ' × ' + o.H + ' mm · ' + o.dpi + ' dpi' + (o.small ? ' · 소분용기용' : '') + ' · 자동 맞춤 ' + Math.round(t * 100) + '%';
@@ -1188,7 +1213,8 @@ async function drawNotice() {
     const end = layoutNotice(cv, o, s, true);
     if (end <= 297 - 15) break;
   }
-  layoutNotice(cv, o, s, false);
+  const endY = layoutNotice(cv, o, s, false);
+  if (297 - (endY || 0) >= 5) drawMark(cv, { W: 210, H: 297, dpi: 300 });
   $('noticePreview').style.display = 'block';
   S.noticeShown = true;
   $('noticeMeta').textContent = 'A4 210 × 297 mm · 300 dpi';
@@ -1443,6 +1469,20 @@ $('btnLabelPng').onclick = () => {
   const nm = ((S.a && S.a.basic && S.a.basic.product_name) || '제품').replace(/[\\/:*?"<>|]/g, '');
   downloadCanvas($('labelCanvas'), '경고표지_' + nm + '_' + S.size.w + 'x' + S.size.h + '.png');
 };
+S.showMark = true;
+function bindMark(id) {
+  const el = $(id);
+  if (!el) return;
+  el.onchange = () => {
+    S.showMark = el.checked;
+    const a = $('markOn'), b = $('markOn2');
+    if (a) a.checked = el.checked;
+    if (b) b.checked = el.checked;
+    if (S.labelShown) drawLabel();
+    if (S.noticeShown) drawNotice();
+  };
+}
+bindMark('markOn'); bindMark('markOn2');
 $('btnLabelPrint').onclick = () => printCanvas($('labelCanvas'), S.size.w, S.size.h);
 $('btnNoticePng').onclick = () => {
   const nm = ((S.a && S.a.basic && S.a.basic.product_name) || '제품').replace(/[\\/:*?"<>|]/g, '');

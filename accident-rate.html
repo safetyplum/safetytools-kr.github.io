@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>산업재해율 계산기 — 도수율·강도율·FSI·연천인율 무료 계산 | 세이프티툴즈</title>
+  <meta name="description" content="연간 총 근로시간과 재해 실적을 넣으면 도수율(빈도율)·강도율·종합재해지수(FSI)·연천인율·사망만인율을 바로 계산합니다. 계산식과 근로손실일수 기준표, 예시, FAQ까지 한 페이지에 정리했습니다.">
+  <meta name="keywords" content="재해율 계산기, 도수율, 빈도율, 강도율, 종합재해지수, FSI, 연천인율, 사망만인율, 산업재해 통계, 근로손실일수, 재해율 산정">
+  <meta name="author" content="SafetyTools">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#10b981">
+  <link rel="canonical" href="https://safetytools.app/accident-rate.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="세이프티툴즈 SafetyTools">
+  <meta property="og:title" content="산업재해율 계산기 — 도수율·강도율·FSI·연천인율 무료 계산 | 세이프티툴즈">
+  <meta property="og:description" content="연간 총 근로시간과 재해 실적을 넣으면 도수율(빈도율)·강도율·종합재해지수(FSI)·연천인율·사망만인율을 바로 계산합니다. 계산식과 근로손실일수 기준표, 예시, FAQ까지 한 페이지에 정리했습니다.">
+  <meta property="og:image" content="https://safetytools.app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="세이프티툴즈 — 산업안전보건 실무 계산기">
+  <meta property="og:url" content="https://safetytools.app/accident-rate.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="산업재해율 계산기 — 도수율·강도율·FSI·연천인율 무료 계산 | 세이프티툴즈">
+  <meta name="twitter:description" content="연간 총 근로시간과 재해 실적을 넣으면 도수율(빈도율)·강도율·종합재해지수(FSI)·연천인율·사망만인율을 바로 계산합니다. 계산식과 근로손실일수 기준표, 예시, FAQ까지 한 페이지에 정리했습니다.">
+  <meta name="twitter:image" content="https://safetytools.app/assets/og-image.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="assets/style.css?v=3.3">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-P74R8VQV7W');
+  </script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <div class="brand-icon">⛑️</div>
+        <div>
+          <span class="brand-title">SafetyTools</span>
+          <span class="brand-badge">산안 실무 도구</span>
+        </div>
+      </a>
+      <div class="header-tools">
+        <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
+        <span class="header-meta">재해율 계산</span>
+      </div>
+      <div class="site-search" id="site-search" role="search">
+        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
+        <span class="s-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" role="combobox" aria-label="사이트 메뉴·도구 검색" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results">
+        <div class="site-search-results" id="site-search-results" role="listbox" aria-label="검색 결과" hidden></div>
+        <button type="button" class="site-search-cancel" id="site-search-cancel">취소</button>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="주 메뉴">
+      <a href="index.html#about">ℹ️ 소개·안내</a>
+      <a href="accident-rate.html" class="active" aria-current="page">📊 재해율 계산기</a>
+      <a href="appointment.html">📋 관리자 선임 진단</a>
+      <a href="special-education.html">🎓 특별안전교육</a>
+      <a href="penalty.html">🧮 과태료·벌금 계산기</a>
+      <a href="inspection.html">🛠️ 안전인증·안전검사</a>
+      <a href="law-changes.html">📜 개정법령 비교</a>
+      <a href="hood.html">📷 후드·플랜지</a>
+      <a href="pressure.html">🏺 압력용기</a>
+      <a href="msds.html">🧪 MSDS·경고표지</a>
+      <a href="hazard-cycle.html">🔬 작측·특검 주기</a>
+      <a href="inquiry.html">✉️ 건의·문의</a>
+    </nav>
+  </header>  <div class="container">
+
+    <section class="hero">
+      <h1>산업재해율 계산기 (도수율·강도율·FSI·연천인율)</h1>
+      <p>연간 <b>총 근로시간</b>과 <b>재해 실적</b>만 입력하면 도수율·강도율·종합재해지수(FSI)·연천인율·사망만인율을 한 번에 계산합니다. 계산식과 근로손실일수 기준표, 실제 숫자 예시를 함께 볼 수 있습니다. 입력값은 브라우저 안에서만 처리됩니다.</p>
+    </section>
+
+    <section id="calculator">
+
+      <div class="card">
+        <div class="card-title">📊 산업재해 통계 지표 계산기</div>
+        <div class="card-desc">연간 총 근로시간과 재해 실적을 입력하면 도수율·강도율·종합재해지수(FSI)·연천인율을 자동 산출합니다.</div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>상시근로자수 <span class="label-hint">연평균</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-workers" value="350" min="1" placeholder="예: 300" oninput="autoCalcHours()">
+              <span class="addon-text">명</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>1인당 연간 근로시간 <span class="label-hint">기본 2,400시간(300일×8h)</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-hours-per" value="2400" min="1" placeholder="2400" oninput="autoCalcHours()">
+              <span class="addon-text">시간</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>연간 총 근로시간수 <span class="label-hint">자동계산 또는 직접입력</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-total-hours" value="840000" min="1" placeholder="840000">
+              <span class="addon-text">시간</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>재해건수 (연간) <span class="label-hint">휴업 3일 이상</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-accidents" value="2" min="0" placeholder="0">
+              <span class="addon-text">건</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>근로손실일수 <span class="label-hint">휴업일수 × 300/365 또는 장해등급</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-loss-days" value="45" min="0" placeholder="0">
+              <span class="addon-text">일</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>재해자수 (연간) <span class="label-hint">연천인율 산정 · 미입력 시 재해건수로 갈음</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-victims" value="2" min="0" placeholder="예: 2">
+              <span class="addon-text">명</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>사망자수 (연간)</label>
+            <div class="input-addon">
+              <input type="number" id="calc-fatalities" value="0" min="0" placeholder="0">
+              <span class="addon-text">명</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="calculateDisaster()">계산하기</button>
+          <button class="btn btn-secondary" onclick="resetCalc()">초기화</button>
+          <button class="btn btn-secondary" id="calc-share">🔗 결과 링크 복사</button>
+        </div>
+
+        <!-- 계산 결과 -->
+        <div id="calc-result" class="result-box">
+          <div class="result-header">
+            <h4>💡 산출 지표 결과</h4>
+            <button class="copy-btn" onclick="toggleCalcCopy()">📋 텍스트 보기·복사</button>
+          </div>
+
+          <div id="calc-copy-box" style="display:none; margin-bottom:14px; background:white; padding:10px; border-radius:6px; border:1px solid var(--slate-300);">
+            <div style="font-size:11.5px; color:var(--slate-500); margin-bottom:4px;">👇 아래 박스를 길게 눌러 텍스트를 복사하세요:</div>
+            <textarea id="calc-copy-area" readonly style="width:100%; height:120px; font-size:12px; padding:6px; border:1px solid var(--slate-200); border-radius:4px; font-family:monospace; background:var(--slate-50); user-select:all;" onclick="this.select()"></textarea>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">도수율 (Frequency Rate)</div>
+              <div class="metric-value" id="res-fr">2.38</div>
+              <div class="metric-desc">연간 100만 근로시간당 재해 발생 건수</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">강도율 (Severity Rate)</div>
+              <div class="metric-value" id="res-sr">0.054</div>
+              <div class="metric-desc">연간 1,000 근로시간당 근로손실일수</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">종합재해지수 (F.S.I)</div>
+              <div class="metric-value" id="res-fsi">0.36</div>
+              <div class="metric-desc">√(도수율 × 강도율), 재해 빈도와 강도의 통합</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">연천인율 (Annual Rate)</div>
+              <div class="metric-value" id="res-thousand">5.71</div>
+              <div class="metric-desc">근로자 1,000명당 연간 발생하는 재해자수 (재해자수 ÷ 근로자수 × 1,000)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">사망만인율</div>
+              <div class="metric-value" id="res-ten-thousand">0.00</div>
+              <div class="metric-desc">근로자 10,000명당 사망자 비율</div>
+            </div>
+          </div>
+
+          <div class="callout callout-info">
+            <strong>📌 산출 공식 요약</strong><br>
+            • <b>도수율</b> = (재해건수 ÷ 총근로시간수) × 1,000,000<br>
+            • <b>강도율</b> = (근로손실일수 ÷ 총근로시간수) × 1,000<br>
+            • <b>종합재해지수(FSI)</b> = √(도수율 × 강도율)<br>
+            • <b>연천인율</b> = (재해자수 ÷ 근로자수) × 1,000 ≒ 도수율 × 2.4<br>
+            • <b>사망만인율</b> = (사망자수 ÷ 근로자수) × 10,000
+          </div>
+        </div>
+
+        <!-- 손실일수 환산 안내 -->
+        <div style="margin-top: 18px;">
+          <details style="font-size: 13px; color: var(--slate-600); cursor: pointer;">
+            <summary style="font-weight: 600; color: var(--blue);">📖 법정 근로손실일수 산정 기준표 펼치기</summary>
+            <div class="table-responsive" style="margin-top: 8px;">
+              <table>
+                <thead>
+                  <tr><th>구분 / 장해등급</th><th>신체장해 기준</th><th>법정 근로손실일수</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>사망 및 영구전폐</td><td>제1급 ~ 제3급</td><td><b>7,500일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제4급</td><td><b>5,500일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제5급</td><td><b>4,000일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제6급</td><td><b>3,000일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제7급</td><td><b>2,200일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제8급 ~ 제14급</td><td>1,500일 ~ 50일</td></tr>
+                  <tr><td>일시전노동불능 (일반 휴업)</td><td>휴업일수 기준</td><td><b>휴업일수 × 300 / 365</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+    <!-- 계산식 -->
+    <section id="formula">
+      <div class="card">
+        <div class="card-title">📐 계산식</div>
+        <div class="card-desc">사업장 재해율 지표는 아래 식으로 계산합니다. 연간 총 근로시간은 <b>상시근로자수 × 1인당 연간 근로시간</b>으로 구합니다(예: 300일 × 8시간 = 2,400시간).</div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr><th>지표</th><th>계산식</th><th>읽는 방법</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>도수율</b> (빈도율, FR)</td><td>재해건수 ÷ 연간 총 근로시간 × 1,000,000</td><td>근로시간 100만 시간당 재해 건수. 사고가 얼마나 자주 나는지 봅니다.</td></tr>
+              <tr><td><b>강도율</b> (SR)</td><td>근로손실일수 ÷ 연간 총 근로시간 × 1,000</td><td>근로시간 1,000시간당 근로손실일수. 사고가 얼마나 무거운지 봅니다.</td></tr>
+              <tr><td><b>종합재해지수</b> (FSI)</td><td>√(도수율 × 강도율)</td><td>빈도와 강도를 하나로 묶은 지표. 도수율·강도율이 모두 낮아야 작아집니다.</td></tr>
+              <tr><td><b>연천인율</b></td><td>재해자수 ÷ 상시근로자수 × 1,000</td><td>근로자 1,000명당 재해자수. 규모가 다른 사업장끼리 비교할 때 씁니다.</td></tr>
+              <tr><td><b>사망만인율</b></td><td>사망자수 ÷ 상시근로자수 × 10,000</td><td>근로자 1만 명당 사망자수.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-info">
+          <b>재해건수와 재해자수는 다릅니다.</b> 재해건수는 사고가 난 횟수, 재해자수는 다친 사람 수입니다. 사고 한 건으로 두 명이 다치면 건수는 1, 재해자수는 2가 되고 연천인율이 두 배가 됩니다. 연천인율·사망만인율은 재해자수·사망자수로 계산합니다.
+        </div>
+        <div class="callout callout-warn">
+          <b>근로손실일수는 세는 방식에 따라 크게 달라집니다.</b> 실제 휴업일수로 넣으면 강도율이 낮게 나오고, 사망·장해등급별 법정 손실일수(사망 7,500일, 1급 7,500일 … 14급 50일 등)로 넣으면 높게 나옵니다. 사내 보고서에 쓰던 방식을 그대로 유지해야 연도 간 비교가 됩니다. 아래 계산기 안의 <b>법정 손실일수 기준표</b>를 펼쳐 확인할 수 있습니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- 근거 -->
+    <section id="basis">
+      <div class="card">
+        <div class="card-title">📚 이 지표의 근거와 쓰임</div>
+        <div class="card-desc">도수율·강도율·FSI·연천인율은 벌칙을 정한 조문이 아니라, 사업장 안전보건 성과를 재는 <b>통계 지표</b>입니다. 그래서 계산 결과가 곧 법적 판단이 되지는 않지만, 산업재해 발생 보고·감독·중대재해 대응에서 사업장의 안전보건 관리 수준을 보여 주는 자료로 쓰입니다.</div>
+        <ul style="font-size:13px;color:var(--slate-700);line-height:1.75;margin-left:18px;">
+          <li>재해율·사망만인율은 고용노동부가 공표하는 <b>산업재해 통계</b>와 같은 산식 계열로, 사업장 규모가 달라도 비교할 수 있게 만든 지표입니다.</li>
+          <li>근로손실일수는 사망·장해등급별 손실일수 기준을 적용합니다. 휴업일수만 셀 때는 <b>휴업일수 × 300 / 365</b>로 연간 환산합니다.</li>
+          <li>재해건수는 통상 <b>휴업 3일 이상</b> 재해를 기준으로 셉니다. 사내 기준이 다르면 같은 기준으로만 비교해야 합니다.</li>
+          <li>산업재해 발생 사실은 산업안전보건법 제57조에 따라 보고 의무가 있고, 중대재해는 지체 없이 보고해야 합니다(법 제54조). 보고 누락은 별도의 과태료·형사처벌 대상입니다.</li>
+        </ul>
+        <div class="callout callout-info">
+          과태료·벌금 기준이 궁금하다면 <a href="penalty.html" style="font-weight:700;color:#1e40af;">과태료·벌금 계산기</a>에서 위반 항목별 금액과 벌칙 조문을 확인할 수 있습니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- 예시 -->
+    <section id="example">
+      <div class="card">
+        <div class="card-title">🧾 계산 예시</div>
+        <div class="card-desc">상시근로자 350명, 1인당 연간 2,400시간, 연간 재해 2건(재해자 2명), 근로손실일수 45일인 사업장입니다.</div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr><th>입력</th><th>값</th><th>계산</th><th>결과</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>연간 총 근로시간</td><td>350명 × 2,400시간</td><td>—</td><td><b>840,000시간</b></td></tr>
+              <tr><td>도수율</td><td>재해 2건</td><td>2 ÷ 840,000 × 1,000,000</td><td><b>2.38</b></td></tr>
+              <tr><td>강도율</td><td>손실일수 45일</td><td>45 ÷ 840,000 × 1,000</td><td><b>0.054</b></td></tr>
+              <tr><td>종합재해지수(FSI)</td><td>도수율 2.38, 강도율 0.054</td><td>√(2.38 × 0.054)</td><td><b>0.36</b></td></tr>
+              <tr><td>연천인율</td><td>재해자 2명</td><td>2 ÷ 350 × 1,000</td><td><b>5.71</b></td></tr>
+              <tr><td>사망만인율</td><td>사망 0명</td><td>0 ÷ 350 × 10,000</td><td><b>0.00</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-success">
+          같은 사업장에서 재해가 1건 늘어 3건이 되면 도수율은 <b>3.57</b>, 재해자 3명 기준 연천인율은 <b>8.57</b>이 됩니다. 1건의 차이가 지표를 얼마나 움직이는지 먼저 확인해 두면 목표 관리가 쉬워집니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="card">
+        <div class="card-title">❓ 자주 묻는 것</div>
+
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">도수율과 강도율은 무엇이 다른가요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">도수율은 사고가 <b>얼마나 자주</b> 나는지(빈도), 강도율은 사고가 <b>얼마나 무거운지</b>(중대함)를 봅니다. 사고 건수는 적은데 강도율이 높다면 한 번 날 때 크게 다치는 사업장입니다.</p>
+
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">연천인율은 왜 재해자수로 계산하나요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">연천인율은 근로자 1,000명당 <b>다친 사람 수</b>를 보는 지표라서 재해자수를 씁니다. 재해건수로 계산하면 한 사고에 여러 명이 다친 경우가 빠져 지표가 낮게 나옵니다.</p>
+
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">1인당 연간 근로시간은 어떻게 정하나요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">통상 300일 × 8시간 = 2,400시간을 기본값으로 씁니다. 교대·연장근로가 많은 사업장은 실제 총 근로시간을 직접 넣는 편이 정확합니다. 어느 값을 쓰든 매년 같은 기준을 유지해야 비교가 됩니다.</p>
+
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">계산 결과를 사내 보고에 써도 되나요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">네, 사내 안전보건 성과 보고에 쓰도록 만든 도구입니다. 계산기 아래 <b>결과 링크 복사</b>로 입력값이 담긴 주소를 남겨 두면 다음 보고 때 같은 조건으로 다시 열 수 있습니다. 다만 대외 제출용 통계는 고용노동부 산정 기준을 따로 확인하세요.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-links single">
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+    <div>본 사이트의 계산 결과와 법정 기준은 참고용 자료이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다.</div>
+    <div>© 2026 SafetyTools. All rights reserved.</div>
+  </footer>
+
+  <div id="toast">알림</div>
+
+  <script src="assets/site.js?v=3.3"></script>
+  <script src="assets/search.js?v=1.1"></script>
+
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // Auto calculate hours
+    function autoCalcHours() {
+      const workers = parseFloat(document.getElementById('calc-workers').value) || 0;
+      const hoursPer = parseFloat(document.getElementById('calc-hours-per').value) || 2400;
+      document.getElementById('calc-total-hours').value = Math.round(workers * hoursPer);
+      calculateDisaster();
+    }
+
+    // Disaster calculation
+    function calculateDisaster() {
+      const workers = parseFloat(document.getElementById('calc-workers').value) || 0;
+      const totalHours = parseFloat(document.getElementById('calc-total-hours').value) || 1;
+      const accidents = parseFloat(document.getElementById('calc-accidents').value) || 0;
+      const victimsInput = document.getElementById('calc-victims') ? document.getElementById('calc-victims').value : '';
+      const victims = victimsInput === '' ? accidents : (parseFloat(victimsInput) || 0);
+      const lossDays = parseFloat(document.getElementById('calc-loss-days').value) || 0;
+      const fatalities = parseFloat(document.getElementById('calc-fatalities').value) || 0;
+
+      // 도수율 = (건수 / 총근로시간) * 1,000,000
+      const fr = (accidents / totalHours) * 1000000;
+      // 강도율 = (손실일수 / 총근로시간) * 1,000
+      const sr = (lossDays / totalHours) * 1000;
+      // FSI = sqrt(fr * sr)
+      const fsi = Math.sqrt(fr * sr);
+      // 연천인율 = (재해자수 / 근로자수) * 1,000
+      const thousand = workers > 0 ? (victims / workers) * 1000 : 0;
+      // 사망만인율 = (사망자수 / 근로자수) * 10,000
+      const tenThousand = workers > 0 ? (fatalities / workers) * 10000 : 0;
+
+      document.getElementById('res-fr').innerText = fr.toFixed(2);
+      document.getElementById('res-sr').innerText = sr.toFixed(3);
+      document.getElementById('res-fsi').innerText = fsi.toFixed(2);
+      document.getElementById('res-thousand').innerText = thousand.toFixed(2);
+      document.getElementById('res-ten-thousand').innerText = tenThousand.toFixed(2);
+    }
+
+    /* ===== 안전·보건관리자 선임 자가진단 (산업안전보건법 시행령 별표 2·3·5) =====
+       기준: [시행 2026. 8. 1.] 대통령령 제36540호
+       - 별표 2 : 안전보건관리책임자를 두어야 하는 사업의 종류 및 상시근로자 수(제14조제1항)
+       - 별표 3 : 안전관리자 선임 대상·수·선임방법(제16조제1항)
+       - 별표 5 : 보건관리자 선임 대상·수·선임방법(제20조제1항)
+       - 제16조제2항·제20조제2항 : 상시 300명 이상(건설업은 공사금액 120억 원, 토목공사업 150억 원) 전담 */
+    function resetCalc() {
+      document.getElementById('calc-workers').value = 350;
+      document.getElementById('calc-hours-per').value = 2400;
+      document.getElementById('calc-total-hours').value = 840000;
+      document.getElementById('calc-accidents').value = 2;
+      document.getElementById('calc-victims').value = 2;
+      document.getElementById('calc-loss-days').value = 45;
+      document.getElementById('calc-fatalities').value = 0;
+      calculateDisaster();
+      showToast('초기값으로 재설정되었습니다.');
+    }
+
+    function toggleCalcCopy() {
+      const box = document.getElementById('calc-copy-box');
+      if (box.style.display === 'block') {
+        box.style.display = 'none';
+        return;
+      }
+      const workers = document.getElementById('calc-workers').value;
+      const hours = document.getElementById('calc-total-hours').value;
+      const acc = document.getElementById('calc-accidents').value;
+      const vic = document.getElementById('calc-victims').value;
+      const loss = document.getElementById('calc-loss-days').value;
+      const fr = document.getElementById('res-fr').innerText;
+      const sr = document.getElementById('res-sr').innerText;
+      const fsi = document.getElementById('res-fsi').innerText;
+      const th = document.getElementById('res-thousand').innerText;
+
+      const txt = `[산업재해 통계 지표 산출 결과]
+• 상시근로자수: ${workers}명
+• 연간 총 근로시간: ${Number(hours).toLocaleString()}시간
+• 재해건수: ${acc}건 / 재해자수: ${vic}명 / 근로손실일수: ${loss}일
+----------------------------
+• 도수율(빈도율): ${fr}
+• 강도율: ${sr}
+• 종합재해지수(F.S.I): ${fsi}
+• 연천인율: ${th}
+(출처: SafetyTools - 산업안전 실무 계산기)`;
+
+      const area = document.getElementById('calc-copy-area');
+      area.value = txt;
+      box.style.display = 'block';
+      area.focus();
+      area.select();
+      showToast('텍스트 상자가 열렸습니다.');
+    }
+
+
+    /* 결과 링크 공유 (?w=..&h=..&a=..&v=..&l=..&f=..) */
+    var SHARE_IDS = ['calc-workers', 'calc-hours-per', 'calc-accidents', 'calc-victims', 'calc-loss-days', 'calc-fatalities'];
+    var SHARE_KEYS = { 'calc-workers': 'w', 'calc-hours-per': 'h', 'calc-accidents': 'a', 'calc-victims': 'v', 'calc-loss-days': 'l', 'calc-fatalities': 'f' };
+
+    function restoreShare() {
+      var qs = new URLSearchParams(location.search);
+      var hit = false;
+      SHARE_IDS.forEach(function (id) {
+        var k = SHARE_KEYS[id];
+        if (qs.has(k)) {
+          var el = document.getElementById(id);
+          if (el) { el.value = qs.get(k); hit = true; }
+        }
+      });
+      if (hit) autoCalcHours();
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      restoreShare();
+      calculateDisaster();
+      var btn = document.getElementById('calc-share');
+      if (btn) btn.addEventListener('click', function () {
+        var qs = [];
+        SHARE_IDS.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) qs.push(SHARE_KEYS[id] + '=' + encodeURIComponent(el.value));
+        });
+        var url = location.origin + location.pathname + '?' + qs.join('&') + '#calculator';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { showToast('결과 링크를 복사했습니다.'); },
+            function () { window.prompt('아래 주소를 복사하세요', url); });
+        } else window.prompt('아래 주소를 복사하세요', url);
+      });
+    });
+  </script>
+</body>
+</html>

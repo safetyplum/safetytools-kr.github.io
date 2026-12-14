@@ -1,0 +1,226 @@
+{
+ "source": "산업안전보건법 시행령 제74조(안전인증)·제77조(자율안전확인)·제78조(안전검사) 및 고용노동부 고시, 시행규칙 별표 1",
+ "count": 22,
+ "items": [
+  {
+   "key": "press",
+   "name": "프레스",
+   "cert": "cert",
+   "certRef": "영 제74조①1가",
+   "certNote": "안전인증대상 (S마크)",
+   "insp": true,
+   "inspRef": "영 제78조①1",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "shear",
+   "name": "전단기",
+   "cert": "cert",
+   "certRef": "영 제74조①1나",
+   "certNote": "전단기·절곡기 모두 안전인증대상",
+   "insp": true,
+   "inspRef": "영 제78조①2",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "bender",
+   "name": "절곡기",
+   "cert": "cert",
+   "certRef": "영 제74조①1나",
+   "certNote": "전단기·절곡기 모두 안전인증대상",
+   "insp": false,
+   "inspRef": "영 제78조①",
+   "periodText": ""
+  },
+  {
+   "key": "crane",
+   "name": "크레인",
+   "cert": "cert",
+   "certRef": "영 제74조①1다",
+   "certNote": "시행령은 정격하중 기준 없이 ‘크레인’으로 규정 — 2톤 미만이라도 고시로 인증 대상 여부를 확인",
+   "insp": true,
+   "inspRef": "영 제78조①3",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다 (건설현장 6개월, 이동식은 신규등록 후 3년 → 2년)"
+  },
+  {
+   "key": "lift",
+   "name": "리프트",
+   "cert": "cert",
+   "certRef": "영 제74조①1라",
+   "certNote": "안전인증대상 (S마크)",
+   "insp": true,
+   "inspRef": "영 제78조①4",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다 (건설현장 6개월, 이삿짐운반용은 신규등록 후 3년 → 2년)"
+  },
+  {
+   "key": "vessel",
+   "name": "압력용기",
+   "cert": "cert",
+   "certRef": "영 제74조①1마",
+   "certNote": "안전인증대상 (S마크)",
+   "insp": true,
+   "inspRef": "영 제78조①5",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다 (PSM 확인 용기는 4년)"
+  },
+  {
+   "key": "gondola",
+   "name": "곤돌라",
+   "cert": "cert",
+   "certRef": "영 제74조①1자",
+   "certNote": "안전인증대상 (S마크)",
+   "insp": true,
+   "inspRef": "영 제78조①6",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다 (건설현장 6개월)"
+  },
+  {
+   "key": "roller",
+   "name": "롤러기",
+   "cert": "cert",
+   "certRef": "영 제74조①1바",
+   "certNote": "안전인증대상 (S마크)",
+   "insp": true,
+   "inspRef": "영 제78조①9",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "injection",
+   "name": "사출성형기",
+   "cert": "cert",
+   "certRef": "영 제74조①1사",
+   "certNote": "안전인증대상 (S마크)",
+   "insp": true,
+   "inspRef": "영 제78조①10",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "aerial",
+   "name": "고소작업대",
+   "cert": "cert",
+   "certRef": "영 제74조①1아",
+   "certNote": "안전인증대상 (S마크)",
+   "insp": true,
+   "inspRef": "영 제78조①11",
+   "periodText": "「자동차관리법」 신규등록 후 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "conveyor",
+   "name": "컨베이어",
+   "cert": "self",
+   "certRef": "영 제77조①1바",
+   "certNote": "자율안전확인신고대상 (KCs)",
+   "insp": true,
+   "inspRef": "영 제78조①12",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "robot",
+   "name": "산업용 로봇",
+   "cert": "self",
+   "certRef": "영 제77조①1나",
+   "certNote": "자율안전확인신고대상 (KCs) — 로봇 방호장치는 별도로 안전인증 대상",
+   "insp": true,
+   "inspRef": "영 제78조①13",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "mixer",
+   "name": "혼합기",
+   "cert": "self",
+   "certRef": "영 제77조①1다",
+   "certNote": "자율안전확인신고대상 (KCs)",
+   "insp": true,
+   "inspRef": "영 제78조①14",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "crusher",
+   "name": "파쇄기·분쇄기",
+   "cert": "self",
+   "certRef": "영 제77조①1라",
+   "certNote": "자율안전확인신고대상 (KCs)",
+   "insp": true,
+   "inspRef": "영 제78조①15",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "exhaust",
+   "name": "국소배기장치",
+   "cert": "",
+   "certRef": "",
+   "certNote": "",
+   "insp": true,
+   "inspRef": "영 제78조①7",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "centrifuge",
+   "name": "원심기(산업용)",
+   "cert": "",
+   "certRef": "",
+   "certNote": "",
+   "insp": true,
+   "inspRef": "영 제78조①8",
+   "periodText": "설치 완료일부터 3년 이내 최초 → 이후 2년마다"
+  },
+  {
+   "key": "grinder",
+   "name": "연삭기·연마기",
+   "cert": "self",
+   "certRef": "영 제77조①1가",
+   "certNote": "자율안전확인신고대상 (KCs, 휴대형 제외)",
+   "insp": false,
+   "inspRef": "영 제78조①",
+   "periodText": ""
+  },
+  {
+   "key": "foodmachine",
+   "name": "식품가공용 기계",
+   "cert": "self",
+   "certRef": "영 제77조①1마",
+   "certNote": "자율안전확인신고대상 (파쇄·절단·혼합·제면기만)",
+   "insp": false,
+   "inspRef": "영 제78조①",
+   "periodText": ""
+  },
+  {
+   "key": "carlift",
+   "name": "자동차정비용 리프트",
+   "cert": "self",
+   "certRef": "영 제77조①1사",
+   "certNote": "자율안전확인신고대상 (KCs)",
+   "insp": false,
+   "inspRef": "영 제78조①4",
+   "periodText": ""
+  },
+  {
+   "key": "machine",
+   "name": "공작기계",
+   "cert": "self",
+   "certRef": "영 제77조①1아",
+   "certNote": "자율안전확인신고대상 (선반·드릴기·평삭·형삭기·밀링만)",
+   "insp": false,
+   "inspRef": "영 제78조①",
+   "periodText": ""
+  },
+  {
+   "key": "woodmachine",
+   "name": "고정형 목재가공용 기계",
+   "cert": "self",
+   "certRef": "영 제77조①1자",
+   "certNote": "자율안전확인신고대상 (둥근톱·대패·루타기·띠톱·모떼기)",
+   "insp": false,
+   "inspRef": "영 제78조①",
+   "periodText": ""
+  },
+  {
+   "key": "printer",
+   "name": "인쇄기",
+   "cert": "self",
+   "certRef": "영 제77조①1차",
+   "certNote": "자율안전확인신고대상 (KCs)",
+   "insp": false,
+   "inspRef": "영 제78조①",
+   "periodText": ""
+  }
+ ]
+}

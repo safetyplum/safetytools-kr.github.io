@@ -30,9 +30,47 @@
 
   window.SafetyNav = { center: centerBar, centerAll: centerAll };
 
+  /* 아래로 스크롤하면 내비 줄을 접고, 위로 올리면 다시 보여 준다 (모바일·노트북 세로 공간 절약) */
+  var lastY = 0, ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      var y = window.pageYOffset || document.documentElement.scrollTop;
+      var header = document.querySelector('header');
+      if (header) {
+        if (y > 120 && y > lastY + 6) header.classList.add('nav-collapsed');
+        else if (y < lastY - 6 || y < 120) header.classList.remove('nav-collapsed');
+      }
+      lastY = y;
+      ticking = false;
+    });
+  }
+
+  /* 내비 이모지는 스크린리더가 읽지 않게 감싼다 */
+  function hideNavEmoji() {
+    document.querySelectorAll('.nav-tabs a, .sub-nav-tabs button').forEach(function (a) {
+      if (a.querySelector('.emo')) return;
+      var t = a.textContent;
+      var re;
+      try { re = new RegExp('^(\\p{Extended_Pictographic}[\\u200d\\ufe0f\\u20e3]*)\\s*', 'u'); }
+      catch (e) { return; }
+      var m = t.match(re);
+      if (!m) return;
+      a.textContent = '';
+      var sp = document.createElement('span');
+      sp.className = 'emo';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.textContent = m[1];
+      a.appendChild(sp);
+      a.appendChild(document.createTextNode(' ' + t.slice(m[0].length)));
+    });
+  }
+
   function bootNav() {
     centerAll();
     recordWidths();
+    hideNavEmoji();
     setTimeout(centerAll, 80);
   }
 
@@ -42,6 +80,7 @@
     bootNav();
   }
   window.addEventListener('load', bootNav);
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', function () {
     var els = document.querySelectorAll('.nav-tabs, .sub-nav-tabs');
     var changed = els.length !== barW.length;
@@ -58,11 +97,13 @@
     return 'st_visit_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   }
 
+  var MIN_SHOW = 3; /* 하루 3건 미만이면 숫자가 작아 보여 숨긴다 */
+
   function showCount(n) {
     var wrap = $('today-visitors');
     var num = $('today-count');
     if (!wrap || !num) return;
-    if (typeof n !== 'number' || !isFinite(n) || n < 0) { wrap.hidden = true; return; }
+    if (typeof n !== 'number' || !isFinite(n) || n < MIN_SHOW) { wrap.hidden = true; return; }
     num.textContent = String(n);
     wrap.hidden = false;
   }

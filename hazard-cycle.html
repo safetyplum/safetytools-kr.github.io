@@ -17,7 +17,11 @@
   <meta property="og:description" content="물질명·CAS로 작업환경측정 대상 여부와 주기, 특수건강진단 대상·배치전·첫 검진·주기를 법령 원문(별표 21·22·23) 그대로 확인하세요.">
   <meta property="og:url" content="https://safetytools.app/hazard-cycle.html">
   <meta property="og:locale" content="ko_KR">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://safetytools.app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://safetytools.app/assets/og-image.png">
   <meta name="twitter:title" content="작측·특검 대상 물질 주기 조회기 | 세이프티툴즈">
   <meta name="twitter:description" content="유해인자별 작업환경측정·특수건강진단 대상 여부와 주기를 법령 원문 기준으로 검색합니다.">
   <script type="application/ld+json">
@@ -43,7 +47,7 @@
     gtag('config', 'G-P74R8VQV7W');
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.2">
+  <link rel="stylesheet" href="assets/style.css?v=3.3">
   <style>
     /* ---- 검색 패널 ---- */
     .searchbar { display: flex; gap: 8px; }
@@ -155,20 +159,20 @@
         <span class="header-meta">작측·특검 주기</span>
       </div>
       <div class="site-search" id="site-search" role="search">
-        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기">🔍</button>
+        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
         <span class="s-icon" aria-hidden="true">🔍</span>
-        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" aria-label="사이트 메뉴·도구 검색" aria-expanded="false" aria-controls="site-search-results">
+        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" role="combobox" aria-label="사이트 메뉴·도구 검색" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results">
         <div class="site-search-results" id="site-search-results" role="listbox" hidden></div>
+        <button type="button" class="site-search-cancel" id="site-search-cancel">취소</button>
       </div>
     </div>
     <!-- Tabs -->
     <nav class="nav-tabs" aria-label="주 메뉴">
       <a href="index.html#about">ℹ️ 소개·안내</a>
-      <a href="index.html#calc">📊 재해율 계산기</a>
-      <a href="index.html#appoint">📋 관리자 선임 진단</a>
-      <a href="index.html#special">🔍 특별안전교육</a>
-      <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
-      <a href="penalty.html">🧮 과태료 계산기</a>
+      <a href="accident-rate.html">📊 재해율 계산기</a>
+      <a href="appointment.html">📋 관리자 선임 진단</a>
+      <a href="special-education.html">🎓 특별안전교육</a>
+      <a href="penalty.html">🧮 과태료·벌금 계산기</a>
       <a href="inspection.html">🛠️ 안전인증·안전검사</a>
       <a href="law-changes.html">📜 개정법령 비교</a>
       <a href="hood.html">📷 후드·플랜지</a>
@@ -295,6 +299,15 @@
     <div>본 사이트의 판정 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다.</div>
     <div>© 2026 SafetyTools. All rights reserved.</div>
   </footer>
+
+  <div class="container" style="padding-top:0;">
+    <div class="callout callout-info">
+      <b>📥 데이터로 받기</b> — 유해인자 214종의 측정·건강진단 주기를 JSON·CSV로 공개합니다.
+      <a href="data/hazard-cycle.json" download style="font-weight:700;">JSON</a> ·
+      <a href="data/hazard-cycle.csv" download style="font-weight:700;">CSV</a>
+      <span style="font-size:11.5px;color:var(--slate-500);">(출처: 시행규칙 별표 21·22·23 · 기준일 2026-12-08)</span>
+    </div>
+  </div>
 
 <script src="assets/hazard-data.js?v=1.0"></script>
 <script>
@@ -529,7 +542,7 @@
   render();
 })();
 </script>
-<script src="assets/site.js?v=3.2"></script>
-  <script src="assets/search.js?v=1.0"></script>
+<script src="assets/site.js?v=3.3"></script>
+  <script src="assets/search.js?v=1.1"></script>
 </body>
 </html>

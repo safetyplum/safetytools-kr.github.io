@@ -8,30 +8,30 @@
       t: '과태료·벌금 계산기', tag: '도구',
       d: '위반 항목·차수·대상 인원으로 예상 과태료를 계산하고, 벌금·형사처벌 기준을 조회합니다.',
       h: 'penalty.html',
-      k: '과태료 벌금 계산기 계산 산정 과태료계산기 벌금계산기 형사처벌 징역 양벌규정 처벌 감경 차수 위반 감독 점검 행정처분 얼마'
+      k: '과태료 벌금 계산기 계산 산정 과태료계산기 벌금계산기 형사처벌 징역 양벌규정 처벌 감경 차수 위반 감독 점검 행정처분 얼마 1천만원 39개 MSDS 갖추어 거짓 건설 게시 겸직 경고표지 관리감독자 관리기준 교육 근로자 기계 기초안전보건교육 다른 두기 등의 목적 미개최 미구성 미보고 미부착 미비치 미선임 미설치 미수검 미수행 미실시 미이수 미이행 미작성 미제출 미준수 미지정 미표시 방법 배달종사자 배치 변경 보건관리자 보건조치 보고 보존 불합격 사용 산업보건의 산업안전보건관리비 산업안전보건위원회 산업재해 서류 선임된 설치 심사결과서 안전 안전검사 안전관리자 안전보건 안전보건관리규정 안전보건관리담당자 안전보건관리책임자 안전보건총괄책임자 안전보건표지 안전인증표시 업무 위반 위험성평가 위험작업 유해 유해위험기계 유해위험방지계획서 의무 이상 일반건강진단 일용근로자 작성한 작업 작업내용 작업환경측정 전담 정기 정기안전보건교육 정기회의 제공받은 중대재해 직무교육 직접 채용 특별안전보건교육 특수건강진단 특수형태근로종사자 휴게시설'
     },
     {
       t: '특별안전보건교육 39개 작업', tag: '홈',
       d: '시행규칙 별표 5 제1호 라목 39개 작업의 조건·필수 교육시간·미실시 과태료를 검색합니다.',
-      h: 'index.html#special',
+      h: 'special-education.html',
       k: '특별교육 특별안전교육 특별안전보건교육 특검 39 삼십구 유해위험작업 교육시간 16시간 지게차 크레인 프레스 밀폐공간 로봇 용접 화학설비 타워크레인 신호수'
     },
     {
       t: '재해율 계산기 (도수율·강도율·FSI)', tag: '홈',
       d: '도수율·강도율·종합재해지수(FSI)·연천인율·사망만인율을 한 번에 계산합니다.',
-      h: 'index.html#calc',
+      h: 'accident-rate.html',
       k: '재해율 도수율 강도율 종합재해지수 fsi 연천인율 사망만인율 재해 통계 계산기 근로손실일수 재해건수'
     },
     {
       t: '안전·보건관리자 선임 진단', tag: '홈',
       d: '업종·근로자 수·공사금액으로 안전관리자·보건관리자·관리감독자 선임 의무와 인원을 진단합니다.',
-      h: 'index.html#appoint',
+      h: 'appointment.html',
       k: '선임 선임진단 안전관리자 보건관리자 안전보건관리책임자 관리감독자 안전보건관리담당자 산업보건의 전담 위탁 대행 선임인원 근로자수 별표3 별표5'
     },
     {
       t: '주요 법정 의무·과태료 요약', tag: '홈',
       d: '감독에서 자주 적발되는 법정 의무와 1·2·3차 과태료 금액을 표로 정리했습니다.',
-      h: 'index.html#penalty',
+      h: 'penalty.html#summary',
       k: '과태료 요약 벌금 법정기준 법정의무 의무 정기교육 채용교육 관리감독자교육 msds 산재보고 안전검사 감경 상한 처벌'
     },
     {
@@ -142,6 +142,17 @@
       close();
     }
 
+    var cancel = root.querySelector('#site-search-cancel');
+    if (cancel) {
+      cancel.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        input.value = '';
+        curQ = '';
+        root.classList.remove('expanded');
+        close();
+      });
+    }
+
     if (toggle) {
       toggle.addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -153,6 +164,8 @@
 
     var items = [];
     var active = -1;
+    var curQ = '';
+    box.setAttribute('aria-live', 'polite');
 
     function close() {
       box.hidden = true;
@@ -166,6 +179,21 @@
       return tag ? '<span class="sr-tag">' + tag + '</span>' : '';
     }
 
+    function esc(t) {
+      return String(t).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+
+    function hl(text, q) {
+      var t = esc(text);
+      var needle = esc(String(q || "")).toLowerCase();
+      if (!needle) return t;
+      var idx = t.toLowerCase().indexOf(needle);
+      if (idx < 0) return t;
+      return t.slice(0, idx) + '<mark class="sr-mark">' + t.slice(idx, idx + needle.length) + '</mark>' + t.slice(idx + needle.length);
+    }
+
     function render(list, emptyText) {
       items = list;
       active = -1;
@@ -176,7 +204,7 @@
         each(list, function (e, i) {
           html += '<a class="sr-item" role="option" id="sr-opt-' + i + '" href="' + e.h + '" data-idx="' + i + '">' +
             label(e.tag) +
-            '<span class="sr-body"><b>' + e.t + '</b><span class="sr-desc">' + e.d + '</span></span>' +
+            '<span class="sr-body"><b>' + hl(e.t, curQ) + '</b><span class="sr-desc">' + hl(e.d, curQ) + '</span></span>' +
             '<span class="sr-go" aria-hidden="true">↵</span></a>';
         });
         box.innerHTML = html;
@@ -223,6 +251,7 @@
 
     input.addEventListener('input', function () {
       var q = input.value;
+      curQ = q.trim();
       if (!norm(q)) { renderSuggest(); return; }
       var res = search(q);
       render(res, '“' + q.trim() + '”에 맞는 메뉴가 없습니다. 과태료·특별교육·MSDS처럼 짧게 쳐 보세요.');
@@ -240,6 +269,7 @@
     });
 
     input.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return; /* 한글 입력 조합 중 Enter 무시 */
       if (ev.key === 'ArrowDown') { ev.preventDefault(); setActive(active + 1); }
       else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActive(active - 1); }
       else if (ev.key === 'Enter') {
@@ -247,7 +277,6 @@
         ev.preventDefault();
         go(items[active >= 0 ? active : 0]);
       } else if (ev.key === 'Escape') {
-        input.value = '';
         close();
         if (root.classList.contains('expanded')) root.classList.remove('expanded');
         input.blur();

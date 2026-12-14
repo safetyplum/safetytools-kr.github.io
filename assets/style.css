@@ -1180,3 +1180,31 @@ th, td { word-break: keep-all; }
 @media (max-width: 620px) {
   .table-responsive.wide-on-mobile table { min-width: 560px; }
 }
+
+/* 내비 접기 (아래로 스크롤할 때 숨기고, 위로 올리면 다시 표시) */
+header.nav-collapsed .nav-tabs,
+header.nav-collapsed .sub-nav-tabs { display: none; }
+
+/* 검색: 결과 강조 + 모바일 취소 버튼 */
+.sr-mark { background: #fef3c7; color: inherit; border-radius: 3px; padding: 0 1px; }
+.site-search-cancel { display: none; }
+@media (max-width: 680px) {
+  .site-search.expanded .site-search-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    margin-left: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    border: 1px solid var(--slate-200);
+    background: #fff;
+    color: var(--slate-600);
+    font-size: 12.5px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .site-search.expanded input[type="search"] { flex: 1 1 auto; width: auto; }
+}

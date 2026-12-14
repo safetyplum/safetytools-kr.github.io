@@ -16,7 +16,11 @@
   <meta property="og:description" content="위반 항목·차수·인원으로 예상 과태료를 계산하고, 벌금·형사처벌 기준을 조문과 함께 확인하세요. 시행령 별표 35 개별기준 반영.">
   <meta property="og:url" content="https://safetytools.app/penalty.html">
   <meta property="og:locale" content="ko_KR">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://safetytools.app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://safetytools.app/assets/og-image.png">
   <meta name="twitter:title" content="산업안전보건 과태료·벌금 계산기">
   <meta name="twitter:description" content="위반 항목·차수·인원으로 예상 과태료 계산, 벌금·형사처벌 조문 조회.">
   <script type="application/ld+json">
@@ -33,7 +37,7 @@
   }
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.2">
+  <link rel="stylesheet" href="assets/style.css?v=3.3">
   <!-- Google Analytics (GA4) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
   <script>
@@ -59,19 +63,19 @@
         <span class="header-meta">과태료·벌금 계산</span>
       </div>
       <div class="site-search" id="site-search" role="search">
-        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기">🔍</button>
+        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
         <span class="s-icon" aria-hidden="true">🔍</span>
-        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" aria-label="사이트 메뉴·도구 검색" aria-expanded="false" aria-controls="site-search-results">
+        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" role="combobox" aria-label="사이트 메뉴·도구 검색" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results">
         <div class="site-search-results" id="site-search-results" role="listbox" hidden></div>
+        <button type="button" class="site-search-cancel" id="site-search-cancel">취소</button>
       </div>
     </div>
     <nav class="nav-tabs" aria-label="주 메뉴">
       <a href="index.html#about">ℹ️ 소개·안내</a>
-      <a href="index.html#calc">📊 재해율 계산기</a>
-      <a href="index.html#appoint">📋 관리자 선임 진단</a>
-      <a href="index.html#special">🔍 특별안전교육</a>
-      <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
-      <a href="penalty.html" class="active" aria-current="page">🧮 과태료 계산기</a>
+      <a href="accident-rate.html">📊 재해율 계산기</a>
+      <a href="appointment.html">📋 관리자 선임 진단</a>
+      <a href="special-education.html">🎓 특별안전교육</a>
+      <a href="penalty.html" class="active" aria-current="page">🧮 과태료·벌금 계산기</a>
       <a href="inspection.html">🛠️ 안전인증·안전검사</a>
       <a href="law-changes.html">📜 개정법령 비교</a>
       <a href="hood.html">📷 후드·플랜지</a>
@@ -87,6 +91,90 @@
     <section class="hero">
       <h1>과태료·벌금 계산기</h1>
       <p>산업안전보건법 <b>시행령 [별표 35]</b> 과태료 개별기준과 <b>법 제167조~제173조</b> 벌칙을 그대로 옮겨 만들었습니다. 위반 항목·차수·대상 인원(대수)을 고르면 <b>예상 과태료</b>가 바로 나오고, 사망·부상·은폐 사고의 <b>법정 징역·벌금 상한</b>도 조문과 함께 확인할 수 있습니다.</p>
+    </section>
+
+    <!-- 주요 법정 의무·과태료 요약 -->
+    <section id="summary">
+
+      <div class="card">
+        <div class="card-title">⚖️ 주요 법정 의무 및 과태료 요약</div>
+        <div class="card-desc">노동부 정기감독·점검에서 가장 빈번히 적발되는 필수 법정 사항입니다. 과태료는 산업안전보건법 시행령 [별표 35](2026. 12. 7. 개정) 개별기준의 1·2·3차 금액입니다.</div>
+
+        <div class="callout callout-success" style="margin-top:0; margin-bottom:14px;">
+          <b>🧮 항목·차수·인원을 넣어 금액을 계산하려면</b><br><a href="penalty.html" style="font-weight:800; color:#065f46; text-decoration:underline; text-underline-offset:2px;">→ 과태료·벌금 계산기 열기</a><br>
+          정기·특별·채용 교육, 관리자 미선임, MSDS·경고표지, 안전검사, 작업환경측정·특수건강진단 미실시 등 30여 개 항목을 사업장 규모 감경까지 반영해 계산하고, 사망·부상·은폐 사고의 <b>벌금·징역 상한(제167조~제173조)</b>도 조문과 함께 볼 수 있습니다.
+        </div>
+
+        <div class="table-responsive wide-on-mobile">
+          <table>
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th>법정 사항</th>
+                <th>주기 / 기준</th>
+                <th>과태료 (1차 · 2차 · 3차)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>교육</b></td>
+                <td>정기안전보건교육 (사무직 외)</td>
+                <td>매반기 12시간 이상 (사무직·판매직 6시간)</td>
+                <td>근로자 1인당 10만 · 20만 · 50만 원<br>관리감독자 1인당 50만 · 250만 · 500만 원</td>
+              </tr>
+              <tr>
+                <td><b>교육</b></td>
+                <td><b>특별안전보건교육 (39개 작업)</b></td>
+                <td>최초 작업 배치 전 16시간 (단기·간헐·일용 2시간, 제39호 일용 8시간)</td>
+                <td><b>1인당 50만 · 100만 · 150만 원</b><br><span style="font-size:11.5px; color:var(--slate-500);">법 제175조제2항제1호 · 3,000만원 이하</span></td>
+              </tr>
+              <tr>
+                <td><b>선임</b></td>
+                <td>안전·보건관리자, 안전보건관리책임자 선임</td>
+                <td>지체 없이 선임, 선임일부터 14일 이내 서류 제출</td>
+                <td>미선임 1~3차 각 500만 원<br>전담 의무 위반 200만 · 300만 · 500만 원</td>
+              </tr>
+              <tr>
+                <td><b>화학</b></td>
+                <td>MSDS 관리요령 게시·갖추어 두기</td>
+                <td>취급 작업장마다 게시 (물질 1종·작업장 1개소당)</td>
+                <td>작업장 1개소당 100만 · 200만 · 500만 원</td>
+              </tr>
+              <tr>
+                <td><b>화학</b></td>
+                <td>MSDS 경고표지 부착</td>
+                <td>용기·포장마다 부착</td>
+                <td>50만 · 100만 · 300만 원</td>
+              </tr>
+              <tr>
+                <td><b>검사</b></td>
+                <td>유해위험기계 안전검사</td>
+                <td>프레스·크레인·리프트 등 2년마다</td>
+                <td>미수검 1대당 200만 · 600만 · 1,000만 원</td>
+              </tr>
+              <tr>
+                <td><b>평가</b></td>
+                <td>위험성평가 실시</td>
+                <td>연 1회 이상 정기평가 (수시평가 포함)</td>
+                <td>현행 과태료 없음<br>(2027. 1. 1.부터 상시 50명·건설 50억 원 이상 사업장에 과태료 신설, 그 밖의 사업장은 2028. 1. 1.)</td>
+              </tr>
+              <tr>
+                <td><b>사고</b></td>
+                <td>산업재해 발생 보고</td>
+                <td>사망·3일 이상 휴업 재해는 1개월 이내 보고 (중대재해는 지체 없이)</td>
+                <td>미보고 700만 · 1,000만 · 1,500만 원<br>거짓 보고 1,500만 원 / 중대재해 미보고·거짓 보고 3,000만 원</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-info" style="margin-top:12px;">
+          <b>산정 기준과 감경</b><br>
+          • 금액은 산업안전보건법 시행령 [별표 35] 개별기준(법 제175조)의 1·2·3차 부과금액입니다. 최근 5년간 같은 위반으로 과태료를 받은 경우에만 차수가 가중됩니다.<br>
+          • 사업장 규모에 따라 감경됩니다: 상시 50명(건설 10억 원) 이상 100명(40억 원) 미만 90%, 10명(3억 원) 이상 50명(10억 원) 미만 80%, 10명(3억 원) 미만 70%.<br>
+          • 근거 조문: 정기·특별교육 법 제29조, 선임 법 제15조~제18조, MSDS 게시·경고표지 법 제114조·제115조, 안전검사 법 제93조, 산업재해 보고 법 제57조(중대재해 법 제54조).
+        </div>
+      </div>
     </section>
 
     <!-- 과태료 계산기 -->
@@ -135,6 +223,7 @@
         <div class="btn-group">
           <button type="button" class="btn btn-secondary" id="pc-add">+ 위반 항목 추가</button>
           <button type="button" class="btn btn-secondary" id="pc-reset">조건 초기화</button>
+          <button type="button" class="btn btn-secondary" id="pc-share">🔗 결과 링크 복사</button>
         </div>
 
         <div class="result-box" id="pc-result"></div>
@@ -338,8 +427,8 @@
     <div>© 2026 SafetyTools. All rights reserved.</div>
   </footer>
 
-  <script src="assets/site.js?v=3.2"></script>
-  <script src="assets/search.js?v=1.0"></script>
+  <script src="assets/site.js?v=3.3"></script>
+  <script src="assets/search.js?v=1.1"></script>
   <script src="assets/penalty.js?v=1.0"></script>
 </body>
 </html>

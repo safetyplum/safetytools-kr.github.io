@@ -119,6 +119,13 @@
     /* ── 이 페이지 전용 UI ───────────────────────────────────────── */
     [hidden] { display: none !important; }
 
+    /* 한글 단어가 줄바꿈에서 쪼개지지 않게 (본문 전체) */
+    .container h1, .container h2, .container h3, .container p,
+    .container li, .container dt, .container dd,
+    .container th, .container td, .container .acc-a {
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+
     .chips-title { font-size: 11.5px; font-weight: 800; color: var(--slate-400); letter-spacing: .2px; margin: 14px 0 6px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
@@ -334,7 +341,7 @@
 
     <section class="hero">
       <h1>안전보건교육일지 구분 판별기 — 이 교육, 일지 몇 번에 체크할까?</h1>
-      <p>일지의 칸은 <b>1. 신규채용 / 2. 작업내용 변경 / 3. 특별안전보건 / 4. 정기안전보건 / 5. 관리감독자 / 6. 기타( )</b>뿐이라, 청력보존프로그램·뇌심혈관·직무스트레스·MSDS·근골격계 유해요인조사처럼 법정 과정 이름이 없는 교육은 어디에 적을지 매번 헷갈립니다. 교육 이름을 넣으면 체크할 번호와 근거 조문, 교육일지 기재 팁까지 바로 나옵니다.</p>
+      <p>일지의 칸은 <b>1. 신규채용 / 2. 작업내용 변경 / 3. 특별안전보건 / 4. 정기안전보건 / 5. 관리감독자 / 6. 기타( )</b>뿐이라, 청력보존프로그램, 뇌심혈관, 직무스트레스, MSDS, 근골격계 유해요인조사처럼 법정 과정 이름이 없는 교육은 어디에 적을지 매번 헷갈립니다. 교육 이름을 넣으면 체크할 번호와 근거 조문, 교육일지 기재 팁까지 바로 나옵니다.</p>
     </section>
 
     <!-- 판별기 -->

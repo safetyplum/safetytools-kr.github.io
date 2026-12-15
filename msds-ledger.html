@@ -10,12 +10,12 @@
   <meta name="naver-site-verification" content="f81363db5ac560be8457c3b7a4648926fcea162b" />
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#10b981">
-  <link rel="canonical" href="https://safetytools.app/msds-ledger.html">
+  <link rel="canonical" href="https://safetytools.app/msds-ledger">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="세이프티툴즈 SafetyTools">
   <meta property="og:title" content="MSDS 일괄 → 화학물질 관리대장 엑셀 자동 작성 | 세이프티툴즈">
   <meta property="og:description" content="MSDS PDF를 여러 개 올리면 성분·CAS·함유량과 작측·특검·PSM 판정을 정리해 관리대장 엑셀로 만들어 줍니다.">
-  <meta property="og:url" content="https://safetytools.app/msds-ledger.html">
+  <meta property="og:url" content="https://safetytools.app/msds-ledger">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:image" content="https://safetytools.app/assets/og-image.png?v=3">
   <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "MSDS 일괄 → 화학물질 관리대장 엑셀 자동 작성",
-    "url": "https://safetytools.app/msds-ledger.html",
+    "url": "https://safetytools.app/msds-ledger",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
     "inLanguage": "ko-KR",
@@ -195,16 +195,17 @@
     </div>
     <!-- Tabs -->
     <nav class="nav-tabs" aria-label="주 메뉴">
-      <a href="accident-rate.html">📊 재해율</a>
-      <a href="appointment.html">📋 선임 진단</a>
-      <a href="special-education.html">🎓 특별교육</a>
-      <a href="penalty.html">🧮 과태료·벌금</a>
-      <a href="hazard-cycle.html">🔬 작측·특검</a>
-      <a href="msds.html">🧪 MSDS·경고표지</a>
-      <a href="msds-ledger.html" class="active" aria-current="page">📋 화학물질 대장</a>
-      <a href="inspection.html">🛠️ 안전인증·검사</a>
-      <a href="hood.html">📷 후드·플랜지</a>
-      <a href="law-changes.html">📜 개정법령</a>
+      <a href="/accident-rate">📊 재해율</a>
+      <a href="/appointment">📋 선임 진단</a>
+      <a href="/special-education">🎓 특별교육</a>
+      <a href="/penalty">🧮 과태료·벌금</a>
+      <a href="/hazard-cycle">🔬 작측·특검</a>
+      <a href="/msds">🧪 MSDS·경고표지</a>
+      <a href="/msds-ledger" class="active" aria-current="page">📋 화학물질 대장</a>
+      <a href="/inspection">🛠️ 안전인증·검사</a>
+      <a href="/fire-map">🧯 소방 배치도</a>
+      <a href="/hood">📷 후드·플랜지</a>
+      <a href="/law-changes">📜 개정법령</a>
     </nav>
   </header>
 
@@ -304,34 +305,122 @@
       <li>엑셀의 <b>사용자 확인</b> 칸은 현장 담당자가 적는 공란입니다. 판정 근거는 법조문까지 함께 적었습니다.</li>
     </ul>
     <div class="hint" style="margin-top:10px">
-      MSDS 한 건만 볼 때는 <a href="msds.html" style="color:var(--primary-dark);font-weight:800">MSDS 분석·경고표지 만들기</a>를 쓰세요. 물질별 주기 조회는 <a href="hazard-cycle.html" style="color:var(--primary-dark);font-weight:800">작측·특검 주기 조회기</a>에 있습니다.
+      MSDS 한 건만 볼 때는 <a href="/msds" style="color:var(--primary-dark);font-weight:800">MSDS 분석·경고표지 만들기</a>를 쓰세요. 물질별 주기 조회는 <a href="/hazard-cycle" style="color:var(--primary-dark);font-weight:800">작측·특검 주기 조회기</a>에 있습니다.
     </div>
   </div>
+
+  <!-- ===== 아래는 맨 아래 보조 섹션: 작성 요령 · 판정 기준 · FAQ ===== -->
+  <section id="faq">
+    <div class="card">
+      <div class="card-title">📘 화학물질 관리대장 작성 요령</div>
+      <div class="card-desc">관리대장은 법으로 정한 서식이 정해져 있지 않습니다. MSDS를 목록으로 정리해 두면 작업환경측정·특수건강진단·PSM 대상 검토와 미이행 점검의 근거가 되기 때문에 사업장이 자율적으로 만듭니다. 아래는 감독 때 흔히 확인하는 항목을 기준으로 고른 기본 컬럼입니다.</div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th style="width:34%">항목</th><th>적어 두면 쓰는 곳</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>제품명·제조·공급자</b></td><td>MSDS 게시·비치 확인, 공급자에게 보완 요청할 때</td></tr>
+            <tr><td><b>성분명·CAS·함유량</b></td><td>작업환경측정·특수건강진단·PSM·관리대상 대상 판정의 기본값</td></tr>
+            <tr><td><b>사용 공정·취급 형태</b></td><td>관리요령을 공정별로 묶을 때, 노출 형태 판단</td></tr>
+            <tr><td><b>작업환경측정 대상·주기</b></td><td>시행규칙 별표 21·제186조 기준</td></tr>
+            <tr><td><b>특수건강진단 대상·시기</b></td><td>시행규칙 별표 22·별표 23·제201조 기준</td></tr>
+            <tr><td><b>PSM 해당 여부</b></td><td>시행령 별표 13 규정량과 비교</td></tr>
+            <tr><td><b>관리대상·특별관리물질</b></td><td>안전보건규칙 별표 12 목록과 대조</td></tr>
+            <tr><td><b>MSDS 개정일·비치 여부</b></td><td>게시·교육 자료가 최신인지 확인</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="notice-list" style="margin-top:12px">
+        <li><b>왜 필요한가</b> 근로자가 다루는 물질이 무엇인지 모으면 MSDS 게시·교육(법 제114조), 작업환경측정·특수건강진단(시행규칙 제186조·제201조), 공정안전보고서(법 제44조) 중 무엇이 해당하는지 따질 수 없습니다.</li>
+        <li><b>최신성</b> 제조·수입자가 MSDS를 바꾸면 최신본을 제공받아 갈아 두어야 합니다. 대장에 개정일을 적어 두면 바뀐 물질을 놓치지 않습니다.</li>
+        <li><b>취급량</b> 측정·건강진단·PSM 판정은 물질 종류만으로 끝나지 않습니다. 연간 취급량과 공정 단위 사용량을 함께 적어 두세요.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ 각 판정이 무엇을 묻는지</div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th style="width:24%">판정</th><th>기준</th><th style="width:26%">결과를 쓰는 곳</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>작업환경측정</b></td><td>시행규칙 별표 21 대상 유해인자인지(CAS·물질명 대조)</td><td>측정 계획, 측정 결과 보고</td></tr>
+            <tr><td><b>특수건강진단</b></td><td>시행규칙 별표 22 대상 유해인자, 시기·주기는 별표 23</td><td>건강진단 대상자 명부</td></tr>
+            <tr><td><b>PSM</b></td><td>시행령 별표 13 규정량 이상을 취급하는지</td><td>공정안전보고서 제출·심사</td></tr>
+            <tr><td><b>관리대상·특별관리</b></td><td>안전보건규칙 별표 12 목록</td><td>국소배기·보호구·관리 감독</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hint" style="margin-top:10px;line-height:1.7">
+        이 화면의 법령 판정은 AI가 아니라 브라우저에서 별표 목록과 대조해 계산합니다. 광물성 분진의 습식·페이스트 상태, 금속의 분진·미스트·흄 노출형태, 금속가공유의 용도처럼 법령에 예외가 있는 경우는 화면에 근거를 함께 표시합니다.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">❓ 자주 묻는 질문</div>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">관리대장은 법으로 정해진 서식이 있나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">정해진 서식은 없습니다. 대신 MSDS 목록과 대상 판정 결과가 있어야 아래 의무가 성립합니다. MSDS 게시·교육(법 제114조), 작업환경측정(시행규칙 제186조), 특수건강진단(시행규칙 제201조), 공정안전보고서(법 제44조). 감독은 이 네 가지가 맞게 준비됐는지를 봅니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">함유량이 영업비밀로 비어 있습니다.</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">영업비밀로 명칭·함유량이 비어 있으면 법 제112조에 따라 승인받은 대체자료가 적혀 있을 수 있습니다. 비율을 모르면 <b>확인불가</b>로 두고 공급자에게 보완을 요청하세요. 이 도구는 비율이 비었다고 해서 법정 목록에 있는 물질을 임의로 '비해당' 처리하지 않고 ? 로 남깁니다. 판정 근거 칸에 확인한 날짜와 담당자를 적어 두면 나중에 설명하기 쉽습니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">1% 미만으로 적은 성분도 대장에 넣어야 하나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">넣어 두는 편이 안전합니다. 대상 판정은 함유량만이 아니라 취급량·공정·노출형태로 달라지고, 함유량이 적다는 이유로 빼면 나중에 대상 물질을 놓쳤다는 지적을 받기 쉽습니다. 대장에는 남기고 해당·비해당 판단 근거를 함께 적으세요.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">작업환경측정 주기는 어떻게 정하나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">먼저 물질이 시행규칙 별표 21 대상인지 보고, 그다음 물질별 주기를 확인합니다. 주기는 유해인자마다 달라서 하나로 말할 수 없습니다. <a href="/hazard-cycle" style="color:var(--primary-dark);font-weight:700">작측·특검 주기 조회기</a>에서 물질별 주기를 바로 볼 수 있습니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">특수건강진단은 언제부터 받나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">대상이면 배치 전에 배치전건강진단을 받고, 이후 첫 검진 시기와 주기는 시행규칙 별표 23(제202조제1항)을 봅니다. 물질에 따라 첫 검진 시기가 '배치 후 6개월'처럼 다르게 정해져 있어, 대상 여부와 시기를 따로 확인해야 합니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">PSM 대상은 어떻게 판단하나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">시행령 별표 13에 정한 규정량 이상을 취급하면 공정안전보고서 대상입니다(법 제44조). 규정량은 물질과 공정 종류에 따라 제각각이라, 취급량 단위를 kg·톤으로 맞춰 비교해야 합니다. 대장에 연간 취급량을 적어 두면 이 비교가 쉬워집니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">관리대상물질과 특별관리물질은 무엇이 다른가요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">둘 다 안전보건규칙 별표 12에 있는 목록이지만 관리 수준이 다릅니다. 특별관리물질은 발암성·생식독성처럼 더 엄격한 관리(국소배기, 임시 작업 허가, 정기 노출평가 등)가 붙습니다. 대장에서 두 칸을 나눠 두면 별도 지적을 받을 때 바로 찾을 수 있습니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">여기서 만든 엑셀을 사내 결재에 그대로 써도 되나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">참고자료로 쓰고, 최종 제출본은 담당자가 확인한 뒤 확정하세요. AI가 MSDS에서 뽑은 값이라 스캔본이 흐리거나 표가 복잡하면 비율·CAS가 엇나갈 수 있습니다. 엑셀의 <b>검증 필요</b> 시트에 그런 행이 모입니다.</p>
+    </div>
+
+    <div class="callout callout-info">
+      <b>근거 법령</b><br>
+      • 산업안전보건법 [법률 제21534호, 시행 2026. 12. 8.] 제114조(MSDS 게시 및 교육)·제44조(공정안전보고서)<br>
+      • 산업안전보건법 시행령 [별표 13] 유해·위험설비의 규정량<br>
+      • 산업안전보건법 시행규칙 제186조·[별표 21](작업환경측정 대상), 제201조·제202조·[별표 22]·[별표 23](특수건강진단 대상·시기·주기)<br>
+      • 산업안전보건기준에 관한 규칙 [별표 12] 관리대상 유해물질·특별관리물질<br>
+      원문은 <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터(law.go.kr)</a>에서 확인할 수 있습니다.
+    </div>
+  </section>
 </div>
 
   <footer class="site-footer">
-    <nav class="footer-tools" aria-label="실무 도구 11종">
-      <a href="accident-rate.html">재해율</a>
-      <a href="appointment.html">선임 진단</a>
-      <a href="special-education.html">특별교육</a>
-      <a href="penalty.html">과태료·벌금</a>
-      <a href="hazard-cycle.html">작측·특검</a>
-      <a href="msds.html">MSDS·경고표지</a>
-      <a href="msds-ledger.html">화학물질 대장</a>
-      <a href="inspection.html">안전인증·검사</a>
-      <a href="hood.html">후드·플랜지</a>
-      <a href="pressure.html">압력용기</a>
-      <a href="law-changes.html">개정법령</a>
+    <nav class="footer-tools" aria-label="실무 도구 12종">
+      <a href="/accident-rate">재해율</a>
+      <a href="/appointment">선임 진단</a>
+      <a href="/special-education">특별교육</a>
+      <a href="/penalty">과태료·벌금</a>
+      <a href="/hazard-cycle">작측·특검</a>
+      <a href="/msds">MSDS·경고표지</a>
+      <a href="/msds-ledger">화학물질 대장</a>
+      <a href="/inspection">안전인증·검사</a>
+      <a href="/fire-map">소방 배치도</a>
+      <a href="/hood">후드·플랜지</a>
+      <a href="/pressure">압력용기</a>
+      <a href="/law-changes">개정법령</a>
     </nav>
     <div class="footer-links">
-      <a href="inquiry.html">건의·문의</a>
-      <a href="privacy.html">개인정보처리방침</a>
+      <a href="/inquiry">건의·문의</a>
+      <a href="/privacy">개인정보처리방침</a>
     </div>
     <div class="footer-note">분석 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
-<script src="assets/site.js?v=3.4"></script>
-<script src="assets/search.js?v=1.2"></script>
+<script src="assets/site.js?v=3.5"></script>
+<script src="assets/search.js?v=1.3"></script>
 <script src="assets/msds-judge.js?v=1.1"></script>
 <script src="assets/msds-store.js?v=1.1"></script>
 <script>

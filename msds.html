@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>MSDS 분석 · 경고표지 · 관리요령 만들기 | 세이프티툴즈 SafetyTools</title>
-  <meta name="description" content="MSDS(PDF·이미지)를 올리면 AI가 제품명·공급자·작업환경측정·특수건강진단 대상 물질과 법령 별표 기준 주기(반기 측정, 첫 검진·주기)를 정리하고, 산안법 시행규칙 별표 26 경고표지와 A4 게시용 관리요령을 만들어 PNG로 저장·인쇄할 수 있습니다. 무료.">
-  <meta name="keywords" content="MSDS, 물질안전보건자료, 경고표지, GHS, 관리요령, 작업환경측정, 특수건강진단, 산업안전보건법, 별표 26, 소분용기, 안전보건">
+  <meta name="description" content="MSDS(PDF·이미지)를 올리면 AI가 제품명·공급자·작업환경측정·특수건강진단 대상 물질과 법령 별표 기준 주기(반기 측정, 첫 검진·주기)를 정리하고, 법 제115조·시행규칙 제170조 경고표지와 A4 게시용 관리요령을 만들어 PNG로 저장·인쇄할 수 있습니다. 무료.">
+  <meta name="keywords" content="MSDS, 물질안전보건자료, 경고표지, GHS, 관리요령, 작업환경측정, 특수건강진단, 산업안전보건법, 경고표지 규격, 소분용기, 안전보건">
   <meta name="author" content="SafetyTools">
   <meta name="naver-site-verification" content="f81363db5ac560be8457c3b7a4648926fcea162b" />
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#10b981">
-  <link rel="canonical" href="https://safetytools.app/msds.html">
+  <link rel="canonical" href="https://safetytools.app/msds">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="세이프티툴즈 SafetyTools">
   <meta property="og:title" content="MSDS 분석 · 경고표지 · 관리요령 만들기 | 세이프티툴즈">
   <meta property="og:description" content="MSDS 파일 한 개로 요약·법적 관리 대상 판정·경고표지·관리요령까지. PDF 텍스트 추출과 스캔본 이미지 분석을 지원합니다.">
-  <meta property="og:url" content="https://safetytools.app/msds.html">
+  <meta property="og:url" content="https://safetytools.app/msds">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:image" content="https://safetytools.app/assets/og-image.png?v=3">
   <meta property="og:image:width" content="1200">
@@ -249,16 +249,17 @@
     </div>
     <!-- Tabs -->
     <nav class="nav-tabs" aria-label="주 메뉴">
-      <a href="accident-rate.html">📊 재해율</a>
-      <a href="appointment.html">📋 선임 진단</a>
-      <a href="special-education.html">🎓 특별교육</a>
-      <a href="penalty.html">🧮 과태료·벌금</a>
-      <a href="hazard-cycle.html">🔬 작측·특검</a>
-      <a href="msds.html" class="active" aria-current="page">🧪 MSDS·경고표지</a>
-      <a href="msds-ledger.html">📋 화학물질 대장</a>
-      <a href="inspection.html">🛠️ 안전인증·검사</a>
-      <a href="hood.html">📷 후드·플랜지</a>
-      <a href="law-changes.html">📜 개정법령</a>
+      <a href="/accident-rate">📊 재해율</a>
+      <a href="/appointment">📋 선임 진단</a>
+      <a href="/special-education">🎓 특별교육</a>
+      <a href="/penalty">🧮 과태료·벌금</a>
+      <a href="/hazard-cycle">🔬 작측·특검</a>
+      <a href="/msds" class="active" aria-current="page">🧪 MSDS·경고표지</a>
+      <a href="/msds-ledger">📋 화학물질 대장</a>
+      <a href="/inspection">🛠️ 안전인증·검사</a>
+      <a href="/fire-map">🧯 소방 배치도</a>
+      <a href="/hood">📷 후드·플랜지</a>
+      <a href="/law-changes">📜 개정법령</a>
     </nav>
   </header>
 
@@ -266,7 +267,7 @@
 
   <section class="hero">
     <h1>MSDS 분석 — 경고표지·관리요령까지 한 번에</h1>
-    <p>물질안전보건자료(PDF·이미지)를 올리면 <b>제품 정보</b>와 <b>작업환경측정·특수건강진단 대상 물질과 주기</b>를 정리하고, <b>별표 26 경고표지</b>와 <b>A4 게시용 관리요령</b>을 만들어 바로 저장·인쇄할 수 있습니다.</p>
+    <p>물질안전보건자료(PDF·이미지)를 올리면 <b>제품 정보</b>와 <b>작업환경측정·특수건강진단 대상 물질과 주기</b>를 정리하고, <b>경고표지</b>와 <b>A4 게시용 관리요령</b>을 만들어 바로 저장·인쇄할 수 있습니다.</p>
   </section>
 
   <div class="notice" role="note">
@@ -274,7 +275,7 @@
     <ul>
       <li>제품 정보·성분은 <b>AI가 MSDS 원문에서 추출</b>하고, <b>작업환경측정·특수건강진단 판정은 브라우저가 법령 별표와 대조해 계산</b>합니다(별표 21·22·23·12, 시행령 별표 13, 제186조·별표 16). 결과는 참고자료이니 최종 판단은 원문과 담당자·측정기관 확인으로 확정하세요.</li>
       <li>파일은 <b>브라우저에서만 읽습니다.</b> PDF 텍스트 추출은 기기 안에서 이루어지고, AI 분석을 누를 때만 원문 텍스트(또는 스캔 이미지)가 Google Gemini API로 전송됩니다. 서버에 파일을 저장하지 않습니다.</li>
-      <li>경고표지 규격은 산업안전보건법 시행규칙 <b>별표 26</b>을 참고해 배치했습니다. 실제 부착 전 표시 사항과 크기를 확인하세요.</li>
+      <li>경고표지 기재항목은 시행규칙 <b>제170조</b>, 규격은 고용노동부 고시 <b>별표 3</b>을 참고해 배치했습니다. 실제 부착 전 표시 사항과 크기를 확인하세요.</li>
     </ul>
   </div>
 
@@ -386,37 +387,125 @@
   <div class="card">
     <div class="card-title">ℹ️ 이 화면이 하는 일 / 하지 않는 일</div>
     <ul style="margin:8px 0 0 18px;font-size:13px;color:var(--slate-600);line-height:1.75;">
-      <li><b>하는 일</b> — MSDS에서 제품 정보·구성성분·경고표지 항목·응급조치·취급 저장 내용을 뽑아 정리하고, 그 값으로 경고표지(별표 26 배치)와 A4 관리요령을 그려 PNG·인쇄로 내보냅니다.</li>
-      <li><b>여러 개를 한 번에</b> — MSDS 여러 건을 관리대장 엑셀로 만들려면 <a href="msds-ledger.html" style="color:var(--primary-dark);font-weight:800">화학물질 관리대장</a>을 쓰세요. 여기서 판정한 제품은 「대장에 추가」로 그쪽에 쌓입니다.</li>
+      <li><b>하는 일</b> — MSDS에서 제품 정보·구성성분·경고표지 항목·응급조치·취급 저장 내용을 뽑아 정리하고, 그 값으로 경고표지(시행규칙 제170조 기재항목)와 A4 관리요령을 그려 PNG·인쇄로 내보냅니다.</li>
+      <li><b>여러 개를 한 번에</b> — MSDS 여러 건을 관리대장 엑셀로 만들려면 <a href="/msds-ledger" style="color:var(--primary-dark);font-weight:800">화학물질 관리대장</a>을 쓰세요. 여기서 판정한 제품은 「대장에 추가」로 그쪽에 쌓입니다.</li>
       <li><b>하지 않는 일</b> — 법적 판정을 확정하지 않습니다. 법정 목록에 있으나 취급 형태를 알 수 없거나 성분이 공개되지 않으면 <b>? 확인불가</b>·<b>◐ 조건부</b>로 남기고, '비해당'으로 임의 처리하지 않습니다.</li>
       <li>그림문자는 UN GHS 표준 픽토그램(공공 도메인)을 사용합니다.</li>
     </ul>
   </div>
+
+  <!-- ===== 아래는 맨 아래 보조 섹션: 작성 기준 · 규격 · FAQ (툴 사용 흐름을 가리지 않게 맨 뒤에 둔다) ===== -->
+  <section id="faq">
+    <div class="card">
+      <div class="card-title">📘 공정별 관리요령 작성 기준</div>
+      <div class="card-desc">산업안전보건법 제114조제2항과 같은 법 시행규칙 제168조가 정한 항목입니다. 위 「관리요령 만들기」가 이 5개 항목을 A4 한 장에 담습니다.</div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th style="width:32%">담아야 할 항목</th><th>내용</th><th style="width:22%">이 화면에서</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>1. 제품명</b></td><td>MSDS 1항의 제품명</td><td>기본 정보</td></tr>
+            <tr><td><b>2. 건강·환경 유해성, 물리적 위험성</b></td><td>그림문자, 신호어(위험·경고), 유해·위험 문구</td><td>유해성·위험성</td></tr>
+            <tr><td><b>3. 안전·보건상의 취급주의 사항</b></td><td>취급·저장 시 지켜야 할 주의사항</td><td>취급 시 주의</td></tr>
+            <tr><td><b>4. 적절한 보호구</b></td><td>보안경, 보호장갑, 방독·방진마스크 등</td><td>보호구</td></tr>
+            <tr><td><b>5. 응급조치 요령 및 사고 시 대처방법</b></td><td>눈·피부·흡입·섭취 응급조치, 화재·누출 대처</td><td>응급조치·사고 대처</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="notice-list" style="margin-top:12px">
+        <li><b>작성 근거</b> 관리요령은 MSDS에 적힌 내용을 참고해 만들어야 합니다(시행규칙 제168조제2항).</li>
+        <li><b>묶어서 게시</b> 유해성·위험성이 비슷한 물질은 그룹별로 한 장에 묶어 게시할 수 있습니다(같은 조 제3항). 유기용제 몇 종을 한 장으로 쓰는 방식이 여기에 해당합니다.</li>
+        <li><b>게시 위치</b> MSDS는 ① 물질을 취급하는 작업공정이 있는 장소 ② 근로자가 가장 보기 쉬운 장소 ③ 작업 중 쉽게 접근할 수 있는 전산장비 중 하나에 게시하거나 갖추어 두면 됩니다(시행규칙 제167조제1항). 관리요령은 취급하는 공정마다 게시합니다.</li>
+        <li><b>예외</b> 건설공사, 임시 작업, 단시간 작업은 관리요령 게시로 MSDS 게시를 대신할 수 있습니다. 다만 근로자가 요청하면 MSDS를 게시해야 합니다(같은 조 제2항).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏷 경고표지 기재항목과 소분용기 규격</div>
+      <div class="card-desc">용기·포장에 붙이는 경고표지는 법 제115조와 시행규칙 제170조제2항이 정한 6개 항목을 모두 담아야 합니다. 규격과 배치는 고용노동부 고시 「화학물질의 분류·표시 및 물질안전보건자료에 관한 기준」(제2026-26호) 별표 3을 따릅니다.</div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th style="width:34%">용기·포장의 용량</th><th>인쇄 또는 표찰의 규격</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>500 L 이상</td><td>450 ㎠ 이상</td></tr>
+            <tr><td>200 L 이상 500 L 미만</td><td>300 ㎠ 이상</td></tr>
+            <tr><td>50 L 이상 200 L 미만</td><td>180 ㎠ 이상</td></tr>
+            <tr><td>5 L 이상 50 L 미만</td><td>90 ㎠ 이상</td></tr>
+            <tr><td>5 L 미만</td><td>상하면적을 뺀 전체 표면적의 5% 이상</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="notice-list" style="margin-top:12px">
+        <li><b>6개 기재항목</b> 명칭(제품명) · 그림문자 · 신호어 · 유해·위험 문구 · 예방조치 문구 · 공급자 정보(이름과 전화번호 등).</li>
+        <li><b>그림문자 크기</b> 표찰 규격의 40분의 1 이상, 최소 0.5 ㎠ 이상이어야 합니다(고시 별표 3).</li>
+        <li><b>소량 용기</b> 내용량이 100 g 또는 100 mL 이하면 명칭·그림문자·신호어·공급자 정보 4개만 표시해도 됩니다(고시 제6조제2항).</li>
+        <li><b>반제품용기</b> 사내 공정 사이를 옮기는 용기는 유해·위험 정도에 따라 「위험」 또는 「경고」만 표시할 수 있습니다. 대신 보관·저장장소의 근로자가 쉽게 보는 곳에 경고표지를 붙이거나 MSDS를 게시해야 합니다(고시 제6조제3항).</li>
+        <li><b>규격 계산 예</b> 100 × 70 mm는 70 ㎠라서 5 L 이상 용기(90 ㎠ 이상)에는 모자랍니다. 18 L 사각 캔이면 110 × 85 mm(93 ㎠) 이상으로 잡는 편이 안전합니다. 이 화면의 소분용기 프리셋은 100 × 70 · 70 × 50 · 50 × 40 mm입니다.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">❓ 자주 묻는 질문</div>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">MSDS만 게시하면 관리요령은 없어도 되나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">아닙니다. 일반 작업장은 MSDS 게시·비치(법 제114조제1항)와 작업공정별 관리요령 게시(같은 조 제2항)가 따로 있습니다. 관리요령으로 대신할 수 있는 경우는 건설공사·임시 작업·단시간 작업으로 한정됩니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">용기가 너무 작아 경고표지가 들어가지 않습니다.</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">내용량 100 g·100 mL 이하면 네 항목(명칭·그림문자·신호어·공급자 정보)만 표시하면 됩니다. 그래도 자리가 없으면 경고표지를 인쇄한 꼬리표를 다는 방법이 있습니다(고시 제5조제5항). 1 L 미만 용기에 직접 인쇄할 때는 용기 색이 두 가지 이하면 그 주 색을 그림문자 바탕으로 써도 됩니다(고시 제8조제3항).</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">그림문자가 다섯 개 넘게 나옵니다.</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">5개 이상이면 4개까지만 표시할 수 있습니다. 해골과 엑스자 뼈와 감탄부호가 겹치면 해골만, 부식성과 자극성이 겹치면 부식성만, 호흡기 과민성과 피부 자극성이 겹치면 호흡기 과민성만 표시합니다(고시 제6조의2제2항).</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">예방조치 문구가 너무 많아 한 장에 안 들어갑니다.</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">7개 이상이면 예방·대응·저장·폐기에서 각각 1개 이상(해당 문구가 있는 경우)을 넣어 6개까지만 표시해도 됩니다. 이때 표시하지 않은 문구는 MSDS를 보라고 적어야 합니다(고시 제6조의2제5항). 이 화면은 문구를 줄여서 6개 미만으로 맞춥니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">MSDS 교육은 언제, 몇 시간 해야 하나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">물질을 다루는 작업에 근로자를 배치할 때, 새 물질이 들어올 때, 유해성·위험성 정보가 바뀔 때 실시합니다(시행규칙 제169조제1항). 교육 내용은 시행규칙 별표 5를 따르고, 이 교육시간은 안전보건교육을 한 시간으로 인정됩니다. 교육시간과 내용은 기록해 보존해야 합니다(같은 조 제3항).</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">경고표지 색은 정해져 있나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">바탕은 흰색, 글씨와 테두리는 검정색이 원칙입니다(고시 제8조제1항). 그림문자는 검은 그림에 빨간 테두리, 바탕은 흰색입니다. 비닐포대처럼 흰 바탕이 어려우면 포장 표면색을 쓸 수 있습니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">여기서 만든 표지를 그대로 써도 되나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">참고자료입니다. 그림문자와 문구는 MSDS 원문에서 뽑은 값이라, 분류가 바뀌었거나 원문이 오래된 물질은 최신 MSDS와 대조해 주세요. 인쇄 전에 공급자 정보와 제품명을 한 번 더 확인하는 것을 권합니다.</p>
+    </div>
+
+    <div class="callout callout-info">
+      <b>근거 법령</b><br>
+      • 산업안전보건법 [법률 제21534호, 시행 2026. 12. 8.] 제114조(MSDS 게시 및 교육)·제115조(용기 등의 경고표시)<br>
+      • 산업안전보건법 시행규칙 제167조(게시·비치 방법)·제168조(작업공정별 관리 요령)·제169조(MSDS 교육)·제170조(경고표시 방법 및 기재항목)<br>
+      • 고용노동부 고시 제2026-26호 「화학물질의 분류·표시 및 물질안전보건자료에 관한 기준」 별표 2(기재항목)·별표 3(양식 및 규격)<br>
+      원문은 <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터(law.go.kr)</a>에서 확인할 수 있습니다. 시행규칙 별표 26은 행정처분기준(제240조)이라 경고표지와는 관계가 없습니다.
+    </div>
+  </section>
 </div>
 
   <footer class="site-footer">
-    <nav class="footer-tools" aria-label="실무 도구 11종">
-      <a href="accident-rate.html">재해율</a>
-      <a href="appointment.html">선임 진단</a>
-      <a href="special-education.html">특별교육</a>
-      <a href="penalty.html">과태료·벌금</a>
-      <a href="hazard-cycle.html">작측·특검</a>
-      <a href="msds.html">MSDS·경고표지</a>
-      <a href="msds-ledger.html">화학물질 대장</a>
-      <a href="inspection.html">안전인증·검사</a>
-      <a href="hood.html">후드·플랜지</a>
-      <a href="pressure.html">압력용기</a>
-      <a href="law-changes.html">개정법령</a>
+    <nav class="footer-tools" aria-label="실무 도구 12종">
+      <a href="/accident-rate">재해율</a>
+      <a href="/appointment">선임 진단</a>
+      <a href="/special-education">특별교육</a>
+      <a href="/penalty">과태료·벌금</a>
+      <a href="/hazard-cycle">작측·특검</a>
+      <a href="/msds">MSDS·경고표지</a>
+      <a href="/msds-ledger">화학물질 대장</a>
+      <a href="/inspection">안전인증·검사</a>
+      <a href="/fire-map">소방 배치도</a>
+      <a href="/hood">후드·플랜지</a>
+      <a href="/pressure">압력용기</a>
+      <a href="/law-changes">개정법령</a>
     </nav>
     <div class="footer-links">
-      <a href="inquiry.html">건의·문의</a>
-      <a href="privacy.html">개인정보처리방침</a>
+      <a href="/inquiry">건의·문의</a>
+      <a href="/privacy">개인정보처리방침</a>
     </div>
     <div class="footer-note">분석 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
-<script src="assets/site.js?v=3.4"></script>
-  <script src="assets/search.js?v=1.2"></script>
+<script src="assets/site.js?v=3.5"></script>
+  <script src="assets/search.js?v=1.3"></script>
 <script src="assets/msds-judge.js?v=1.1"></script>
 <script src="assets/msds-store.js?v=1.1"></script>
 <script>
@@ -835,10 +924,10 @@ function judgeBoxHTML() {
     ${(j.summary.psm || []).length ? '<div class="jpsm-line"><b>PSM</b> ' + j.summary.psm.map(esc).join(' · ') + '</div>' : ''}
     <div class="btn-row" style="margin-top:10px">
       <button class="btn small" id="btnAddLedger">💾 대장에 추가</button>
-      <a class="btn small" href="msds-ledger.html" style="text-decoration:none;display:inline-flex;align-items:center">📋 화학물질 대장 열기</a>
+      <a class="btn small" href="/msds-ledger" style="text-decoration:none;display:inline-flex;align-items:center">📋 화학물질 대장 열기</a>
       <span class="muted" id="ledgerStatus"></span>
     </div>
-    <div class="hint" style="display:block;margin-top:8px;line-height:1.65">기준: 시행규칙 <b>별표 21</b>(작업환경측정)·<b>별표 22·23</b>(특수건강진단)·<b>제186조</b>(측정 제외)·안전보건규칙 <b>별표 12</b>(관리대상·특별관리)·<b>별표 16</b>(분진작업)·시행령 <b>별표 13</b>(PSM 규정량). 물질별 주기는 <a href="hazard-cycle.html" style="color:var(--primary-dark);font-weight:700">작측·특검 조회기</a>에 있습니다.</div>
+    <div class="hint" style="display:block;margin-top:8px;line-height:1.65">기준: 시행규칙 <b>별표 21</b>(작업환경측정)·<b>별표 22·23</b>(특수건강진단)·<b>제186조</b>(측정 제외)·안전보건규칙 <b>별표 12</b>(관리대상·특별관리)·<b>별표 16</b>(분진작업)·시행령 <b>별표 13</b>(PSM 규정량). 물질별 주기는 <a href="/hazard-cycle" style="color:var(--primary-dark);font-weight:700">작측·특검 조회기</a>에 있습니다.</div>
   `;
 }
 
@@ -935,7 +1024,7 @@ function addToLedger() {
     user: {}, judgment: null, final: Object.assign({}, S.final)
   };
   MsdsStore.put(p).then(() => {
-    if (st) st.innerHTML = '대장에 저장했습니다 · <a href="msds-ledger.html" style="color:var(--primary-dark);font-weight:700">대장 열기</a>';
+    if (st) st.innerHTML = '대장에 저장했습니다 · <a href="/msds-ledger" style="color:var(--primary-dark);font-weight:700">대장 열기</a>';
   }).catch(e => { if (st) st.textContent = '저장 실패: ' + (e && e.message ? e.message : e); });
 }
 
@@ -1186,7 +1275,7 @@ function printCanvas(cv, wmm, hmm) {
 }
 
 /* =========================================================
-   경고표지 그리기 (별표 26 배치)
+   경고표지 그리기 (시행규칙 제170조 기재항목·고시 별표 3 규격)
    ========================================================= */
 function labelData() {
   const a = S.a || {};

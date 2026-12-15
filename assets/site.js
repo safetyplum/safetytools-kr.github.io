@@ -5,6 +5,19 @@
   var CONFIGURED = API.indexOf('PLACEHOLDER') < 0;
   window.SAFETYTOOLS_API = CONFIGURED ? API : '';
 
+  /* ---- 깔끔한 URL: 방문자가 *.html 로 들어와도 주소창에서 확장자를 지운다 ----
+     쿼리스트링(?my=1 등)과 해시(#...) 는 그대로 보존한다. */
+  function cleanUrl() {
+    try {
+      var p = location.pathname, clean = null;
+      if (/\/index\.html$/i.test(p)) clean = p.replace(/index\.html$/i, '');
+      else if (/\.html$/i.test(p)) clean = p.replace(/\.html$/i, '');
+      if (!clean || clean === p) return;
+      history.replaceState(history.state, '', clean + location.search + location.hash);
+    } catch (e) { /* replaceState 를 막는 환경(일부 인앱 브라우저)에서는 그냥 둔다 */ }
+  }
+  cleanUrl();
+
   /* ---- 상단·서브 탭: 선택된 탭이 모바일 가로 스크롤에서 잘리지 않도록 가운데로 ---- */
   function centerBar(bar) {
     var el = typeof bar === 'string' ? document.querySelector(bar) : bar;

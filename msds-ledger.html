@@ -135,11 +135,24 @@
     .badge.excl { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
     .badge.unk { background: var(--slate-100); border-color: var(--slate-300); color: var(--slate-600); }
     .badge.none { background: var(--slate-100); border-color: var(--slate-200); color: var(--slate-400); }
-    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-    .chips button { appearance: none; font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--slate-600);
-      background: #fff; border: 1.5px solid var(--slate-200); border-radius: 9999px; padding: 4px 10px; cursor: pointer; }
-    .chips button.yes { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
-    .chips button.no { background: var(--slate-100); border-color: var(--slate-300); color: var(--slate-500); text-decoration: line-through; }
+    /* 취급 방식 체크박스 */
+    .chipblock { margin-top: 9px; }
+    .chiphead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px;
+      font-size: 11.5px; font-weight: 800; color: var(--slate-600); letter-spacing: .01em; }
+    .chiphead .hint { font-size: 11px; color: var(--slate-400); font-weight: 500; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chk-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+      color: var(--slate-600); background: #fff; border: 1.5px solid var(--slate-200); border-radius: 9999px;
+      padding: 4px 11px 4px 8px; cursor: pointer; user-select: none; -webkit-user-select: none; line-height: 1.4; }
+    .chk-chip:hover { border-color: var(--slate-300); }
+    .chk-chip input { appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 14px; height: 14px; margin: 0;
+      border: 1.5px solid var(--slate-300); border-radius: 4px; background: #fff; display: grid; place-content: center; cursor: pointer; }
+    .chk-chip input::after { content: ''; width: 7px; height: 4px; border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+      transform: rotate(-45deg) translate(0, -1px); opacity: 0; }
+    .chk-chip input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .chk-chip.on { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+    .chk-chip.on input { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .chk-chip.on input::after { opacity: 1; }
     .ptable { width: 100%; min-width: 1120px; border-collapse: collapse; font-size: 12px; }
     .ptable th, .ptable td { border-bottom: 1px solid var(--slate-100); padding: 7px 8px; text-align: left; vertical-align: top; }
     .ptable th { background: #fff; font-size: 11px; font-weight: 800; color: var(--slate-500); white-space: nowrap; position: sticky; top: 0; }
@@ -857,9 +870,16 @@
       if (p.scan) html += '<span class="hint">스캔본 — 원문 확인 권장</span>';
       html += '</div>';
       if (j.chips && j.chips.length) {
+        // 금속가공유(절삭·연삭) ⇄ 유압·윤활 전용은 서로 배타 — 둘이 같이 뜰 때만 용도 선택 안내
+        var hasPair = j.chips.some(function (c) { return c.id === 'metalCutting' || c.id === 'hydraulicOnly'; });
+        html += '<div class="chipblock"><div class="chiphead">취급 방식 '
+          + '<span class="hint">' + (hasPair ? '해당하는 용도를 체크하세요' : '해당하는 항목을 체크하세요') + '</span></div>';
         html += '<div class="chips">' + j.chips.map(function (c) {
-          return '<button type="button" data-chip="' + c.id + '" data-pid="' + p.id + '" class="' + (c.state === 'yes' ? 'yes' : (c.state === 'no' ? 'no' : '')) + '" title="' + esc(c.hint) + '">' + esc(c.label) + (c.state === 'yes' ? ' · 예' : (c.state === 'no' ? ' · 아니오' : '')) + '</button>';
-        }).join('') + '</div>';
+          var on = c.state === 'yes';
+          return '<label class="chk-chip' + (on ? ' on' : '') + '" title="' + esc(c.hint) + '">'
+            + '<input type="checkbox" data-chip="' + esc(c.id) + '" data-pid="' + esc(p.id) + '"' + (on ? ' checked' : '') + '>'
+            + '<span>' + esc(String(c.label).replace(/\s*\?$/, '')) + '</span></label>';
+        }).join('') + '</div></div>';
       }
       html += '</div>';
       if (j.warnings && j.warnings.length) {
@@ -934,18 +954,28 @@
     for (var i = 0; i < D.products.length; i++) if (D.products[i].id === id) return D.products[i];
     return null;
   }
-  $('plist').addEventListener('click', function (e) {
-    var chip = e.target.closest('button[data-chip]');
-    if (chip) {
-      var p = findProduct(chip.getAttribute('data-pid'));
-      if (!p) return;
-      var k = chip.getAttribute('data-chip');
-      var cur = p.answers[k];
-      p.answers[k] = (cur === true) ? false : true;
-      p.judgment = judgeProduct(p);
-      renderProducts();
+  /* 체크 → 해당 / 체크 해제 → 미확인(undefined)로 되돌린다. 금속 절삭·연삭용과 유압·윤활 전용은 서로 배타. */
+  function setAnswer(p, k, on) {
+    var a = p.answers || (p.answers = {});
+    if (!on) {
+      delete a[k];
+      if (k === 'metalCutting' || k === 'hydraulicOnly') { delete a.metalCutting; delete a.hydraulicOnly; }
       return;
     }
+    a[k] = true;
+    if (k === 'metalCutting') a.hydraulicOnly = false;
+    else if (k === 'hydraulicOnly') a.metalCutting = false;
+  }
+  $('plist').addEventListener('change', function (e) {
+    var cb = e.target.closest('input[data-chip]');
+    if (!cb) return;
+    var p = findProduct(cb.getAttribute('data-pid'));
+    if (!p) return;
+    setAnswer(p, cb.getAttribute('data-chip'), cb.checked);
+    p.judgment = judgeProduct(p);
+    renderProducts();
+  });
+  $('plist').addEventListener('click', function (e) {
     var del = e.target.closest('button[data-del]');
     if (del) {
       var id = del.getAttribute('data-del');

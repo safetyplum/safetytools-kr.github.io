@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>특별안전보건교육 대상 39개 작업 검색 — 교육시간·미실시 과태료 | 세이프티툴즈</title>
-  <meta name="description" content="산업안전보건법 시행규칙 별표 5 제1호 라목의 특별안전보건교육 대상 39개 작업을 작업명·기계 이름으로 검색하고, 법정 교육시간(16시간·2시간·타워크레인 신호 8시간)과 미실시 과태료(1명당 50만·100만·150만원)를 한 번에 확인합니다.">
+  <title>특별안전보건교육 대상 39개 작업 검색 — 시간 계산기·3개월 일정·과태료 | 세이프티툴즈</title>
+  <meta name="description" content="산업안전보건법 시행규칙 별표 5 제1호 라목의 특별안전보건교육 대상 39개 작업을 검색하고, 대상·고용형태별 법정 교육시간(16시간·2시간·타워크레인 신호 8시간)과 작업 투입 전 필수 시간, 3개월 마감일, 미실시 과태료를 계산합니다.">
   <meta name="keywords" content="특별안전보건교육, 특별안전교육, 39개 작업, 특별교육 대상, 교육시간 16시간, 지게차, 크레인, 프레스, 밀폐공간, 특별교육 과태료">
   <meta name="author" content="SafetyTools">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -16,8 +16,8 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="세이프티툴즈">
-  <meta property="og:title" content="특별안전보건교육 대상 39개 작업 검색 — 교육시간·미실시 과태료 | 세이프티툴즈">
-  <meta property="og:description" content="산업안전보건법 시행규칙 별표 5 제1호 라목의 특별안전보건교육 대상 39개 작업을 작업명·기계 이름으로 검색하고, 법정 교육시간(16시간·2시간·타워크레인 신호 8시간)과 미실시 과태료(1명당 50만·100만·150만원)를 한 번에 확인합니다.">
+  <meta property="og:title" content="특별안전보건교육 대상 39개 작업 검색 — 시간 계산기·3개월 일정·과태료 | 세이프티툴즈">
+  <meta property="og:description" content="산업안전보건법 시행규칙 별표 5 제1호 라목의 특별안전보건교육 대상 39개 작업을 검색하고, 대상·고용형태별 법정 교육시간(16시간·2시간·타워크레인 신호 8시간)과 작업 투입 전 필수 시간, 3개월 마감일, 미실시 과태료를 계산합니다.">
   <meta property="og:image" content="https://safetytools.app/assets/og-image.png?v=3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -25,11 +25,48 @@
   <meta property="og:url" content="https://safetytools.app/special-education">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="특별안전보건교육 대상 39개 작업 검색 — 교육시간·미실시 과태료 | 세이프티툴즈">
-  <meta name="twitter:description" content="산업안전보건법 시행규칙 별표 5 제1호 라목의 특별안전보건교육 대상 39개 작업을 작업명·기계 이름으로 검색하고, 법정 교육시간(16시간·2시간·타워크레인 신호 8시간)과 미실시 과태료(1명당 50만·100만·150만원)를 한 번에 확인합니다.">
+  <meta name="twitter:title" content="특별안전보건교육 대상 39개 작업 검색 — 시간 계산기·3개월 일정·과태료 | 세이프티툴즈">
+  <meta name="twitter:description" content="산업안전보건법 시행규칙 별표 5 제1호 라목의 특별안전보건교육 대상 39개 작업을 검색하고, 대상·고용형태별 법정 교육시간(16시간·2시간·타워크레인 신호 8시간)과 작업 투입 전 필수 시간, 3개월 마감일, 미실시 과태료를 계산합니다.">
   <meta name="twitter:image" content="https://safetytools.app/assets/og-image.png?v=3">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <link rel="stylesheet" href="assets/style.css?v=3.6">
+  <style>
+    /* 특별교육 시간·일정 계산기 (이 페이지 전용) */
+    #calculator [hidden] { display: none !important; }
+    input[type="date"] {
+      padding: 10px 12px; border: 1.5px solid var(--slate-200); border-radius: var(--radius-sm);
+      font-size: 14.5px; font-family: inherit; color: var(--slate-900); background: var(--slate-50);
+      width: 100%; outline: none; transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+    }
+    input[type="date"]:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16, 185, 129, .15); }
+    .chks { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .chk {
+      display: flex; gap: 9px; align-items: flex-start; cursor: pointer;
+      border: 1px solid var(--slate-200); border-radius: 10px; padding: 10px 12px; background: white;
+      font-size: 13px; color: var(--slate-700); line-height: 1.5;
+    }
+    .chk input { margin-top: 2px; accent-color: var(--primary); flex: 0 0 auto; }
+    .chk small { display: block; margin-top: 2px; color: var(--slate-500); font-size: 11.5px; line-height: 1.5; }
+    .chk:has(input:checked) { border-color: var(--primary-border); background: var(--primary-light); }
+    .edu-hint {
+      font-size: 12px; color: #92400e; background: var(--amber-light); border: 1px solid var(--amber-border);
+      border-radius: 8px; padding: 8px 11px; margin: 0 0 12px; line-height: 1.55;
+    }
+    .edu-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .edu-flag {
+      font-size: 11.5px; font-weight: 800; border-radius: 9999px; padding: 3px 10px;
+      background: var(--blue-light); color: #1e40af; border: 1px solid var(--blue-border);
+    }
+    .edu-notes ul { margin: 8px 0 0 16px; }
+    .edu-notes li { font-size: 12.5px; color: var(--slate-600); line-height: 1.65; margin-top: 5px; }
+    .edu-sub { font-size: 12px; font-weight: 800; color: var(--slate-500); margin-top: 14px; letter-spacing: .2px; }
+    .edu-jump { margin: -8px 0 14px; font-size: 12.5px; }
+    .edu-jump a { color: var(--primary-dark); font-weight: 800; text-decoration: none; }
+    .metric-desc b { color: var(--slate-600); }
+    @media (max-width: 560px) {
+      .metric-value { font-size: 20px; }
+    }
+  </style>
   <!-- 내부 트래픽 제외 가드: 주소에 ?my=1 을 한 번 붙이면 이 브라우저는 GA4 집계에서 빠진다(?my=0 이면 해제) -->
   <script>
     (function () {
@@ -104,7 +141,7 @@
 
     <section class="hero">
       <h1>특별안전보건교육 대상 39개 작업 검색</h1>
-      <p>유해·위험작업에 근로자를 배치할 때 필요한 <b>특별안전보건교육</b>입니다. 작업명이나 기계 이름을 넣으면 해당 호와 조건·법정 교육시간이 바로 나오고, <b>미실시 과태료</b>까지 함께 확인할 수 있습니다.</p>
+      <p>유해·위험작업에 근로자를 배치할 때 필요한 <b>특별안전보건교육</b>입니다. 작업명이나 기계 이름을 넣으면 해당 호와 조건·법정 교육시간이 바로 나오고, <b>미실시 과태료</b>까지 함께 확인할 수 있습니다. 대상과 고용형태만 고르면 <b>투입 전 필수 시간과 3개월 마감일</b>까지 계산해 주는 <a href="#calculator" style="color:#6ee7b7;font-weight:800;">시간 계산기</a>도 있습니다.</p>
     </section>
 
     <section>
@@ -112,6 +149,7 @@
       <div class="card">
         <div class="card-title">🔍 특별안전보건교육 대상 작업 간편 검색</div>
         <div class="card-desc">산안법 시행규칙 [별표 5] 제1호 라목 법정 39개 작업의 조건 및 필수 교육시간을 검색합니다.</div>
+        <div class="edu-jump"><a href="#calculator">⏱️ 법정 시간·투입 전 필수 시간·3개월 마감일 계산기 →</a></div>
 
         <div class="form-group search-input">
           <input type="text" id="special-search" placeholder="작업명, 기계·기구(지게차, 크레인, 프레스, 밀폐, 로봇, 용접 등) 검색..." oninput="filterSpecialTasks()">
@@ -133,6 +171,145 @@
         </div>
       </div>
     </section>
+
+    <!-- ⏱️ 시간·일정 계산기 -->
+    <section id="calculator">
+      <div class="card">
+        <div class="card-title">⏱️ 특별교육 시간·일정 계산기</div>
+        <div class="card-desc">대상·고용형태·작업 성격을 고르면 <b>법정 총 시간</b>과 <b>작업 투입 전에 마쳐야 하는 시간</b>, 3개월 안에 남은 시간과 마감일을 계산합니다. 근거는 산업안전보건법 시행규칙 별표 4(2026.12.8. 시행)입니다.</div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="edu-subject">대상</label>
+            <select id="edu-subject" onchange="updateSpecialCalc()">
+              <option value="worker">근로자</option>
+              <option value="supervisor">관리감독자</option>
+              <option value="contractor">특수형태근로종사자</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edu-employment">고용형태</label>
+            <select id="edu-employment" onchange="updateSpecialCalc()">
+              <option value="regular">상용·1주 초과 기간제</option>
+              <option value="daily">일용·1주 이하 기간제</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edu-contract-days">계약기간 <span class="label-hint">선택</span></label>
+            <div class="input-addon">
+              <input type="number" id="edu-contract-days" min="1" max="365" placeholder="예: 30" oninput="onEduContractDays()">
+              <span class="addon-text">일</span>
+            </div>
+          </div>
+        </div>
+        <div id="edu-contract-hint" class="edu-hint" hidden></div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="edu-nature">작업 성격</label>
+            <select id="edu-nature" onchange="updateSpecialCalc()">
+              <option value="regular">상시 작업</option>
+              <option value="short">단기간·간헐적 작업</option>
+            </select>
+            <span class="hint">단기간 = 2개월 이내 끝나는 1회성 작업 · 간헐적 = 연간 작업일수 60일 이하</span>
+          </div>
+          <div class="form-group">
+            <label for="edu-kind">작업 종류</label>
+            <select id="edu-kind" onchange="updateSpecialCalc()">
+              <option value="general">제1~38호 일반 작업</option>
+              <option value="tower">제39호 타워크레인 신호 작업</option>
+              <option value="radiation">제33호 방사선 작업</option>
+            </select>
+            <span class="hint" id="edu-kind-hint">상시 16시간 기준</span>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="edu-work-count">동시에 맡는 작업 수 <span class="label-hint" id="edu-count-hint">공통 8h + 작업별 8h</span></label>
+            <select id="edu-work-count" onchange="updateSpecialCalc()">
+              <option value="1" selected>1개</option>
+              <option value="2">2개</option>
+              <option value="3">3개</option>
+              <option value="4">4개</option>
+              <option value="5">5개</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edu-start">작업 투입예정일</label>
+            <input type="date" id="edu-start" onchange="updateSpecialCalc()">
+          </div>
+          <div class="form-group" id="edu-rad-wrap" hidden>
+            <label for="edu-rad-hours">원자력안전법 신규 직장교육 <span class="label-hint">제33호</span></label>
+            <div class="input-addon">
+              <input type="number" id="edu-rad-hours" min="0" max="16" value="0" step="1" oninput="updateSpecialCalc()">
+              <span class="addon-text">시간</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:2px;">
+          <label>감면·면제 <span class="label-hint">해당하는 것만 체크</span></label>
+          <div class="chks">
+            <label class="chk"><input type="checkbox" id="edu-career" onchange="updateSpecialCalc()">
+              <span><b>경력자 50% 단축</b><small>별표 5 대상작업에 6개월 이상 종사한 근로자가 이직 후 1년 이내 채용되거나, 같은 사업장 다른 작업 배치 후 1년 이내 같은 작업으로 복귀한 경우 (시행규칙 제27조 제5항 제2호)</small></span></label>
+            <label class="chk"><input type="checkbox" id="edu-smallbiz" onchange="updateSpecialCalc()">
+              <span><b>50인 미만 도매·숙박·음식점업 / 영 별표 1 제1호 사업 50% 단축</b><small>상시근로자 50명 미만의 도매업·숙박 및 음식점업이 여기에 해당합니다 (별표 4 비고 3)</small></span></label>
+            <label class="chk" id="edu-double-wrap" hidden><input type="checkbox" id="edu-double" onchange="updateSpecialCalc()">
+              <span><b>두 단축 중복 적용 (총 25%)</b><small>기본값은 겹쳐 적용하지 않습니다. 관할 고용노동관서 해석을 확인한 뒤 체크하세요.</small></span></label>
+            <label class="chk"><input type="checkbox" id="edu-contractor-on" onchange="updateSpecialCalc()">
+              <span><b>같은 도급인 사업장에서 같은 업무 기이수 — 면제(0시간)</b><small>시행규칙 제27조 제5항 제3호 · 이전 교육 이수 기록을 갖춰 두어야 합니다.</small></span></label>
+            <label class="chk"><input type="checkbox" id="edu-reentry" onchange="updateSpecialCalc()">
+              <span><b>일용근로자가 1주일 안에 같은 업무로 재종사 — 면제(0시간)</b><small>별표 4 제1호 비고 2 · 일용·1주 이하 기간제에만 적용됩니다.</small></span></label>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" type="button" onclick="updateSpecialCalc()">계산하기</button>
+          <button class="btn btn-secondary" type="button" onclick="resetSpecialCalc()">초기화</button>
+        </div>
+
+        <!-- 결과 -->
+        <div id="edu-result" class="result-box">
+          <div class="result-header">
+            <h4>💡 계산 결과</h4>
+            <button class="copy-btn" type="button" id="edu-copy-btn">📋 결과 문구 복사</button>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">총 법정 교육시간</div>
+              <div class="metric-value"><span id="edu-total">16</span><span class="metric-unit">시간</span></div>
+              <div class="metric-desc" id="edu-total-desc">상시 작업 · 작업 1개</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">작업 투입 전 필수</div>
+              <div class="metric-value"><span id="edu-pre">4</span><span class="metric-unit">시간</span></div>
+              <div class="metric-desc" id="edu-pre-desc">작업 투입 전까지</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">3개월 이내 잔여</div>
+              <div class="metric-value"><span id="edu-remain">12</span><span class="metric-unit">시간</span></div>
+              <div class="metric-desc" id="edu-remain-desc">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">집체·현장·실시간 최소</div>
+              <div class="metric-value"><span id="edu-inperson">11</span><span class="metric-unit">시간</span></div>
+              <div class="metric-desc" id="edu-inperson-desc">총 시간의 3분의 2 이상</div>
+            </div>
+          </div>
+
+          <div id="edu-flags" class="edu-flags"></div>
+          <div id="edu-summary" class="callout callout-success">✅ 특별교육을 실시하면 <b>채용 시 교육(8시간)·작업내용 변경 시 교육(2시간)</b>은 실시한 것으로 봅니다(시행규칙 제26조 제1항). 정기교육은 따로 해야 합니다.</div>
+
+          <details class="edu-notes" style="margin-top:14px;">
+            <summary style="font-size:13px;font-weight:700;color:var(--blue);cursor:pointer;">📚 근거·유의사항 펼치기</summary>
+            <div id="edu-notes"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <section id="data">
       <div class="card">
         <div class="card-title">📥 공개 데이터</div>
@@ -157,15 +334,17 @@
               <tr><th>구분</th><th>법정 교육시간</th><th>비고</th></tr>
             </thead>
             <tbody>
-              <tr><td>상용 근로자 (원칙)</td><td><b>16시간 이상</b></td><td>작업 전 4시간 이상 + 3개월 이내 12시간 이상으로 나누어 실시 가능</td></tr>
-              <tr><td>일용·1주 이하 단기간</td><td><b>2시간 이상</b></td><td>단기간·간헐적 작업도 2시간</td></tr>
-              <tr><td>제39호 타워크레인 신호 작업(일용)</td><td><b>8시간 이상</b></td><td>타워크레인 신호 전용</td></tr>
-              <tr><td>관리감독자</td><td>해당 작업 관리 시 별도 교육</td><td>근로자 교육과 별개로 이수</td></tr>
+              <tr><td>상용·1주 초과 기간제 (그 밖의 근로자)</td><td><b>16시간 이상</b></td><td>작업 전 4시간 이상 + 3개월 이내 12시간 분할 가능 · 단기간·간헐적 작업은 2시간 <span style="font-size:11px;color:var(--slate-400);">별표 4 제1호 라목</span></td></tr>
+              <tr><td>관리감독자</td><td><b>16시간 이상</b></td><td>근로자 교육과 별개로 이수 · 단기간·간헐적 작업은 2시간 <span style="font-size:11px;color:var(--slate-400);">별표 4 제1호의2 라목</span></td></tr>
+              <tr><td>특수형태근로종사자</td><td><b>16시간 이상</b></td><td>노무를 제공받는 자가 실시 <span style="font-size:11px;color:var(--slate-400);">별표 4 제3호 나목</span></td></tr>
+              <tr><td>일용·1주 이하 기간제 (제1~38호)</td><td><b>2시간 이상</b></td><td>분할 불가 · 전부 투입 전 <span style="font-size:11px;color:var(--slate-400);">별표 4 제1호 라목</span></td></tr>
+              <tr><td>일용·1주 이하 (제39호 타워크레인 신호)</td><td><b>8시간 이상</b></td><td>분할 불가 · 전부 투입 전 <span style="font-size:11px;color:var(--slate-400);">별표 4 제1호 라목</span></td></tr>
+              <tr><td>여러 작업 동시 배치 (상시·상용)</td><td><b>8 + 8 × 작업 수</b></td><td>2개 24시간 · 3개 32시간 · 공통 8시간은 한 번만 <span style="font-size:11px;color:var(--slate-400);">고용노동부 2025.7.14. 회신</span></td></tr>
             </tbody>
           </table>
         </div>
         <div class="callout callout-info">
-          <b>면제·단축</b> — 같은 특별교육 대상 작업에 6개월 이상 종사한 경력자가 이직 후 1년 이내 재채용·재배치되면 교육시간의 50% 이상으로 줄일 수 있고, 같은 도급인 사업장 안에서 하던 업무와 같으면 면제됩니다(시행규칙 제27조제5항). 일용근로자가 1주 이내에 같은 작업에 다시 종사하는 경우도 면제됩니다.
+          <b>면제·단축</b> — 같은 특별교육 대상 작업에 6개월 이상 종사한 경력자가 이직 후 1년 이내 재채용·재배치되면 교육시간의 50% 이상으로 줄일 수 있고(시행규칙 제27조제5항제2호), 채용 시 교육·특별교육을 이수한 근로자가 <b>같은 도급인의 사업장</b> 안에서 하던 업무와 같은 업무에 종사하면 면제됩니다(시행규칙 제27조제5항제3호). 일용근로자가 특별교육을 받은 뒤 <b>1주일 안에 같은 사업장에서 같은 업무</b>로 다시 종사하는 경우도 면제됩니다(시행규칙 별표 4 제1호 비고 2). 영 별표 1 제1호 사업과 상시 50명 미만 도매업·숙박 및 음식점업은 교육시간의 2분의 1 이상으로 할 수 있습니다(별표 4 비고 3).
         </div>
       </div>
     </section>
@@ -226,6 +405,12 @@
         <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">일용직은 몇 시간인가요?</h3>
         <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">일용·1주 이하 단기간 근로자는 2시간 이상입니다. 다만 제39호 타워크레인 신호 작업의 일용 근로자는 8시간 이상입니다.</p>
 
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">작업을 2개 함께 맡으면 32시간인가요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">고용노동부 회신(2025.7.14.)은 반복되는 공통내용 8시간을 한 번만 하고 작업마다 개별 8시간을 더하도록 보고 있습니다. 그래서 두 작업을 동시에 맡으면 <b>24시간</b>, 세 작업이면 32시간입니다. 이미 교육을 마친 뒤 새 작업이 하나 더 붙으면 그 작업의 16시간은 새로 실시해야 합니다. 판단이 갈릴 수 있으니 관할 고용노동관서에도 확인하세요.</p>
+
+        <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">인터넷 원격교육만으로 마쳐도 되나요?</h3>
+        <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">안 됩니다. 특별교육은 총 교육시간의 <b>3분의 2 이상</b>을 집체·현장·비대면 실시간 교육으로 해야 하고, 인터넷 원격교육은 3분의 1까지만 쓸 수 있습니다(안전보건교육규정 제3조의2 제2항 제3호). 16시간이면 최소 11시간은 집체·현장·실시간이어야 합니다.</p>
+
         <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">교육 기록은 어떻게 남기나요?</h3>
         <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">교육일시·장소·내용·강사·이수자 명단을 남기고 서류로 보존해야 합니다(법 제164조). 보존하지 않으면 별표 35 뮤목에 따라 30·150·300만원 과태료 대상입니다.</p>
       </div>
@@ -259,6 +444,7 @@
 
   <script src="assets/site.js?v=3.5"></script>
   <script src="assets/search.js?v=1.3"></script>
+  <script src="assets/special-education.js?v=1"></script>
 
   <script>
     function showToast(msg) {
@@ -353,6 +539,195 @@
 
     window.addEventListener('DOMContentLoaded', function () {
       renderSpecialTasks(specialTasks);
+    });
+  </script>
+
+  <script>
+    /* ── ⏱️ 특별교육 시간·일정 계산기 (assets/special-education.js) ── */
+    var EDU = window.SpecialEduCalc;
+
+    function eduEl(id) { return document.getElementById(id); }
+
+    function eduToday() {
+      var d = new Date();
+      function p(v) { return (v < 10 ? '0' : '') + v; }
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+
+    function onEduContractDays() {
+      var days = parseInt(eduEl('edu-contract-days').value, 10);
+      var hint = eduEl('edu-contract-hint');
+      if (days > 0 && days <= 7) {
+        eduEl('edu-employment').value = 'daily';
+        hint.innerHTML = '계약기간 <b>' + days + '일</b> — 일용·1주 이하 기준(2시간, 분할 불가)을 적용했습니다.';
+        hint.hidden = false;
+      } else {
+        if (days > 7) eduEl('edu-employment').value = 'regular';
+        hint.hidden = true;
+      }
+      updateSpecialCalc();
+    }
+
+    function updateSpecialCalc() {
+      if (!EDU) return;
+      var employment = eduEl('edu-employment').value;
+      var nature = eduEl('edu-nature').value;
+      var kind = eduEl('edu-kind').value;
+      var single = (employment === 'daily' || nature === 'short');
+
+      eduEl('edu-work-count').disabled = single;
+      if (single) eduEl('edu-work-count').value = '1';
+      eduEl('edu-count-hint').textContent = single ? '일용·단기간은 1개 기준' : '공통 8h + 작업별 8h';
+      eduEl('edu-rad-wrap').hidden = (kind !== 'radiation');
+
+      var both = eduEl('edu-career').checked && eduEl('edu-smallbiz').checked;
+      eduEl('edu-double-wrap').hidden = !both;
+      if (!both) eduEl('edu-double').checked = false;
+
+      eduEl('edu-kind-hint').textContent = kind === 'tower'
+        ? (employment === 'daily' ? '일용도 8시간 (2시간 아님)' : '상시 16시간 기준')
+        : (kind === 'radiation'
+          ? '원자력안전법 직장교육 시간만큼 차감'
+          : (employment === 'daily' ? '일용은 2시간' : '상시 16시간 기준'));
+
+      var res = EDU.compute({
+        subject: eduEl('edu-subject').value,
+        employment: employment,
+        contractDays: eduEl('edu-contract-days').value,
+        nature: nature,
+        workKind: kind,
+        workCount: eduEl('edu-work-count').value,
+        careerReduction: eduEl('edu-career').checked,
+        smallBizReduction: eduEl('edu-smallbiz').checked,
+        doubleReduction: eduEl('edu-double').checked,
+        sameContractor: eduEl('edu-contractor-on').checked,
+        dailyReentry: eduEl('edu-reentry').checked,
+        radHours: eduEl('edu-rad-hours').value,
+        startDate: eduEl('edu-start').value
+      });
+
+      window.__eduResult = res;
+      eduRender(res);
+    }
+
+    function eduRender(res) {
+      var h = function (v) { return EDU.hours(v); };
+
+      eduEl('edu-total').textContent = h(res.totalHours);
+      eduEl('edu-total-desc').textContent = res.exempted
+        ? '면제 — 법정 시간 없음'
+        : (res.labels.nature + ' · 작업 ' + res.inputs.workCount + '개');
+
+      eduEl('edu-pre').textContent = h(res.preHours);
+      eduEl('edu-pre-desc').textContent = res.totalHours <= 0
+        ? '투입 전 교육 없음'
+        : (!res.splitAllowed
+          ? '분할 없이 전부 투입 전'
+          : (res.inputs.startDate ? res.inputs.startDate + ' 전까지' : '작업 투입 전까지'));
+
+      eduEl('edu-remain').textContent = h(res.remainHours);
+      eduEl('edu-remain-desc').textContent = res.deadline
+        ? ('마감 ' + res.deadline + ' · 권장 ' + res.recommendedBy)
+        : (res.totalHours <= 0 ? '—' : '3개월 분할 없음');
+
+      eduEl('edu-inperson').textContent = h(res.inPersonMin);
+      eduEl('edu-inperson-desc').textContent = res.totalHours > 0
+        ? ('인터넷 원격 최대 ' + h(res.remoteMax) + '시간 · 3분의 2 이상')
+        : '—';
+
+      eduEl('edu-flags').innerHTML = res.flags.map(function (f) {
+        return '<span class="edu-flag">' + f + '</span>';
+      }).join('');
+
+      var sum = eduEl('edu-summary');
+      if (res.exempted) {
+        sum.className = 'callout callout-success';
+        sum.innerHTML = '🎉 <b>면제 대상입니다.</b> '
+          + (res.exemption === 'contractor'
+            ? '같은 도급인의 사업장 안에서 이전에 하던 업무와 같은 업무입니다(시행규칙 제27조 제5항 제3호).'
+            : '일용근로자가 특별교육을 받은 뒤 1주일 안에 같은 사업장·같은 업무로 다시 종사합니다(별표 4 제1호 비고 2).')
+          + ' 이전 교육 이수 기록을 갖춰 두고, 정기교육·MSDS 교육 등 다른 교육 의무는 따로 확인하세요.';
+      } else if (res.totalHours <= 0) {
+        sum.className = 'callout callout-warn';
+        sum.innerHTML = '⚠️ 차감으로 법정 시간이 0시간이 되었습니다. 별표 5 제33호 교육내용 가운데 빠진 부분이 없는지 확인하세요.';
+      } else {
+        sum.className = 'callout callout-success';
+        sum.innerHTML = '✅ 특별교육을 실시하면 <b>채용 시 교육(8시간)·작업내용 변경 시 교육(2시간)</b>은 실시한 것으로 봅니다(시행규칙 제26조 제1항). <b>정기교육은 따로</b> 해야 하고, 교육내용은 별표 5의 개별 교육내용을 모두 담아야 합니다.';
+      }
+
+      var notes = res.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
+      var basis = res.basis.map(function (b) { return '<li>' + b + '</li>'; }).join('');
+      eduEl('edu-notes').innerHTML = '<ul>' + notes + '</ul><div class="edu-sub">근거 조문</div><ul>' + basis + '</ul>';
+    }
+
+    function eduCopyText(res) {
+      var h = function (v) { return EDU.hours(v); };
+      var L = ['[특별교육 시간·일정]'];
+      L.push('· 대상: ' + res.labels.subject + ' / ' + res.labels.employment);
+      L.push('· 작업: ' + res.labels.kind + ' · ' + res.inputs.workCount + '개 · ' + res.labels.nature);
+      L.push('· 총 법정 시간: ' + h(res.totalHours) + '시간' + (res.exempted ? ' (면제)' : ''));
+      if (res.totalHours > 0) {
+        L.push('· 작업 투입 전: ' + h(res.preHours) + '시간' + (res.splitAllowed ? '' : ' (분할 불가)'));
+        if (res.remainHours > 0 && res.deadline) {
+          L.push('· 3개월 이내: ' + h(res.remainHours) + '시간 (마감 ' + res.deadline + ', 권장 ' + res.recommendedBy + ')');
+        }
+        L.push('· 집체·현장·비대면 실시간: ' + h(res.inPersonMin) + '시간 이상 (인터넷 원격 최대 ' + h(res.remoteMax) + '시간)');
+        L.push('· 특별교육을 마치면 채용 시 교육·작업내용 변경 시 교육은 실시한 것으로 봅니다(시행규칙 제26조 제1항). 정기교육은 따로.');
+      }
+      L.push('근거: ' + res.basis[0]);
+      L.push('계산: safetytools.app/special-education');
+      return L.join('\n');
+    }
+
+    function onEduCopy() {
+      var res = window.__eduResult;
+      if (!res) return;
+      var text = eduCopyText(res);
+      var done = function () { showToast('계산 결과를 복사했습니다'); };
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        showToast(ok ? '계산 결과를 복사했습니다' : '복사하지 못했습니다. 결과를 직접 선택해 주세요.');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function resetSpecialCalc() {
+      eduEl('edu-subject').value = 'worker';
+      eduEl('edu-employment').value = 'regular';
+      eduEl('edu-contract-days').value = '';
+      eduEl('edu-contract-hint').hidden = true;
+      eduEl('edu-nature').value = 'regular';
+      eduEl('edu-kind').value = 'general';
+      eduEl('edu-work-count').value = '1';
+      eduEl('edu-start').value = eduToday();
+      eduEl('edu-rad-hours').value = 0;
+      ['edu-career', 'edu-smallbiz', 'edu-double', 'edu-contractor-on', 'edu-reentry'].forEach(function (id) {
+        eduEl(id).checked = false;
+      });
+      updateSpecialCalc();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!EDU) {
+        eduEl('edu-notes').innerHTML = '<div style="font-size:12.5px;color:var(--slate-500);">계산 스크립트를 불러오지 못했습니다. 새로고침해 주세요.</div>';
+        return;
+      }
+      if (!eduEl('edu-start').value) eduEl('edu-start').value = eduToday();
+      eduEl('edu-copy-btn').addEventListener('click', onEduCopy);
+      updateSpecialCalc();
     });
   </script>
 </body>

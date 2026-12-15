@@ -15,8 +15,9 @@
 <div class="row" id="cards"></div>
 <script>
 const ICONS = [['goggles','보안경'],['shield','보안면'],['respirator','호흡보호구'],['gloves','보호장갑'],['suit','보호복'],['boots','안전화'],['ear','청력보호구'],['helmet','안전모'],['default','기타']];
-document.getElementById('big').innerHTML = ICONS.map(([f,n])=>`<div class="it"><img src="/assets/ppe/${f}.svg" width="220" height="220"><br>${n}</div>`).join('');
-document.getElementById('small').innerHTML = ICONS.map(([f,n])=>`<div class="it"><img src="/assets/ppe/${f}.svg" width="40" height="40"><br>${n}</div>`).join('');
-document.getElementById('cards').innerHTML = ICONS.map(([f,n])=>`<div class="card"><img src="/assets/ppe/${f}.svg" width="34" height="34">${n}</div>`).join('');
+const CB = '?t=' + Date.now();
+document.getElementById('big').innerHTML = ICONS.map(([f,n])=>`<div class="it"><img src="/assets/ppe/${f}.svg${CB}" width="220" height="220"><br>${n}</div>`).join('');
+document.getElementById('small').innerHTML = ICONS.map(([f,n])=>`<div class="it"><img src="/assets/ppe/${f}.svg${CB}" width="40" height="40"><br>${n}</div>`).join('');
+document.getElementById('cards').innerHTML = ICONS.map(([f,n])=>`<div class="card"><img src="/assets/ppe/${f}.svg${CB}" width="34" height="34">${n}</div>`).join('');
 </script>
 </body></html>

@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="보안면 착용">
   <circle cx="256" cy="256" r="248" fill="#1d4ed8"/>
-  <g fill="#ffffff">
-    <path d="M270 126C240 84 150 96 120 190" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
-    <circle cx="196" cy="242" r="88"/>
-    <path d="M272 244l34 24-34 24z"/>
-    <path d="M281.6 111.4a154 154 0 0 1 0 261.2l-19.1-30.5a118 118 0 0 0 0-200.2z"/>
+  <circle cx="256" cy="252" r="80" fill="#ffffff"/>
+  <rect x="150" y="180" width="212" height="190" rx="42" fill="none" stroke="#ffffff" stroke-width="20"/>
+  <g fill="#1d4ed8">
+    <circle cx="230" cy="238" r="11"/>
+    <circle cx="282" cy="238" r="11"/>
   </g>
-  <circle cx="228" cy="220" r="12" fill="#1d4ed8"/>
 </svg>

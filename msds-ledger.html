@@ -771,12 +771,13 @@
       html += '<div class="tw"><table class="ptable"><thead><tr>';
       cols.forEach(function (c) { html += '<th>' + esc(c.label) + '</th>'; });
       html += '</tr></thead><tbody>';
-      rows.forEach(function (s) {
+      rows.forEach(function (s, ri) {
         var cellWarn = false;
         if (s && ((s.casCheck && !s.casCheck.valid && s.cas) || s.tradeSecret || (s.measurement && s.measurement.level === 'unk'))) cellWarn = true;
         html += '<tr' + (cellWarn ? ' class="warn"' : '') + '>';
         cols.forEach(function (c) {
-          html += '<td' + (c.input ? ' class="editable"' : '') + '>' + cellHtml(p, s, c) + '</td>';
+          var v = (ri > 0 && c.scope === 'p') ? '' : cellHtml(p, s, c);
+          html += '<td' + (c.input ? ' class="editable"' : '') + '>' + v + '</td>';
         });
         html += '</tr>';
       });

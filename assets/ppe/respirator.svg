@@ -1,14 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="호흡보호구 착용">
   <circle cx="256" cy="256" r="248" fill="#1d4ed8"/>
-  <g fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round">
-    <path d="M172 216L124 196"/>
-    <path d="M340 216l48-20"/>
-    <path d="M178 270l-48 18"/>
-    <path d="M334 270l48 18"/>
+  <g fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="round">
+    <path d="M174 232H118"/>
+    <path d="M338 232h56"/>
   </g>
-  <path d="M168 220c0-36 36-60 88-60s88 24 88 60l-14 62c-8 46-36 68-74 68s-66-22-74-68z" fill="#ffffff"/>
-  <g fill="none" stroke="#1d4ed8" stroke-width="11" stroke-linecap="round">
-    <path d="M232 174l24 26 24-26"/>
-    <circle cx="256" cy="304" r="18" stroke-width="9"/>
-  </g>
+  <path d="M168 222c0-38 36-64 88-64s88 26 88 64l-14 64c-8 44-36 66-74 66s-66-22-74-66z" fill="#ffffff"/>
+  <rect x="222" y="182" width="68" height="14" rx="7" fill="#1d4ed8"/>
 </svg>

@@ -20,7 +20,7 @@
     '4': { label: '정기안전보건', short: '4번 정기안전보건', tone: 'p4' },
     '5': { label: '관리감독자', short: '5번 관리감독자', tone: 'p5' },
     '6': { label: '기타( )', short: '6번 기타', tone: 'p6' },
-    none: { label: '체크 대상 아님', short: '별도 관리', tone: 'p0' }
+    none: { label: '1~6번에 체크하지 않음(별도 관리)', short: '체크 안 함 · 별도 관리', tone: 'p0' }
   };
 
   var ITEMS = [

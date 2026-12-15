@@ -223,28 +223,33 @@
     return IDX;
   }
 
+  // 중합체·반응생성물은 모노머와 다른 물질이다 — 이름 부분일치로 모노머에 붙이지 않는다
+  var POLY_RE = /중합체|중합물|공중합|폴리머|폴리|올리고머|프리폴리머|polymer|copolymer|수지|반응생성물|유도체|실록세인|변성|개질/i;
+  function cleanName(name) {
+    return norm(String(name || '')
+      .replace(/\([^)]*\)/g, '')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/(혼합물|용액|수용액|원액|희석액|제품|grade|technical|mixture|solution)/gi, ''));
+  }
+
   function lookup(name, cas, laws) {
     if (!IDX) use(laws);
     var c = firstCas(cas);
     var s = null, via = '';
     if (c && IDX.byCas[c]) { s = IDX.byCas[c]; via = 'cas'; }
-    if (!s) {
-      var nk = norm(name);
-      if (nk && IDX.byName[nk]) { s = IDX.byName[nk]; via = 'name'; }
-    }
-    if (!s) {
-      var nk2 = norm(name);
-      if (nk2.length >= 3) {
-        // '톨루엔(혼합물)' 처럼 꼬리표가 붙은 경우, 긴 이름 우선 부분일치
-        var best = null, bestLen = 0, key;
-        for (key in IDX.byName) {
-          if (key.length < 3) continue;
-          if (nk2.indexOf(key) > -1 || key.indexOf(nk2) > -1) {
-            if (key.length > bestLen) { bestLen = key.length; best = IDX.byName[key]; }
-          }
+    var nk = cleanName(name);
+    if (!s && nk && IDX.byName[nk]) { s = IDX.byName[nk]; via = 'name'; }
+    var polymer = POLY_RE.test(String(name || ''));
+    if (!s && !polymer && nk.length >= 3) {
+      // 이름의 60% 이상을 차지하는 목록 물질만 인정한다(폴리머·유도체 이름이 모노머에 붙는 것 방지)
+      var best = null, bestLen = 0, key;
+      for (key in IDX.byName) {
+        if (key.length < 3) continue;
+        if (nk.indexOf(key) > -1 && key.length >= nk.length * 0.6) {
+          if (key.length > bestLen) { bestLen = key.length; best = IDX.byName[key]; }
         }
-        if (best) { s = best; via = 'name-partial'; }
       }
+      if (best) { s = best; via = 'name-partial'; }
     }
     var dust = null;
     if (c && IDX.dustCas[c]) dust = IDX.dustCas[c];
@@ -258,8 +263,8 @@
         }
       }
     }
-    var psm = (c && IDX.psmCas[c]) || IDX.psmName[norm(name)] || null;
-    return { sub: s, via: via, dust: dust, psm: psm, cas: c };
+    var psm = (c && IDX.psmCas[c]) || IDX.psmName[nk] || null;
+    return { sub: s, via: via, dust: dust, psm: psm, cas: c, polymer: polymer };
   }
 
   function dustSubstance(laws, group) {
@@ -460,6 +465,15 @@
         return entry;
       }
       // 목록에 없는 물질(정상적으로 비해당)
+      if (lk.polymer) {
+        entry.flags.polymer = true;
+        entry.measurement = mk('none', '중합체·반응생성물·수지로 보아 별표 21의 모노머(단량체) 물질과 다르게 판정했습니다' + (s.cas ? ' (CAS ' + s.cas + ')' : '') + '.',
+          '잔류 모노머·첨가제가 별표 21 물질이면 제조사에 확인해 그 성분으로 다시 판정하세요.');
+        entry.special = mk('none', '중합체·반응생성물은 별표 22의 모노머 물질과 다르게 보았습니다.', '');
+        entry.mgmt = mk('none', '안전보건규칙 별표 12 목록의 모노머 물질과 다르게 보았습니다.', '');
+        entry.specialMgmt = mk('none', '', '');
+        return entry;
+      }
       entry.measurement = mk('none', '별표 21 목록에서 찾지 못했습니다(' + (s.cas ? 'CAS ' + s.cas : '이름 대조') + ').', '이름 표기가 달라 못 찾았을 수 있으니 CAS로 다시 확인하세요.');
       entry.special = mk('none', '별표 22 목록에서 찾지 못했습니다.', '');
       entry.mgmt = mk('none', '안전보건규칙 별표 12 목록에 없습니다.', '');

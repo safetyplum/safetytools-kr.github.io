@@ -301,6 +301,35 @@
     return r.summary.measurement.text;
   });
 
+
+  /* 19. 중합체 이름이 모노머(에피클로로히드린)로 오매칭되지 않는다 */
+  t('19 중합체 이름 → 모노머 오매칭 없음', function (d) {
+    var r = J.judge(P({
+      basic: { product_name: '구조용 접착제', product_use: '접착제' },
+      substances: [{ name: '아크릴로나이트릴-비스페놀 A-카복시 말단 부타디엔-에피클로로히드린 중합체', cas: '68610-41-3', content: '25 ~ 30%' }],
+      appearance: { form: 'paste' }
+    }), LAWS);
+    var e = entryOf(r, '중합체');
+    expect(d, '작측', L(e.measurement), 'none');
+    expect(d, '중합체 표시', e.flags.polymer ? 'yes' : 'no', 'yes');
+    return e.measurement.basis;
+  });
+
+  /* 20. 괄호·꼬리표가 붙은 이름도 같은 물질로 찾는다 */
+  t('20 톨루엔(혼합물)·산화아연(ZnO) 이름 매칭', function (d) {
+    var r = J.judge(P({
+      basic: { product_name: '도료', product_use: '도장' },
+      substances: [
+        { name: '톨루엔(혼합물)', cas: '', content: '10 ~ 20%' },
+        { name: '산화아연 (ZnO)', cas: '', content: '5 ~ 10%' }
+      ],
+      appearance: { form: 'powder' }
+    }), LAWS);
+    expect(d, '톨루엔', L(entryOf(r, '톨루엔').measurement), 'ok');
+    expect(d, '산화아연', L(entryOf(r, '산화아연').measurement), 'ok');
+    return entryOf(r, '산화아연').measurement.basis;
+  });
+
   var pass = 0, fail = 0;
   for (var i = 0; i < results.length; i++) { if (results[i].ok) pass++; else fail++; }
   return { total: results.length, pass: pass, fail: fail, results: results };

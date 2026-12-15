@@ -308,6 +308,12 @@
     ok('근거', P().basis.join('|').indexOf('안전보건교육규정 제3조의2 제2항 제3호') > -1);
   });
 
+  t('38 단기간·간헐적은 대상별 근거 조문으로 표시된다', function () {
+    ok('특고', P({ subject: 'contractor', nature: 'short' }).basis.join('|').indexOf('제3호 나목') > -1);
+    ok('관리감독자', P({ subject: 'supervisor', nature: 'short' }).basis.join('|').indexOf('제1호의2 라목') > -1);
+    ok('근로자', P({ nature: 'short' }).basis.join('|').indexOf('제1호 라목') > -1);
+  });
+
   var pass = 0, fail = 0;
   for (var i = 0; i < results.length; i++) { if (results[i].ok) pass++; else fail++; }
   var out = { total: results.length, pass: pass, fail: fail, results: results };

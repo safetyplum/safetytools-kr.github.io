@@ -113,9 +113,14 @@
     } else if (nature === 'short') {
       base = 2;
       splitAllowed = false;
-      basis.push('시행규칙 별표 4 제1호 라목 — 단기간 작업·간헐적 작업');
+      if (subject === 'supervisor') {
+        basis.push('시행규칙 별표 4 제1호의2 라목 — 관리감독자(단기간·간헐적 작업 2시간)');
+      } else if (subject === 'contractor') {
+        basis.push('시행규칙 별표 4 제3호 나목 — 특수형태근로종사자(단기간·간헐적 작업 2시간)');
+      } else {
+        basis.push('시행규칙 별표 4 제1호 라목 — 단기간 작업·간헐적 작업');
+      }
       notes.push('단기간 작업은 2개월 이내에 끝나는 1회성 작업, 간헐적 작업은 연간 총 작업일수가 60일을 초과하지 않는 작업입니다(안전보건교육규정 제3조의2 제2항 제1호 다목). 2시간은 나눌 수 없어 전부 투입 전에 실시합니다.');
-      if (subject === 'supervisor') basis.push('관리감독자는 별표 4 제1호의2 라목의 단기간·간헐적 작업 2시간을 따릅니다.');
     } else {
       base = count === 1 ? 16 : 8 + 8 * count;
       splitAllowed = true;

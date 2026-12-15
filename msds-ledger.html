@@ -201,7 +201,6 @@
       <a href="penalty.html">🧮 과태료·벌금</a>
       <a href="hazard-cycle.html">🔬 작측·특검</a>
       <a href="msds.html">🧪 MSDS·경고표지</a>
-      <a href="msds-ledger.html">📋 화학물질 대장</a>
       <a href="msds-ledger.html" class="active" aria-current="page">📋 화학물질 대장</a>
       <a href="inspection.html">🛠️ 안전인증·검사</a>
       <a href="hood.html">📷 후드·플랜지</a>
@@ -797,7 +796,7 @@
     }
     if (!s) return '';
     if (id === 'substance') return '<span contenteditable="true" data-sid="' + esc(s.cas || s.name) + '" data-pid="' + p.id + '" data-sfield="name">' + esc(s.name) + (s.fromText ? ' <span class="hint">원문</span>' : '') + '</span>';
-    if (id === 'content') return '<span contenteditable="true" data-sid="' + esc(s.cas || s.name) + '" data-pid="' + p.id + '" data-sfield="content">' + esc(s.content || '') + '</span>';
+    if (id === 'content') return '<span contenteditable="true" data-sid="' + esc(s.cas || s.name) + '" data-pid="' + p.id + '" data-sfield="content">' + esc(contentText(s)) + '</span>';
     if (id === 'cas') {
       var warn = (s.casCheck && !s.casCheck.valid && s.cas) ? ' ⚠' : '';
       return '<span contenteditable="true" data-sid="' + esc(s.cas || s.name) + '" data-pid="' + p.id + '" data-sfield="cas">' + esc(s.cas || '') + '</span>' + warn;
@@ -933,6 +932,12 @@
 
   /* ── 엑셀 ──────────────────────────────────────────── */
   function levelText(j) { return j ? j.glyph + ' ' + j.label : ''; }
+  function contentText(s) {
+    if (!s) return '';
+    if (typeof s.content === 'string') return s.content;
+    if (s.content && typeof s.content === 'object') return s.content.text || '';
+    return '';
+  }
   function flatRows() {
     var rows = [];
     D.products.forEach(function (p) {
@@ -954,7 +959,7 @@
       case 'revision': return p.basic.revision_date;
       case 'msdsNo': return p.basic.msds_no;
       case 'substance': return s ? s.name : '(성분 없음)';
-      case 'content': return s ? (s.content || '') : '';
+      case 'content': return s ? contentText(s) : '';
       case 'cas': return s ? (s.cas || '') : '';
       case 'measList': return s && s.matched ? (s.listName || '') : (s && s.tradeSecret ? '공개 안 됨' : '');
       case 'measJudge': return s ? levelText(s.measurement) : '';

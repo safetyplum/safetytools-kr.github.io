@@ -367,7 +367,7 @@
     if (form === 'paste' || form === 'solid') {
       var dustish = all.filter(function (x) { return x.flags && x.flags.dust; });
       if (dustish.length) {
-        warnings.push('성상이 ' + ctx.formLabel + '이라 분진 노출이 없는 것으로 보입니다. 다만 경화 후 연마·절단·분쇄하면 분진이 발생하니 질문 칩으로 확인하세요.');
+        warnings.push('성상이 ' + ctx.formLabel + ' 상태라 지금은 분진이 흩날리지 않는 것으로 보았습니다. 경화 후 연마·절단·분쇄하면 분진이 발생하니 질문 칩으로 확인하세요.');
       }
     }
     if (ctx.usageIds.indexOf('hydraulic') > -1 && ctx.metalCutting !== true) {
@@ -504,7 +504,7 @@
       if (content.hi < cap) {
         entry.flags.mixtureBelow = true;
         entry.measurement = mk('none',
-          '함유량 ' + content.text + ' — 별표 21의 혼합물 기준(' + (sub.mix || '1퍼센트') + ')에 미달해 작업환경측정 대상 혼합물로 보기 어렵습니다.',
+          '함유량 ' + content.text + ' — 별표 21 혼합물 기준(' + (sub.mix || '1퍼센트 이상') + ')에 미달해 작업환경측정 대상 혼합물로 보기 어렵습니다.',
           '현장에서 별도로 그 성분을 따로 쓰는 경우에는 그 취급량으로 다시 판단하세요.');
       }
     }
@@ -584,7 +584,7 @@
     // 유기용제·산·가스 등
     var base = '별표 21 ' + groupLabel(sub.g) + (entry.listName ? ' — ' + entry.listName : '');
     var note = '';
-    if (row && sub.s) note = '특수건강진단 주기 ' + row.cycle + ' 이하 대상 물질입니다.';
+    if (row && sub.s) note = '특수건강진단 대상 물질 — 배치전 실시, 첫 검진 ' + row.first + ', 주기 ' + row.cycle + ' (별표 23)';
     return mk('ok', base, note);
   }
 

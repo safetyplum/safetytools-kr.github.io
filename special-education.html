@@ -616,7 +616,7 @@
       eduEl('edu-total').textContent = h(res.totalHours);
       eduEl('edu-total-desc').textContent = res.exempted
         ? '면제 — 법정 시간 없음'
-        : (res.labels.nature + ' · 작업 ' + res.inputs.workCount + '개');
+        : ((res.inputs.nature === 'short' ? '단기간·간헐적' : res.labels.employment) + ' · 작업 ' + res.inputs.workCount + '개');
 
       eduEl('edu-pre').textContent = h(res.preHours);
       eduEl('edu-pre-desc').textContent = res.totalHours <= 0
@@ -632,7 +632,9 @@
 
       eduEl('edu-inperson').textContent = h(res.inPersonMin);
       eduEl('edu-inperson-desc').textContent = res.totalHours > 0
-        ? ('인터넷 원격 최대 ' + h(res.remoteMax) + '시간 · 3분의 2 이상')
+        ? (res.remoteMax > 0
+          ? '인터넷 원격 최대 ' + h(res.remoteMax) + '시간 · 3분의 2 이상'
+          : '인터넷 원격 없이 전부 집체·현장·실시간')
         : '—';
 
       eduEl('edu-flags').innerHTML = res.flags.map(function (f) {

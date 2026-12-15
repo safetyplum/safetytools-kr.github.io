@@ -1,0 +1,710 @@
+/*!
+ * 세이프티툴즈 — MSDS 법령 판정 엔진 (assets/msds-judge.js)
+ * AI(Gemini)는 추출만 하고, 법령 판정은 이 파일이 data/msds-laws.json 규칙으로 수행한다.
+ *
+ *   1) 별표 21(작업환경측정) / 별표 22(특수건강진단) / 별표 23(주기)  — CAS·물질명 대조
+ *   2) 별표 12(관리대상 유해물질·특별관리물질), 시행령 별표 13(PSM 규정량)
+ *   3) 실무 예외
+ *      - 광물성 분진: 액상·페이스트·습식이면 제186조제1항제3호(별표 16·제606조)로 '제외 가능'
+ *      - 금속류: 별표 21 노출형태(분진·미스트·흄) + 제186조제1항 본문(노출 근로자 없음)
+ *      - 금속가공유: CAS가 아니라 1항 권고용도(절삭·연삭 등)로 판정
+ *      - 용접·아연도금·솔더: 용접 흄 해당/경고
+ *      - 작측(별표 21)과 특검(별표 22) 예외 논리를 분리
+ *
+ * 표기: ● 해당 / ◐ 조건부 / ○ 제외 가능 / ? 확인불가 / – 비해당
+ * 브라우저에서는 window.MsdsJudge, 테스트(QuickJS·Node)에서는 module.exports 로 쓴다.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.MsdsJudge = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+
+  var LEVELS = {
+    ok: { code: 'ok', glyph: '●', label: '해당' },
+    cond: { code: 'cond', glyph: '◐', label: '조건부' },
+    excl: { code: 'excl', glyph: '○', label: '제외 가능' },
+    unk: { code: 'unk', glyph: '?', label: '확인불가' },
+    none: { code: 'none', glyph: '–', label: '비해당' }
+  };
+  var RANK = { ok: 5, cond: 4, unk: 3, excl: 2, none: 1 };
+
+  /* ── 문자열 도구 ───────────────────────────────────────── */
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/및\s*그\s*(무기)?화합물/g, '')
+      .replace(/및\s*그\s*염/g, '')
+      .replace(/및\s*그\s*/g, '')
+      .replace(/[\s\u00a0·・,.\-–_()/]/g, '')
+      .toLowerCase();
+  }
+  function has(s, kw) { return String(s || '').indexOf(kw) > -1; }
+  function uniq(a) { var o = [], i; for (i = 0; i < a.length; i++) if (a[i] && o.indexOf(a[i]) < 0) o.push(a[i]); return o; }
+  function firstCas(s) { var m = String(s || '').match(/\d{2,7}-\d{2}-\d/); return m ? m[0] : ''; }
+  function allCas(s) {
+    var out = [], re = /\d{2,7}-\d{2}-\d/g, m;
+    while ((m = re.exec(String(s || ''))) !== null) out.push(m[0]);
+    return out;
+  }
+
+  /* ── CAS 검증번호(check digit) ─────────────────────────── */
+  function casCheck(cas) {
+    var c = String(cas || '').trim();
+    if (!c) return { valid: false, reason: 'empty', cas: '' };
+    if (!/^\d{2,7}-\d{2}-\d$/.test(c)) return { valid: false, reason: 'format', cas: c };
+    var parts = c.split('-');
+    var body = parts[0] + parts[1];
+    var sum = 0;
+    for (var i = 0; i < body.length; i++) sum += Number(body.charAt(i)) * (body.length - i);
+    var expect = sum % 10;
+    var got = Number(parts[2]);
+    if (expect === got) return { valid: true, reason: 'ok', cas: c };
+    return { valid: false, reason: 'checksum', cas: c, expect: expect };
+  }
+
+  /* ── 함유량 문자열 해석 ────────────────────────────────── */
+  function parseContent(raw) {
+    var t = String(raw == null ? '' : raw).replace(/\u00a0/g, ' ').trim();
+    var res = { text: t, lo: null, hi: null, unit: '' };
+    if (!t) return res;
+    if (/영업비밀|비공개|비밀|confidential/i.test(t)) { res.secret = true; return res; }
+    if (/잔량|나머지|밸런스|balance|잔부/i.test(t)) { res.balance = true; }
+    var m = t.match(/(\d+(?:\.\d+)?)\s*(?:~|～|-|–|—|∼|to)\s*(\d+(?:\.\d+)?)/i);
+    if (m) {
+      res.lo = parseFloat(m[1]); res.hi = parseFloat(m[2]);
+    } else {
+      m = t.match(/(?:≥|>=|이상)\s*(\d+(?:\.\d+)?)/);
+      if (m) { res.lo = parseFloat(m[1]); }
+      m = t.match(/(?:≤|<=|이하|미만)\s*(\d+(?:\.\d+)?)/);
+      if (m) { res.hi = parseFloat(m[1]); }
+      if (res.lo == null && res.hi == null) {
+        m = t.match(/(\d+(?:\.\d+)?)/);
+        if (m) { res.lo = res.hi = parseFloat(m[1]); }
+      }
+    }
+    if (/%/.test(t)) res.unit = '%';
+    else if (/ppm/i.test(t)) res.unit = 'ppm';
+    if (res.lo != null && res.hi != null && res.lo > res.hi) { var x = res.lo; res.lo = res.hi; res.hi = x; }
+    return res;
+  }
+
+  /* ── MSDS 원문 섹션 추출 (브라우저 pdf.js 텍스트용) ─────── */
+  var SECTION_TITLES = {
+    1: '화학제품과 회사에 관한 정보',
+    2: '유해성·위험성',
+    3: '구성성분의 명칭 및 함유량',
+    4: '응급조치 요령',
+    5: '폭발·화재 시 대처방법',
+    6: '누출 사고 시 대처방법',
+    7: '취급 및 저장 방법',
+    8: '노출방지 및 개인보호구',
+    9: '물리화학적 특성',
+    10: '안정성 및 반응성',
+    11: '독성에 관한 정보',
+    12: '환경에 관한 정보',
+    13: '폐기 시 주의사항',
+    14: '운송에 필요한 정보',
+    15: '법적 규제 현황',
+    16: '그 밖의 참고사항'
+  };
+
+  function extractSections(text) {
+    var src = String(text || '');
+    var out = {};
+    if (!src) return out;
+    // 1) 번호 + 제목이 한 줄에 있는 경우
+    var marks = [], re = /(^|\n)\s*(\d{1,2})\s*[.．]\s*([^\n]{0,60})/g, m;
+    while ((m = re.exec(src)) !== null) {
+      var no = parseInt(m[2], 10);
+      if (no < 1 || no > 16) continue;
+      var title = m[3] || '';
+      var known = SECTION_TITLES[no] || '';
+      var hit = known && norm(title).indexOf(norm(known).slice(0, 6)) > -1;
+      var generic = /정보|유해성|구성성분|응급조치|화재|누출|취급|노출|물리화학|안정성|독성|환경|폐기|운송|법적|참고/.test(title);
+      if (!hit && !generic) continue;
+      marks.push({ no: no, at: m.index + m[1].length, title: (known || title).trim() });
+    }
+    // 같은 번호가 두 번 잡히면 첫 번째만
+    var seen = {}, kept = [];
+    for (var i = 0; i < marks.length; i++) {
+      if (seen[marks[i].no]) continue;
+      seen[marks[i].no] = 1; kept.push(marks[i]);
+    }
+    kept.sort(function (a, b) { return a.at - b.at; });
+    for (var j = 0; j < kept.length; j++) {
+      var start = kept[j].at;
+      var end = j + 1 < kept.length ? kept[j + 1].at : Math.min(src.length, start + 6000);
+      out[kept[j].no] = { title: kept[j].title, text: src.slice(start, end).replace(/\n{3,}/g, '\n\n').trim() };
+    }
+    return out;
+  }
+
+  /* 구성성분 표를 원문에서 긁어 온다(성분명 · CAS · 함유량). AI 추출 검증용 */
+  function parseComposition(section3Text) {
+    var t = String(section3Text || '');
+    var rows = [], lines = t.split(/\n+/);
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].replace(/\s+/g, ' ').trim();
+      var cas = firstCas(line);
+      if (!cas) continue;
+      var after = line.slice(line.indexOf(cas) + cas.length);
+      var pct = after.match(/(\d+(?:\.\d+)?\s*(?:~|～|-|∼)\s*\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*%|잔량|비공개|영업비밀)/);
+      var name = line.slice(0, line.indexOf(cas)).replace(/[\d]+\)\s*$/, '').replace(/\(주\)|㈜/g, '').trim();
+      name = name.replace(/^[-•·\s]+/, '').replace(/[,;\s]+$/, '');
+      rows.push({ name: name, cas: cas, content: pct ? pct[1].trim() : '', raw: line });
+    }
+    return rows;
+  }
+
+  /* ── 성상·용도 분류 ────────────────────────────────────── */
+  function classifyForm(text, laws) {
+    var t = String(text || '');
+    var F = (laws && laws.forms) || {};
+    var best = 'unknown', bestScore = 0;
+    var order = ['aerosol', 'gas', 'paste', 'powder', 'solid', 'liquid'];
+    for (var k = 0; k < order.length; k++) {
+      var key = order[k], def = F[key];
+      if (!def) continue;
+      var score = 0;
+      for (var i = 0; i < def.kw.length; i++) if (t.indexOf(def.kw[i]) > -1) score++;
+      if (score > bestScore) { bestScore = score; best = key; }
+    }
+    return { form: best, label: (F[best] && F[best].label) || '', score: bestScore };
+  }
+
+  function classifyUsage(text, laws) {
+    var t = String(text || '');
+    var rules = (laws && laws.usageRules) || [];
+    var hits = [];
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i], found = [];
+      for (var j = 0; j < r.kw.length; j++) if (has(t.toLowerCase(), r.kw[j].toLowerCase())) found.push(r.kw[j]);
+      if (found.length) hits.push({ id: r.id, label: r.label, mwf: !!r.mwf, kw: found });
+    }
+    if (!hits.length) hits.push({ id: 'other', label: '기타·분류 불가', kw: [] });
+    return hits;
+  }
+
+  /* ── 법령 데이터 색인 ──────────────────────────────────── */
+  var IDX = null;
+  function use(laws) {
+    if (!laws || !laws.substances) throw new Error('laws data required');
+    var byCas = {}, byName = {}, list = laws.substances;
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      var cas = allCas(s.c);
+      for (var j = 0; j < cas.length; j++) if (!byCas[cas[j]]) byCas[cas[j]] = s;
+      var nk = norm(s.k);
+      if (nk && !byName[nk]) byName[nk] = s;
+      if (s.e) { var ek = norm(s.e); if (ek && !byName[ek]) byName[ek] = s; }
+    }
+    var dustCas = {}, dustName = {};
+    for (var d = 0; d < (laws.dustMap || []).length; d++) {
+      var e = laws.dustMap[d];
+      for (var c = 0; c < e.cas.length; c++) if (!dustCas[e.cas[c]]) dustCas[e.cas[c]] = e;
+      var dn = norm(e.n);
+      if (dn && !dustName[dn]) dustName[dn] = e;
+    }
+    var psmCas = {}, psmName = {};
+    for (var p = 0; p < (laws.psm || []).length; p++) {
+      var pe = laws.psm[p];
+      for (var pc = 0; pc < pe.cas.length; pc++) if (!psmCas[pe.cas[pc]]) psmCas[pe.cas[pc]] = pe;
+      var pn = norm(pe.n);
+      if (pn && !psmName[pn]) psmName[pn] = pe;
+    }
+    IDX = {
+      laws: laws, list: list, byCas: byCas, byName: byName,
+      dustCas: dustCas, dustName: dustName, psmCas: psmCas, psmName: psmName
+    };
+    return IDX;
+  }
+
+  function lookup(name, cas, laws) {
+    if (!IDX) use(laws);
+    var c = firstCas(cas);
+    var s = null, via = '';
+    if (c && IDX.byCas[c]) { s = IDX.byCas[c]; via = 'cas'; }
+    if (!s) {
+      var nk = norm(name);
+      if (nk && IDX.byName[nk]) { s = IDX.byName[nk]; via = 'name'; }
+    }
+    if (!s) {
+      var nk2 = norm(name);
+      if (nk2.length >= 3) {
+        // '톨루엔(혼합물)' 처럼 꼬리표가 붙은 경우, 긴 이름 우선 부분일치
+        var best = null, bestLen = 0, key;
+        for (key in IDX.byName) {
+          if (key.length < 3) continue;
+          if (nk2.indexOf(key) > -1 || key.indexOf(nk2) > -1) {
+            if (key.length > bestLen) { bestLen = key.length; best = IDX.byName[key]; }
+          }
+        }
+        if (best) { s = best; via = 'name-partial'; }
+      }
+    }
+    var dust = null;
+    if (c && IDX.dustCas[c]) dust = IDX.dustCas[c];
+    else {
+      var nkd = norm(name);
+      if (nkd && IDX.dustName[nkd]) dust = IDX.dustName[nkd];
+      else if (nkd) {
+        var kk;
+        for (kk in IDX.dustName) {
+          if (kk.length >= 2 && (nkd.indexOf(kk) > -1)) { dust = IDX.dustName[kk]; break; }
+        }
+      }
+    }
+    var psm = (c && IDX.psmCas[c]) || IDX.psmName[norm(name)] || null;
+    return { sub: s, via: via, dust: dust, psm: psm, cas: c };
+  }
+
+  function dustSubstance(laws, group) {
+    // '광물성 분진' 항목을 공통 껍데기로 쓴다(규산·규산염·그 밖의 광물성 분진 모두 별표 21 제3호 가목)
+    var list = (IDX ? IDX.list : laws.substances) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].k === '광물성 분진') return list[i];
+    return null;
+  }
+  function fumeSubstance(laws) {
+    var list = (IDX ? IDX.list : laws.substances) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].k === '용접 흄') return list[i];
+    return null;
+  }
+  function mwfSubstance(laws) {
+    var list = (IDX ? IDX.list : laws.substances) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].k === '금속가공유') return list[i];
+    return null;
+  }
+
+  /* ── 판정 ──────────────────────────────────────────────── */
+  function mk(level, basis, note, extra) {
+    var o = { level: level, glyph: LEVELS[level].glyph, label: LEVELS[level].label, basis: basis || '', note: note || '' };
+    if (extra) for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+
+  function rowInfo(laws, r) {
+    return (laws.rows && laws.rows[String(r)]) || null;
+  }
+
+  var FORM_LIQUIDY = { liquid: 1, paste: 1, aerosol: 0, gas: 0, solid: 0, powder: 0, unknown: 0 };
+
+  function answer(a, k) {
+    if (a && (a[k] === true || a[k] === false)) return a[k];
+    return null;
+  }
+
+  function judge(input, lawsArg) {
+    var laws = lawsArg || (IDX && IDX.laws);
+    if (!laws) throw new Error('법령 데이터(data/msds-laws.json)를 먼저 불러와야 합니다.');
+    if (!IDX || IDX.laws !== laws) use(laws);
+
+    var basic = input.basic || {};
+    var ans = input.answers || {};
+    var usageRaw = [basic.product_use, input.usageRaw].filter(Boolean).join(' / ');
+    var usageClasses = classifyUsage(usageRaw + ' ' + (input.usageText || ''), laws);
+    var usageIds = [], i;
+    for (i = 0; i < usageClasses.length; i++) usageIds.push(usageClasses[i].id);
+
+    var appRaw = (input.appearance && input.appearance.raw) || '';
+    var formSrc = (input.appearance && input.appearance.form) || '';
+    var formInfo = formSrc ? { form: formSrc, label: (laws.forms[formSrc] && laws.forms[formSrc].label) || '' }
+      : classifyForm(appRaw + ' ' + (basic.product_use || ''), laws);
+    var form = formInfo.form || 'unknown';
+
+    // 용도 답변으로 성상 추정을 보완
+    if (form === 'unknown' && answer(ans, 'spray') === true) form = 'aerosol';
+    if (form === 'unknown' && (usageIds.indexOf('metalworking') > -1 || usageIds.indexOf('hydraulic') > -1)) form = 'liquid';
+
+    var ctx = {
+      laws: laws, form: form, formLabel: (laws.forms[form] && laws.forms[form].label) || '성상 불명',
+      ans: ans, usageIds: usageIds, usageClasses: usageClasses,
+      spray: answer(ans, 'spray'), welding: answer(ans, 'welding'),
+      abrasion: answer(ans, 'postCureAbrasion'), wet: answer(ans, 'wetWork'),
+      enclosed: answer(ans, 'enclosed'), metalCutting: answer(ans, 'metalCutting'),
+      hydraulicOnly: answer(ans, 'hydraulicOnly')
+    };
+    if (ctx.welding == null && usageIds.indexOf('welding') > -1) ctx.welding = true;
+    if (ctx.spray == null && form === 'aerosol') ctx.spray = true;
+    if (ctx.metalCutting == null && usageIds.indexOf('metalworking') > -1) ctx.metalCutting = true;
+
+    var subsIn = (input.substances || []).filter(function (s) { return s && (s.name || s.cas); });
+    var subs = [], warnings = [];
+    for (i = 0; i < subsIn.length; i++) subs.push(judgeSubstance(subsIn[i], ctx));
+
+    // 제품 수준 추가 판정 — 금속가공유·용접 흄
+    var extras = [];
+    var mwf = mwfSubstance(laws);
+    if (mwf) {
+      var mwfOn = (ctx.metalCutting === true) || (usageIds.indexOf('metalworking') > -1 && ctx.metalCutting !== false);
+      if (mwfOn || usageIds.indexOf('hydraulic') > -1) {
+        extras.push(productEntry(mwf, ctx, {
+          kind: 'mwf',
+          forceLevel: mwfOn ? (ctx.metalCutting === true ? 'ok' : 'cond') : 'none',
+          reason: mwfOn
+            ? '별표 21 제1호 바목(금속가공유) — 1항 권고용도에 절삭·연삭 등 금속가공 목적이 확인되어 용도로 판정'
+            : '절삭·연삭 목적이 확인되지 않아 금속가공유로 보지 않음(유압·윤활유)'
+        }));
+      }
+    }
+    var fume = fumeSubstance(laws);
+    if (fume && ctx.welding === true) {
+      extras.push(productEntry(fume, ctx, {
+        kind: 'fume', forceLevel: 'ok',
+        reason: '용접·용단·솔더 작업 → 별표 21 제3호 바목·별표 22 제2호 마목 용접 흄'
+      }));
+    } else if (fume && ctx.welding == null && usageIds.indexOf('welding') > -1) {
+      extras.push(productEntry(fume, ctx, { kind: 'fume', forceLevel: 'cond', reason: '용도에 용접·솔더가 있어 흄 발생 여부 확인 필요' }));
+    }
+
+    var all = subs.concat(extras);
+    var summary = summarize(all, ctx);
+
+    // 성분 성상이 서로 다르면 경고
+    if (form === 'paste' || form === 'solid') {
+      var dustish = all.filter(function (x) { return x.flags && x.flags.dust; });
+      if (dustish.length) {
+        warnings.push('성상이 ' + ctx.formLabel + '이라 분진 노출이 없는 것으로 보입니다. 다만 경화 후 연마·절단·분쇄하면 분진이 발생하니 질문 칩으로 확인하세요.');
+      }
+    }
+    if (ctx.usageIds.indexOf('hydraulic') > -1 && ctx.metalCutting !== true) {
+      warnings.push('1항 권고용도가 유압·윤활 계열입니다. 금속가공유(별표 21 제1호 바목)로 판정하려면 절삭·연삭 목적이 확인되어야 합니다.');
+    }
+
+    var chips = buildChips(all, ctx);
+    return {
+      version: VERSION,
+      product: {
+        name: basic.product_name || '', usage: basic.product_use || '', usageRaw: usageRaw,
+        appearance: appRaw, form: form, formLabel: ctx.formLabel,
+        revision: basic.revision_date || '', msdsNo: basic.msds_no || '',
+        usageClasses: usageClasses, welding: ctx.welding, spray: ctx.spray
+      },
+      substances: subs,
+      extras: extras,
+      all: all,
+      summary: summary,
+      chips: chips,
+      warnings: warnings,
+      legal: laws.legal
+    };
+  }
+
+  function productEntry(sub, ctx, opt) {
+    var e = baseEntry({ name: sub.k, cas: firstCas(sub.c), content: { text: '' } }, ctx, { sub: sub, via: 'usage', dust: null, psm: null, cas: firstCas(sub.c) });
+    e.kind = opt.kind;
+    if (opt.forceLevel) {
+      e.measurement = mk(opt.forceLevel, opt.reason, '');
+      e.special = mk(opt.forceLevel, opt.reason, '');
+    }
+    e.productLevel = true;
+    return e;
+  }
+
+  function baseEntry(s, ctx, lk) {
+    var laws = ctx.laws;
+    var entry = {
+      name: s.name || '', cas: s.cas || '', content: s.content || { text: '' },
+      tradeSecret: !!(s.tradeSecret || (s.content && s.content.secret)),
+      casCheck: casCheck(s.cas),
+      matched: null, listName: '', group: '', itemNo: '',
+      measurement: null, special: null, psm: null, mgmt: null, specialMgmt: null,
+      flags: {}, reasons: [], userCheck: ''
+    };
+    return entry;
+  }
+
+  function judgeSubstance(s, ctx) {
+    var laws = ctx.laws;
+    var content = parseContent(s.content);
+    var tradeSecret = !!(s.tradeSecret || content.secret ||
+      /영업비밀|비공개|비밀/i.test(String(s.name || '')) ||
+      (!s.cas && /성분|물질|첨가제|기타/i.test(String(s.name || ''))));
+    var lk = lookup(s.name, s.cas, laws);
+    var entry = baseEntry({ name: s.name, cas: s.cas, content: content, tradeSecret: tradeSecret }, ctx, lk);
+    entry.content = content;
+    entry.casCheck = casCheck(s.cas);
+
+    var sub = lk.sub, dust = lk.dust;
+
+    // 1) 광물성 분진으로 이어지는 충전제
+    if (!sub && dust && !dust.amorphous) {
+      sub = dustSubstance(laws);
+      entry.dustGroup = dust.group;
+      entry.flags.dust = true;
+    }
+    // 2) 비정질 실리카는 결정형 규산으로 보지 않는다
+    if (dust && dust.amorphous) {
+      entry.flags.amorphousSilica = true;
+      entry.matched = { kind: 'amorphous', name: dust.n };
+      entry.measurement = mk('none', '별표 21 제3호 가목의 규산은 결정형(석영·크리스토발라이트·트리디마이트)입니다. 비정질(무정형) 실리카는 이 목에 해당하지 않습니다.', dust.note || '');
+      entry.special = mk('none', '별표 22 제2호 나목 광물성 분진 중 규산(결정형)에 해당하지 않습니다.', '');
+      entry.mgmt = mk('none', '안전보건규칙 별표 12 목록에 없습니다.', '');
+      entry.specialMgmt = mk('none', '', '');
+      return entry;
+    }
+
+    // 3) 영업비밀·성분 미상
+    if (!sub) {
+      var nm = norm(s.name);
+      var generic = !nm || nm.length < 2 || /영업비밀|비공개|성분|첨가제|기타|잔량|balance/.test(nm);
+      if (tradeSecret || generic) {
+        entry.measurement = mk('unk', '성분명·CAS가 공개되지 않아 별표 21과 대조할 수 없습니다.', '공급자에게 성분 공개 요청(산업안전보건법 제112조)');
+        entry.special = mk('unk', '성분명·CAS가 공개되지 않아 별표 22와 대조할 수 없습니다.', '');
+        entry.mgmt = mk('unk', '별표 12 대조 불가', '');
+        entry.specialMgmt = mk('unk', '', '');
+        entry.flags.tradeSecret = true;
+        return entry;
+      }
+      // 목록에 없는 물질(정상적으로 비해당)
+      entry.measurement = mk('none', '별표 21 목록에서 찾지 못했습니다(' + (s.cas ? 'CAS ' + s.cas : '이름 대조') + ').', '이름 표기가 달라 못 찾았을 수 있으니 CAS로 다시 확인하세요.');
+      entry.special = mk('none', '별표 22 목록에서 찾지 못했습니다.', '');
+      entry.mgmt = mk('none', '안전보건규칙 별표 12 목록에 없습니다.', '');
+      entry.specialMgmt = mk('none', '', '');
+      entry.flags.unmatched = true;
+      return entry;
+    }
+
+    entry.matched = { kind: dust ? 'dust' : 'list', name: sub.k, e: sub.e || '', group: sub.g, i: sub.i };
+    entry.listName = sub.k;
+    entry.group = sub.g;
+    entry.itemNo = sub.i;
+
+    var row = rowInfo(laws, sub.r);
+
+    /* ── 작측(별표 21) ─────────────────────────────── */
+    entry.measurement = judgeMeasurement(sub, ctx, content, row, entry);
+    /* ── 특검(별표 22) ─────────────────────────────── */
+    entry.special = judgeSpecial(sub, ctx, content, row, entry);
+
+    /* ── 관리대상·특별관리·PSM ─────────────────────── */
+    if (sub.mg === 1) {
+      entry.mgmt = mk('ok', '별표 12 ' + (sub.mgCat || '') + (sub.mgName && sub.mgName !== sub.k ? ' — ' + sub.mgName : ''), sub.mix || '');
+    } else if (sub.mg === null) {
+      entry.mgmt = mk('unk', sub.mgNote || '별표 12 개별 표기 없음', '');
+    } else {
+      entry.mgmt = mk('none', '안전보건규칙 별표 12 목록에 없습니다.', '');
+    }
+    entry.specialMgmt = sub.sp
+      ? mk('ok', '별표 12 특별관리물질', sub.spNote || '')
+      : mk('none', '', '');
+
+    var psm = lk.psm || (sub.psm ? { n: sub.psm.n, q: sub.psm.q } : null);
+    if (psm) {
+      entry.psm = mk('cond', '시행령 별표 13 — 규정량 ' + psm.q + ' (' + psm.n + ')',
+        '하루 최대 제조·취급·저장량이 규정량 이상이면 공정안전보고서 제출 대상');
+    }
+
+    // 혼합물 기준(1%) 미달 — 유기화합물·가스는 용량, 금속·산알칼리는 중량
+    if (sub.m === 1 && content.hi != null && content.unit === '%' && content.hi < 1 && sub.g !== 'dust') {
+      var cap = (sub.g === 'org' || sub.g === 'gas') ? 1 : 1;
+      if (content.hi < cap) {
+        entry.flags.mixtureBelow = true;
+        entry.measurement = mk('none',
+          '함유량 ' + content.text + ' — 별표 21의 혼합물 기준(' + (sub.mix || '1퍼센트') + ')에 미달해 작업환경측정 대상 혼합물로 보기 어렵습니다.',
+          '현장에서 별도로 그 성분을 따로 쓰는 경우에는 그 취급량으로 다시 판단하세요.');
+      }
+    }
+    // 특검 함유량 1% 미달도 같은 취지로 조건부 하향은 하지 않고 메모만
+    if (sub.s === 1 && content.hi != null && content.unit === '%' && content.hi < 1 && !entry.flags.mixtureBelow) {
+      entry.flags.lowContent = true;
+      entry.special.note = (entry.special.note ? entry.special.note + ' ' : '') +
+        '함유량 ' + content.text + ' — 별표 22 혼합물 기준(1퍼센트) 확인 필요.';
+    }
+    return entry;
+  }
+
+  function judgeMeasurement(sub, ctx, content, row, entry) {
+    var laws = ctx.laws;
+    if (!sub.m) {
+      if (sub.g === 'dust' || entry.flags.dust) {
+        return mk('none', '별표 21 제3호 분진 목록에서 찾지 못했습니다.', '');
+      }
+      return mk('none', '별표 21 작업환경측정 대상 유해인자에 들지 않습니다.', sub.n || '');
+    }
+
+    // 분진(광물성·용접 흄 등)
+    if (sub.g === 'dust') {
+      entry.flags.dust = true;
+      var where = entry.dustGroup ? ('(' + entry.dustGroup + ')') : '';
+      if (ctx.spray === true) {
+        return mk('ok', '별표 21 제3호 가목 광물성 분진' + where + ' — 분무·에어로졸 사용으로 분진이 비산합니다.',
+          '분무 시에는 습기·밀폐를 이유로 한 제외가 적용되지 않습니다.');
+      }
+      if (FORM_LIQUIDY[ctx.form] || ctx.form === 'unknown') {
+        if (ctx.form === 'unknown') {
+          return mk('cond', '별표 21 제3호 가목 광물성 분진' + where + ' — 성상을 확인하지 못했습니다.',
+            '9항 외관·성상을 확인하거나 아래 질문에 답하면 바로 다시 판정합니다.');
+        }
+        if (ctx.abrasion === true) {
+          return mk('ok', '별표 21 제3호 가목 광물성 분진' + where + ' — 경화 후 연마·절단으로 분진이 발생합니다.',
+            '분진작업(별표 16 제6호·제21호 등)에 해당할 수 있습니다.');
+        }
+        if (ctx.wet === true) {
+          return mk('excl', '시행규칙 제186조제1항제3호·안전보건규칙 별표 16 — 습기가 있는 상태의 작업은 분진작업에서 제외됩니다.', '측정은 면제되나 국소배기·보호구 의무는 남습니다.');
+        }
+        return mk('excl', '시행규칙 제186조제1항제3호·안전보건규칙 별표 16·제606조 — ' + ctx.formLabel + ' 상태로 취급해 분진이 흩날리지 않는 경우 분진작업에서 제외됩니다.',
+          '경화 후 연마·절단하거나 분말로 다시 다루면 제외가 무효가 됩니다.');
+      }
+      if (ctx.wet === true) {
+        return mk('excl', '안전보건규칙 별표 16(습기가 있는 상태 제외)·제606조 살수·주유설비 — 분진이 흩날리지 않으면 제외됩니다.', '');
+      }
+      if (ctx.enclosed === true) {
+        return mk('cond', '분진 발생원 밀폐·국소배기 — 노출 실태를 확인해 제외 여부를 정하세요.', '별표 16·제606조는 살수·주유설비 기준이라 밀폐만으로 자동 제외되지는 않습니다.');
+      }
+      return mk('ok', '별표 21 제3호 가목 광물성 분진' + where + ' — 분말·고형으로 취급해 분진 발생이 예상됩니다.', entry.dustGroup === '규산(석영)' ? '결정형 규산은 별표 23 제4호(첫 검진 12개월·주기 12개월)입니다.' : '');
+    }
+
+    // 금속류 — 노출형태 지정 물질은 형태에 따라 제외 가능
+    var formMetal = (laws.formMetals || {})[firstCas(sub.c)];
+    if (formMetal || sub.g === 'met') {
+      var formNote = formMetal ? ('별표 21 노출형태 지정(' + formMetal + ')') : '별표 21 금속류';
+      if (ctx.welding === true) {
+        return mk('ok', formNote + ' — 용접·용단·솔더로 흄이 발생합니다.', '용접 흄은 별표 21 제3호 바목으로도 대상입니다.');
+      }
+      if (ctx.spray === true) {
+        return mk('ok', formNote + ' — 분무로 미스트가 발생합니다.', '');
+      }
+      if (ctx.abrasion === true) {
+        return mk('ok', formNote + ' — 연마·절단으로 분진이 발생합니다.', '');
+      }
+      if (ctx.form === 'powder') {
+        return mk('ok', formNote + ' — 분말 상태로 취급해 분진·흄 노출이 예상됩니다.', '');
+      }
+      if (FORM_LIQUIDY[ctx.form] || ctx.form === 'solid') {
+        return mk('excl', formNote + ' + 시행규칙 제186조제1항 본문(유해인자에 노출되는 근로자가 있는 작업장) — 액상·페이스트·고형에 고정되어 비산하지 않으면 노출 근로자가 없습니다.',
+          '분무·연마·용접 등 비산·흄 발생 공정이 있으면 제외가 무효가 됩니다.');
+      }
+      return mk('cond', formNote + ' — 성상·사용 형태를 확인해야 합니다.', '분말·흄·미스트로 노출되면 대상입니다.');
+    }
+
+    // 유기용제·산·가스 등
+    var base = '별표 21 ' + groupLabel(sub.g) + (entry.listName ? ' — ' + entry.listName : '');
+    var note = '';
+    if (row && sub.s) note = '특수건강진단 주기 ' + row.cycle + ' 이하 대상 물질입니다.';
+    return mk('ok', base, note);
+  }
+
+  function groupLabel(g) {
+    return ({ org: '제1호 가목 유기화합물', met: '제1호 나목 금속류', acid: '제1호 다목 산·알칼리류',
+      gas: '제1호 라목 가스 상태 물질류', perm: '제1호 마목 허가 대상 유해물질', dust: '제3호 분진',
+      phys: '제2호 물리적 인자', night: '야간작업', oil: '제1호 바목 금속가공유' })[g] || '목록 물질';
+  }
+
+  function judgeSpecial(sub, ctx, content, row, entry) {
+    var laws = ctx.laws;
+    if (!sub.s) {
+      return mk('none', '별표 22 특수건강진단 대상 유해인자에 들지 않습니다.', '');
+    }
+    var cycle = row ? ('배치전 실시 · 첫 검진 ' + row.first + ' · 주기 ' + row.cycle + ' (별표 23)') : '';
+    // 특검에는 별표 16(분진작업 제외) 같은 면제 규정이 없다. 노출 업무 여부로만 본다.
+    if (sub.g === 'dust') {
+      entry.flags.dust = true;
+      if (ctx.spray === true) return mk('ok', '별표 22 제2호 나목 광물성 분진 — 분무로 분진에 노출됩니다.', cycle);
+      if (FORM_LIQUIDY[ctx.form] && ctx.abrasion !== true) {
+        return mk('excl', '별표 22는 "유해인자에 노출되는 업무에 종사하는 근로자"가 대상입니다(제201조·제202조). ' + ctx.formLabel + ' 상태로 분진 노출 업무가 없으면 대상이 아닙니다.',
+          '작업환경측정의 분진작업 면제(별표 16)와 근거가 다르니, 노출 업무가 있는지를 기준으로 판단하세요.');
+      }
+      if (ctx.form === 'unknown') return mk('cond', '별표 22 제2호 나목 광물성 분진 — 성상·노출 업무 확인 필요.', cycle);
+      if (ctx.wet === true) return mk('cond', '습식 작업으로 분진 노출이 적더라도 특검에는 별표 16 같은 면제 규정이 없습니다.', '노출 업무 여부와 건강진단 필요성을 담당자·측정기관과 확인하세요.');
+      return mk('ok', '별표 22 제2호 나목 광물성 분진 — 분진 노출 업무가 예상됩니다.', cycle);
+    }
+    if (sub.g === 'met') {
+      var formMetal = (laws.formMetals || {})[firstCas(sub.c)];
+      if (ctx.welding === true) return mk('ok', '별표 22 제2호 나목 금속류 — 용접·흄 노출 업무입니다.', cycle);
+      if (FORM_LIQUIDY[ctx.form] && ctx.abrasion !== true && ctx.spray !== true) {
+        return mk('excl', '별표 22는 노출 업무 종사 근로자가 대상입니다(제201조·제202조). ' + ctx.formLabel + '에 고정되어 흄·분진 노출 업무가 없으면 대상이 아닙니다.',
+          formMetal ? '별표 21의 노출형태 지정(' + formMetal + ')과 같은 취지로 보았습니다.' : '');
+      }
+      if (ctx.form === 'unknown') return mk('cond', '별표 22 제2호 나목 금속류 — 노출 형태 확인 필요.', cycle);
+      return mk('ok', '별표 22 제2호 나목 금속류 — 분진·흄 노출 업무가 예상됩니다.', cycle);
+    }
+    return mk('ok', '별표 22 ' + groupLabel(sub.g) + (entry.listName ? ' — ' + entry.listName : '') + (cycle ? ' · ' + cycle : ''), '');
+  }
+
+  /* ── 제품 요약 ─────────────────────────────────────────── */
+  function summarize(all, ctx) {
+    function pick(field) {
+      var worst = 'none', names = [], counts = { ok: 0, cond: 0, excl: 0, unk: 0, none: 0 };
+      for (var i = 0; i < all.length; i++) {
+        var j = all[i][field];
+        if (!j) continue;
+        counts[j.level] = (counts[j.level] || 0) + 1;
+        if (RANK[j.level] > RANK[worst]) worst = j.level;
+        if (j.level === 'ok' || j.level === 'cond') names.push((all[i].name || all[i].listName) + '(' + j.glyph + ')');
+      }
+      return { level: worst, glyph: LEVELS[worst].glyph, label: LEVELS[worst].label, counts: counts, names: uniq(names) };
+    }
+    var meas = pick('measurement'), spec = pick('special');
+    var psm = [], mgmt = [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].psm && all[i].psm.level !== 'none') psm.push(all[i].name + ' — 규정량 ' + all[i].psm.basis.replace(/^.*규정량 /, ''));
+      if (all[i].mgmt && all[i].mgmt.level === 'ok') mgmt.push(all[i].name);
+    }
+    var measText = {
+      ok: '작업환경측정 대상입니다(별표 21). 최초 30일 이내, 이후 반기 1회 이상 — 노출기준 초과 시 3개월, 조건 충족 시 연 1회.',
+      cond: '작업환경측정 대상 여부가 조건에 따라 달라집니다. 아래 질문 칩으로 사용 형태를 확인하세요.',
+      excl: '지금 확인된 사용 형태에서는 작업환경측정 대상에서 제외할 수 있습니다(근거를 성분별로 확인).',
+      unk: '성분이 공개되지 않아 판정할 수 없습니다. 공급자에게 성분 공개를 요청하세요.',
+      none: '구성성분 중 별표 21 대상 물질이 없습니다.'
+    }[meas.level];
+    var specText = {
+      ok: '특수건강진단 대상입니다(별표 22). 배치전 건강진단 후 별표 23 시기·주기로 실시합니다.',
+      cond: '특수건강진단 대상 여부가 조건에 따라 달라집니다.',
+      excl: '지금 확인된 사용 형태에서는 특수건강진단 대상 업무가 아닌 것으로 보입니다.',
+      unk: '성분 미공개로 판정할 수 없습니다.',
+      none: '구성성분 중 별표 22 대상 물질이 없습니다.'
+    }[spec.level];
+    return {
+      measurement: { level: meas.level, glyph: meas.glyph, label: meas.label, counts: meas.counts, items: meas.names, text: measText },
+      special: { level: spec.level, glyph: spec.glyph, label: spec.label, counts: spec.counts, items: spec.names, text: specText },
+      mgmt: uniq(mgmt), psm: uniq(psm)
+    };
+  }
+
+  /* ── 질문 칩 ───────────────────────────────────────────── */
+  function buildChips(all, ctx) {
+    var laws = ctx.laws, defs = laws.chips || [], out = [];
+    var hasDust = false, hasMetal = false, hasPowder = false, hasPaste = false, anyListed = false;
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
+      if (e.flags && e.flags.dust) hasDust = true;
+      if (e.group === 'met') hasMetal = true;
+      if (e.group === 'powder') hasPowder = true;
+      if (e.matched) anyListed = true;
+    }
+    if (ctx.form === 'powder') hasPowder = true;
+    if (ctx.form === 'paste' || ctx.form === 'solid') hasPaste = true;
+    for (var d = 0; d < defs.length; d++) {
+      var c = defs[d], show = false;
+      if (c.id === 'spray') show = hasDust || hasMetal || hasPowder;
+      else if (c.id === 'postCureAbrasion') show = hasDust || hasMetal || hasPaste;
+      else if (c.id === 'wetWork') show = hasDust || hasPowder;
+      else if (c.id === 'enclosed') show = hasDust || hasMetal || hasPowder;
+      else if (c.id === 'metalCutting') show = ctx.usageIds.indexOf('metalworking') > -1 || ctx.usageIds.indexOf('hydraulic') > -1 || hasMetal;
+      else if (c.id === 'welding') show = hasMetal || ctx.usageIds.indexOf('welding') > -1;
+      else if (c.id === 'hydraulicOnly') show = ctx.usageIds.indexOf('hydraulic') > -1;
+      if (!show) continue;
+      var v = ctx.ans[c.id];
+      out.push({ id: c.id, label: c.label, hint: c.hint || '', state: v === true ? 'yes' : (v === false ? 'no' : 'unknown') });
+    }
+    return out;
+  }
+
+  return {
+    VERSION: VERSION,
+    LEVELS: LEVELS,
+    use: use,
+    judge: judge,
+    casCheck: casCheck,
+    parseContent: parseContent,
+    extractSections: extractSections,
+    parseComposition: parseComposition,
+    classifyForm: classifyForm,
+    classifyUsage: classifyUsage,
+    SECTION_TITLES: SECTION_TITLES
+  };
+});

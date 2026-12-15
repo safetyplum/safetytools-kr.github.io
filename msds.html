@@ -136,9 +136,56 @@
     #noticeCanvas { max-width: 100%; }
     .notice-note { margin-top: 8px; font-size: 11.5px; color: var(--slate-400); }
 
+    /* 법령 엔진 판정 UI */
+    .jcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .jcard { border: 1.5px solid var(--slate-200); border-radius: 12px; padding: 12px 13px; background: var(--slate-50); }
+    .jcard.ok { border-color: var(--red-border); background: #fff5f5; }
+    .jcard.cond { border-color: var(--amber-border); background: var(--amber-light); }
+    .jcard.excl { border-color: var(--primary-border); background: var(--primary-light); }
+    .jcard.unk { border-color: var(--slate-300); }
+    .jcard.none { border-color: var(--slate-200); }
+    .jcard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .jcard-top b { font-size: 13.5px; color: var(--slate-900); }
+    .jcard-txt { margin-top: 7px; font-size: 12.5px; color: var(--slate-700); line-height: 1.6; }
+    .jitems { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .jitems span { font-size: 11.5px; font-weight: 700; background: #fff; border: 1px solid var(--slate-200); border-radius: 6px; padding: 2px 7px; color: var(--slate-700); }
+    .jfinal { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 11.5px; font-weight: 700; color: var(--slate-500); }
+    .jfinal select { font-size: 12px; padding: 4px 6px; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; border-radius: 9999px; padding: 3px 9px; border: 1px solid; white-space: nowrap; }
+    .badge.ok { background: var(--red-light); border-color: var(--red-border); color: #b91c1c; }
+    .badge.cond { background: var(--amber-light); border-color: var(--amber-border); color: var(--amber); }
+    .badge.excl { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
+    .badge.unk { background: var(--slate-100); border-color: var(--slate-300); color: var(--slate-600); }
+    .badge.none { background: var(--slate-100); border-color: var(--slate-200); color: var(--slate-400); }
+    .qchips2 { display: flex; flex-wrap: wrap; gap: 6px; }
+    .qchips2 .qchip { appearance: none; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--slate-600);
+      background: #fff; border: 1.5px solid var(--slate-200); border-radius: 9999px; padding: 5px 11px; cursor: pointer; }
+    .qchips2 .qchip.yes { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
+    .qchips2 .qchip.no { background: var(--slate-100); border-color: var(--slate-300); color: var(--slate-500); text-decoration: line-through; }
+    .jt-wrap { overflow-x: auto; margin-top: 10px; border: 1px solid var(--slate-200); border-radius: 10px; background: #fff; }
+    .jtable { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .jtable th, .jtable td { border-bottom: 1px solid var(--slate-100); padding: 7px 9px; text-align: left; vertical-align: top; }
+    .jtable th { background: var(--slate-50); font-size: 11px; font-weight: 800; color: var(--slate-500); white-space: nowrap; }
+    .jtable tr.warn td { background: #fffdf3; }
+    .jtable td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .jtable td.jlvl { white-space: nowrap; font-weight: 800; }
+    .jtable td.jlvl.ok { color: #b91c1c; } .jtable td.jlvl.cond { color: var(--amber); }
+    .jtable td.jlvl.excl { color: var(--primary-dark); } .jtable td.jlvl.unk { color: var(--slate-600); }
+    .jtable td.jlvl.none { color: var(--slate-400); }
+    .jtable td.jpsm { font-size: 11px; color: var(--slate-600); white-space: nowrap; }
+    .jtable td.jbasis { max-width: 320px; font-size: 11px; color: var(--slate-500); }
+    .jtable td.jbasis summary { cursor: pointer; color: var(--primary-dark); font-weight: 700; }
+    .jtable.subs input { width: 100%; font-family: inherit; font-size: 12.5px; padding: 6px 8px; border: 1px solid var(--slate-200); border-radius: 7px; }
+    .jtable.subs input.bad { border-color: var(--amber-border); background: var(--amber-light); }
+    .jwarning { margin-top: 10px; padding: 8px 11px; background: var(--amber-light); border: 1px solid var(--amber-border); border-radius: 9px; font-size: 12px; color: var(--amber); line-height: 1.55; }
+    .jpsm-line { margin-top: 8px; font-size: 12px; color: var(--slate-600); }
+    .jpsm-line b { color: var(--slate-900); }
+
     @media (max-width: 640px) {
       .opt-row { grid-template-columns: 1fr 1fr; }
       .big-btns { grid-template-columns: 1fr; }
+      .jcards { grid-template-columns: 1fr; }
+      .jtable td.jbasis { max-width: 180px; }
     }
   </style>
   <!-- Google Analytics (GA4) -->
@@ -208,6 +255,7 @@
       <a href="penalty.html">🧮 과태료·벌금</a>
       <a href="hazard-cycle.html">🔬 작측·특검</a>
       <a href="msds.html" class="active" aria-current="page">🧪 MSDS·경고표지</a>
+      <a href="msds-ledger.html">📋 화학물질 대장</a>
       <a href="inspection.html">🛠️ 안전인증·검사</a>
       <a href="hood.html">📷 후드·플랜지</a>
       <a href="law-changes.html">📜 개정법령</a>
@@ -339,6 +387,7 @@
     <div class="card-title">ℹ️ 이 화면이 하는 일 / 하지 않는 일</div>
     <ul style="margin:8px 0 0 18px;font-size:13px;color:var(--slate-600);line-height:1.75;">
       <li><b>하는 일</b> — MSDS에서 제품 정보·구성성분·경고표지 항목·응급조치·취급 저장 내용을 뽑아 정리하고, 그 값으로 경고표지(별표 26 배치)와 A4 관리요령을 그려 PNG·인쇄로 내보냅니다.</li>
+      <li><b>여러 개를 한 번에</b> — MSDS 여러 건을 관리대장 엑셀로 만들려면 <a href="msds-ledger.html" style="color:var(--primary-dark);font-weight:800">화학물질 관리대장</a>을 쓰세요. 여기서 판정한 제품은 「대장에 추가」로 그쪽에 쌓입니다.</li>
       <li><b>하지 않는 일</b> — 작업환경측정 대상 여부를 법적으로 확정하지 않습니다. AI 판정이 애매하면 <b>확인 필요</b>로 표시하며, 최종 판단은 「작업환경측정 및 지정측정기관 평가 등에 관한 고시」 별표 1과 산업안전보건법 시행규칙 별표 22로 확인해야 합니다.</li>
       <li>그림문자는 UN GHS 표준 픽토그램(공공 도메인)을 사용합니다.</li>
     </ul>
@@ -346,13 +395,14 @@
 </div>
 
   <footer class="site-footer">
-    <nav class="footer-tools" aria-label="실무 도구 10종">
+    <nav class="footer-tools" aria-label="실무 도구 11종">
       <a href="accident-rate.html">재해율</a>
       <a href="appointment.html">선임 진단</a>
       <a href="special-education.html">특별교육</a>
       <a href="penalty.html">과태료·벌금</a>
       <a href="hazard-cycle.html">작측·특검</a>
       <a href="msds.html">MSDS·경고표지</a>
+      <a href="msds-ledger.html">화학물질 대장</a>
       <a href="inspection.html">안전인증·검사</a>
       <a href="hood.html">후드·플랜지</a>
       <a href="pressure.html">압력용기</a>
@@ -367,7 +417,8 @@
 
 <script src="assets/site.js?v=3.4"></script>
   <script src="assets/search.js?v=1.2"></script>
-<script src="assets/hazard-data.js?v=1.0"></script>
+<script src="assets/msds-judge.js?v=1.0"></script>
+<script src="assets/msds-store.js?v=1.0"></script>
 <script>
 /* =========================================================
    상태
@@ -429,6 +480,7 @@ async function loadFile(file) {
   showFileErr('');
   S.fileName = file.name;
   S.text = ''; S.images = []; S.pages = 0; S.mode = ''; S.a = null;
+  S.sections = {}; S.answers = {}; S.appearance = { raw: '', form: '' }; S.flash = ''; S.final = { measurement: '', special: '' };
   $('summary').innerHTML = '';
   $('searchOut').innerHTML = '';
   $('aiCard').style.display = 'none';
@@ -510,6 +562,9 @@ async function loadPdf(file) {
     setFileInfo(`<b>${esc(file.name)}</b> <span class="muted">텍스트 추출 ${p}/${pdf.numPages}쪽…</span>`);
   }
   S.text = out.trim();
+  S.sections = MsdsJudge.extractSections(S.text);
+  S.appearance = { raw: pickAppearance(S.sections[9]), form: '' };
+  S.flash = pickFlash(S.sections[9]);
   const chars = S.text.replace(/\s/g, '').length;
   if (chars < 300) {
     S.mode = 'pdf-scan';
@@ -554,6 +609,8 @@ async function loadImage(file) {
   S.images = [cv.toDataURL('image/jpeg', 0.85).split(',')[1]];
   S.mode = 'image';
   S.text = '';
+  S.sections = {};
+  S.appearance = { raw: '', form: '' };
 }
 
 /* =========================================================
@@ -593,6 +650,11 @@ $('btnAnalyze').onclick = async () => {
     const res = await postJSON(body, 240000);
     if (!res || !res.ok) { st.textContent = ''; showAnalyzeErr(explainError(res)); return; }
     S.a = normalize(res.result);
+    if (!S.appearance.raw) {
+      S.appearance.raw = ((S.a.basic && S.a.basic.product_use) || '') ? '권고 용도: ' + S.a.basic.product_use : '';
+    }
+    S.appearance.form = S.appearance.form ||
+      MsdsJudge.classifyForm(S.appearance.raw + ' ' + ((S.a.basic && S.a.basic.product_use) || ''), JUDGE.laws).form;
     renderSummary();
     st.textContent = '분석 완료 · 모델 ' + (res.model || '');
   } catch (e) {
@@ -673,103 +735,208 @@ function area(path, label, rows, type, ph) {
 
 function statusCls(st) { return st === '대상' ? 'on' : (st === '비대상' ? 'off' : 'chk'); }
 
-/* ---------- 법령 별표 21·22·23 대조 — 물질별 측정·검진 주기 ---------- */
-const HZ_ROW = {
-  1: { first: '1개월 이내', cycle: '6개월' },
-  2: { first: '2개월 이내', cycle: '6개월' },
-  3: { first: '3개월 이내', cycle: '6개월' },
-  4: { first: '12개월 이내', cycle: '12개월' },
-  5: { first: '12개월 이내', cycle: '24개월' },
-  6: { first: '6개월 이내', cycle: '12개월' }
-};
-const HZ = (function () {
-  const D = window.HAZARD_DATA || { list: [] };
-  const norm = s => String(s || '').toLowerCase().replace(/[\s\u00a0]/g, '');
-  const byCas = {}, byName = {};
-  (D.list || []).forEach(h => {
-    const k = norm(h.k);
-    if (k && !byName[k]) byName[k] = h;
-    (String(h.c || '').match(/\d{2,}-\d{2}-\d/g) || []).forEach(c => { if (!byCas[c]) byCas[c] = h; });
-  });
-  return { norm: norm, byCas: byCas, byName: byName, list: D.list || [] };
-})();
+/* ---------- 법령 판정 엔진 (assets/msds-judge.js + data/msds-laws.json) ---------- */
+const JUDGE = { laws: null, ready: false, failed: false };
+function loadJudgeLaws() {
+  return fetch('data/msds-laws.json', { cache: 'force-cache' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => { JUDGE.laws = j; JUDGE.ready = true; MsdsJudge.use(j); return j; })
+    .catch(() => { JUDGE.failed = true; return null; });
+}
+const LAWS_P = loadJudgeLaws();
+LAWS_P.then(j => { if (j && S.a) { renderSummary(); } else if (j && $('judgeBox')) { $('judgeBox').innerHTML = judgeBoxHTML(); } });
 
-function hazFind(name, cas) {
-  const c = (String(cas || '').match(/\d{2,}-\d{2}-\d/) || [])[0];
-  if (c && HZ.byCas[c]) return HZ.byCas[c];
-  const n = HZ.norm(name);
-  if (!n) return null;
-  if (HZ.byName[n]) return HZ.byName[n];
-  let best = null, bestLen = 0;
-  for (const key in HZ.byName) {
-    if (key.length < 3) continue;
-    if (n.indexOf(key) > -1 || key.indexOf(n) > -1) {
-      if (key.length > bestLen) { bestLen = key.length; best = HZ.byName[key]; }
-    }
-  }
-  return best;
+S.answers = S.answers || {};
+S.appearance = S.appearance || { raw: '', form: '' };
+S.sections = S.sections || {};
+S.final = S.final || { measurement: '', special: '' };
+S.flash = '';
+
+function pickAppearance(sec9) {
+  if (!sec9) return '';
+  const t = sec9.text || '';
+  const m = t.match(/(외관|성상|색상|형태|외형|물리적 상태)[^\n]{0,70}/g);
+  if (m && m.length) return m.slice(0, 3).join(' / ');
+  return t.replace(/\s+/g, ' ').slice(0, 160);
+}
+function pickFlash(sec9) {
+  if (!sec9) return '';
+  const m = (sec9.text || '').match(/인화점[^\n]{0,40}/);
+  return m ? m[0].replace(/\s+/, ' ').trim() : '';
+}
+function judgeNow() {
+  if (!JUDGE.ready || !S.a) return null;
+  const input = {
+    basic: S.a.basic,
+    substances: (S.a.substances || []).map(s => ({ name: s.name, cas: s.cas, content: s.content, tradeSecret: s.tradeSecret })),
+    appearance: S.appearance,
+    answers: S.answers
+  };
+  try { S.j = MsdsJudge.judge(input, JUDGE.laws); } catch (e) { S.j = null; }
+  return S.j;
 }
 
-function cycleChip(key, h) {
-  if (!h) return '<span class="cyc x">법령 표에서 확인 안 됨</span>';
-  if (key === 'measurement') {
-    return h.m
-      ? '<span class="cyc on">별표 21 대상 · 주기 <b>반기 1회 이상</b></span>'
-      : '<span class="cyc x">별표 21 미수록</span>';
-  }
-  if (!h.s) return '<span class="cyc x">별표 22 미수록</span>';
-  const r = HZ_ROW[h.r] || HZ_ROW[6];
-  return '<span class="cyc on"><b>배치전</b> 실시 · 첫 검진 ' + r.first + ' · 주기 <b>' + r.cycle + '</b></span>';
+function jBadge(j) {
+  if (!j) return '';
+  return '<span class="badge ' + j.level + '">' + j.glyph + ' ' + esc(j.label) + '</span>';
+}
+function finalOptions(key) {
+  const cur = S.final[key] || '';
+  return ['', '대상', '보류'].map(v =>
+    '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + (v || '엔진 판정 그대로') + '</option>').join('');
 }
 
-function cycleList(key, items) {
-  if (!items.length) return '';
-  const rows = items.map(i => ({ i: i, h: hazFind(i.name, i.cas) }));
-  const found = rows.filter(r => r.h);
-  let summary = '';
-  if (key === 'measurement') {
-    const on = found.filter(r => r.h.m);
-    summary = on.length
-      ? '법령 표 기준 <b>' + on.length + '개 물질이 작업환경측정 대상</b>입니다. 공통 주기는 <b>반기 1회 이상</b>이며, 노출기준 초과 시 3개월·조건 충족 시 연 1회로 달라집니다.'
-      : (found.length ? '법령 표 기준 측정 대상 물질이 <b>없습니다</b>.' : '');
-  } else {
-    const on = found.filter(r => r.h.s && r.h.r);
-    if (on.length) {
-      const tight = on.reduce((a, b) => (HZ_ROW[a.h.r].cycle <= HZ_ROW[b.h.r].cycle ? a : b));
-      summary = '법령 표 기준 <b>' + on.length + '개 물질이 특수건강진단 대상</b>입니다. 제품 전체 적용 주기는 가장 짧은 <b>'
-        + HZ_ROW[tight.h.r].cycle + '</b>(' + esc(tight.i.name) + ')이며, 모든 대상 물질에 <b>배치전 건강진단</b>이 필요합니다.';
-    } else if (found.length) {
-      summary = '법령 표 기준 특수건강진단 대상 물질이 <b>없습니다</b>.';
-    }
-  }
-  const line = rows.map(r => {
-    const c = r.i.cas ? ' <em>' + esc(r.i.cas) + '</em>' : '';
-    return '<div class="cyc-row"><span class="cyc-name">' + esc(r.i.name) + c + '</span>' + cycleChip(key, r.h) + '</div>';
+function judgeBoxHTML() {
+  if (!S.a) return '';
+  if (JUDGE.failed) return '<div class="errbox" style="display:block">법령 데이터(data/msds-laws.json)를 불러오지 못해 판정을 계산하지 못했습니다. 새로고침 후 다시 시도해 주세요.</div>';
+  if (!JUDGE.ready) return '<div class="muted">법령 데이터를 불러오는 중…</div>';
+  const j = judgeNow();
+  if (!j) return '';
+  const m = j.summary.measurement, sp = j.summary.special;
+  const rows = (j.all || []).map(s => {
+    const basis = [s.measurement && s.measurement.basis, s.measurement && s.measurement.note].filter(Boolean).join(' ');
+    const sbasis = [s.special && s.special.basis, s.special && s.special.note].filter(Boolean).join(' ');
+    const warn = (s.casCheck && !s.casCheck.valid && s.cas) || s.tradeSecret || (s.measurement && s.measurement.level === 'unk');
+    return '<tr' + (warn ? ' class="warn"' : '') + '>'
+      + '<td><b>' + esc(s.name || s.listName) + '</b>' + (s.cas ? '<div class="hint">' + esc(s.cas) + (s.casCheck && !s.casCheck.valid ? ' ⚠ 체크섬' : '') + '</div>' : '') + '</td>'
+      + '<td class="num">' + esc(s.content && s.content.text || '') + '</td>'
+      + '<td class="jlvl ' + (s.measurement ? s.measurement.level : 'none') + '">' + (s.measurement ? s.measurement.glyph + ' ' + s.measurement.label : '') + '</td>'
+      + '<td class="jlvl ' + (s.special ? s.special.level : 'none') + '">' + (s.special ? s.special.glyph + ' ' + s.special.label : '') + '</td>'
+      + '<td class="jpsm">' + (s.psm ? esc(s.psm.basis.replace(/^시행령 별표 13 — /, '')) : (s.mgmt && s.mgmt.level === 'ok' ? '관리대상' : '–')) + '</td>'
+      + '<td class="jbasis"><details><summary>근거</summary>' + esc(basis) + (sbasis ? '<br><span class="hint">특검: ' + esc(sbasis) + '</span>' : '') + '</details></td>'
+      + '</tr>';
   }).join('');
-  return '<div class="cyc-list">' + line + '</div>'
-    + (summary ? '<div class="cyc-sum">' + summary + ' <a href="hazard-cycle.html">주기 조회기에서 보기</a></div>' : '');
+
+  const chips = (j.chips || []).map(c =>
+    '<button type="button" class="qchip ' + (c.state === 'yes' ? 'yes' : (c.state === 'no' ? 'no' : '')) + '" data-ans="' + c.id + '" title="' + esc(c.hint) + '">'
+    + esc(c.label) + (c.state === 'yes' ? ' · 예' : (c.state === 'no' ? ' · 아니오' : '')) + '</button>').join('');
+
+  return `
+    <div class="jcards">
+      <div class="jcard ${m.level}">
+        <div class="jcard-top"><b>작업환경측정 <span class="hint">별표 21</span></b>${jBadge(m)}</div>
+        <div class="jcard-txt">${esc(m.text)}</div>
+        ${m.items && m.items.length ? '<div class="jitems">' + m.items.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : ''}
+        <label class="jfinal">최종 판단 <select data-final="measurement">${finalOptions('measurement')}</select></label>
+      </div>
+      <div class="jcard ${sp.level}">
+        <div class="jcard-top"><b>특수건강진단 <span class="hint">별표 22·23</span></b>${jBadge(sp)}</div>
+        <div class="jcard-txt">${esc(sp.text)}</div>
+        ${sp.items && sp.items.length ? '<div class="jitems">' + sp.items.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : ''}
+        <label class="jfinal">최종 판단 <select data-final="special">${finalOptions('special')}</select></label>
+      </div>
+    </div>
+    ${chips ? '<div class="hint" style="display:block;margin:10px 0 2px">사용 형태 — 누르면 AI를 다시 부르지 않고 바로 재판정합니다</div><div class="qchips2">' + chips + '</div>' : ''}
+    <div class="jt-wrap"><table class="jtable">
+      <thead><tr><th>성분</th><th>함유량</th><th>작측</th><th>특검</th><th>PSM·관리대상</th><th>근거</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6" class="hint">구성성분을 읽지 못했습니다. 아래에서 직접 추가할 수 있습니다.</td></tr>'}</tbody>
+    </table></div>
+    ${(j.warnings || []).length ? '<div class="jwarning">' + j.warnings.map(w => esc(w)).join('<br>') + '</div>' : ''}
+    ${(j.summary.psm || []).length ? '<div class="jpsm-line"><b>PSM</b> ' + j.summary.psm.map(esc).join(' · ') + '</div>' : ''}
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn small" id="btnAddLedger">💾 대장에 추가</button>
+      <a class="btn small" href="msds-ledger.html" style="text-decoration:none;display:inline-flex;align-items:center">📋 화학물질 대장 열기</a>
+      <span class="muted" id="ledgerStatus"></span>
+    </div>
+    <div class="hint" style="display:block;margin-top:8px;line-height:1.65">기준: 시행규칙 <b>별표 21</b>(작업환경측정)·<b>별표 22·23</b>(특수건강진단)·<b>제186조</b>(측정 제외)·안전보건규칙 <b>별표 12</b>(관리대상·특별관리)·<b>별표 16</b>(분진작업)·시행령 <b>별표 13</b>(PSM 규정량). 물질별 주기는 <a href="hazard-cycle.html" style="color:var(--primary-dark);font-weight:700">작측·특검 조회기</a>에 있습니다.</div>
+  `;
 }
 
-function judgeCard(key, label) {
-  const j = S.a[key] || {};
-  const st = j.status || '확인 필요';
-  const cls = statusCls(st);
-  const items = (j.items || []).filter(i => i && i.name);
-  const chips = items.length
-    ? ''
-    : '<span class="muted">해당 물질 없음</span>';
-  return `<div class="judge ${cls}">
-    <div class="judge-top"><b>${label}</b><span class="pill ${cls}">${esc(st)}</span></div>
-    <select class="mini" data-path="${key}.status">
-      ${['대상', '비대상', '확인 필요'].map(v => `<option ${v === st ? 'selected' : ''}>${v}</option>`).join('')}
-    </select>
-    <div class="sub-chips">${chips}</div>
-    ${cycleList(key, items)}
-    <textarea rows="2" data-path="${key}.reason" data-type="text" placeholder="판정 근거">${esc(j.reason || '')}</textarea>
-    <details class="editor"><summary>물질 목록 직접 수정</summary>
-      ${area(key + '.items', '한 줄에 "물질명 (CAS)"', 3, 'items')}
-    </details>
-  </div>`;
+function subsEditHTML() {
+  const subs = (S.a && S.a.substances) || [];
+  const rows = subs.map((s, i) => {
+    const bad = s.cas && !MsdsJudge.casCheck(s.cas).valid;
+    return `<tr>
+      <td class="num">${i + 1}</td>
+      <td><input type="text" data-sub="${i}" data-k="name" value="${esc(s.name || '')}" placeholder="성분명"></td>
+      <td><input type="text" data-sub="${i}" data-k="cas" value="${esc(s.cas || '')}" placeholder="000-00-0" class="${bad ? 'bad' : ''}">${bad ? '<div class="hint" style="color:#b45309">체크섬 확인</div>' : ''}</td>
+      <td><input type="text" data-sub="${i}" data-k="content" value="${esc(s.content || '')}" placeholder="예: 30 ~ 40%"></td>
+      <td><button type="button" class="btn small" data-subdel="${i}">✕</button></td>
+    </tr>`;
+  }).join('');
+  return `<div class="jt-wrap"><table class="jtable subs">
+      <thead><tr><th>#</th><th>성분명</th><th>CAS No.</th><th>함유량</th><th></th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="5" class="hint">성분 없음</td></tr>'}</tbody>
+    </table></div>
+    <div class="btn-row" style="margin-top:8px"><button class="btn small" id="btnAddSub">＋ 성분 추가</button></div>`;
+}
+
+let JUDGE_BOUND = false;
+function bindJudge() {
+  if (!S.a || typeof S.appearance !== 'object' || !S.appearance) S.appearance = { raw: '', form: '' };
+  S.appearance.raw = S.appearance.raw || pickAppearance((S.sections || {})[9]);
+  S.appearance.form = S.appearance.form ||
+    (JUDGE.ready ? MsdsJudge.classifyForm(S.appearance.raw + ' ' + ((S.a.basic && S.a.basic.product_use) || ''), JUDGE.laws).form : '');
+  S.flash = S.flash || pickFlash((S.sections || {})[9]);
+
+  const box = $('judgeBox');
+  if (box) box.innerHTML = judgeBoxHTML();
+  const subsBox = $('subsEdit');
+  if (subsBox) subsBox.innerHTML = subsEditHTML();
+
+  if (!JUDGE_BOUND) {
+    JUDGE_BOUND = true;
+    const root = $('summary');
+    root.addEventListener('click', e => {
+      const chip = e.target.closest('[data-ans]');
+      if (chip) {
+        const k = chip.getAttribute('data-ans');
+        S.answers[k] = S.answers[k] === true ? false : true;
+        const b = $('judgeBox'); if (b) b.innerHTML = judgeBoxHTML();
+        return;
+      }
+      if (e.target.closest('#btnAddLedger')) { addToLedger(); return; }
+      const del = e.target.closest('[data-subdel]');
+      if (del) {
+        S.a.substances.splice(Number(del.getAttribute('data-subdel')), 1);
+        const sb = $('subsEdit'); if (sb) sb.innerHTML = subsEditHTML();
+        const b2 = $('judgeBox'); if (b2) b2.innerHTML = judgeBoxHTML();
+        return;
+      }
+      if (e.target.closest('#btnAddSub')) {
+        S.a.substances.push({ name: '', cas: '', content: '' });
+        const sb = $('subsEdit'); if (sb) sb.innerHTML = subsEditHTML();
+        const b3 = $('judgeBox'); if (b3) b3.innerHTML = judgeBoxHTML();
+      }
+    });
+    root.addEventListener('change', e => {
+      const f = e.target.closest('[data-final]');
+      if (f) S.final[f.getAttribute('data-final')] = f.value;
+    });
+    let subTimer = null;
+    root.addEventListener('input', e => {
+      const t = e.target;
+      if (!t.dataset || t.dataset.sub == null || !S.a) return;
+      const i = Number(t.dataset.sub), k = t.dataset.k;
+      if (!S.a.substances[i]) return;
+      S.a.substances[i][k] = t.value.trim();
+      clearTimeout(subTimer);
+      subTimer = setTimeout(() => { const b = $('judgeBox'); if (b) b.innerHTML = judgeBoxHTML(); }, 280);
+    });
+  }
+}
+
+function addToLedger() {
+  const st = $('ledgerStatus');
+  if (typeof MsdsStore === 'undefined') { if (st) st.textContent = '저장 기능을 쓸 수 없습니다.'; return; }
+  const p = {
+    id: 'p' + Date.now() + Math.random().toString(36).slice(2, 6),
+    file: S.fileName || 'msds.pdf', addedAt: Date.now(),
+    basic: Object.assign({}, S.a.basic),
+    ghs: {
+      signal_word: (S.a.ghs && S.a.ghs.signal_word) || '',
+      pictograms: (S.a.ghs && S.a.ghs.pictograms) || [],
+      hazard_statements: (S.a.ghs && S.a.ghs.hazard_statements) || []
+    },
+    substances: JSON.parse(JSON.stringify(S.a.substances || [])),
+    appearance: { raw: S.appearance.raw || '', form: S.appearance.form || '' },
+    flash: S.flash || '', answers: Object.assign({}, S.answers),
+    scan: S.mode !== 'pdf-text', textLen: (S.text || '').replace(/\s/g, '').length,
+    user: {}, judgment: null, final: Object.assign({}, S.final)
+  };
+  MsdsStore.put(p).then(() => {
+    if (st) st.innerHTML = '대장에 저장했습니다 · <a href="msds-ledger.html" style="color:var(--primary-dark);font-weight:700">대장 열기</a>';
+  }).catch(e => { if (st) st.textContent = '저장 실패: ' + (e && e.message ? e.message : e); });
 }
 
 function renderSummary() {
@@ -794,12 +961,13 @@ function renderSummary() {
     </div>
 
     <div class="sblock">
-      <div class="sec-head">법적 관리 대상</div>
-      <div class="judge-grid">
-        ${judgeCard('measurement', '작업환경측정')}
-        ${judgeCard('special_exam', '특수건강진단')}
-      </div>
-      <div class="hint" style="margin-top:9px;display:block;line-height:1.6">기준: 작업환경측정은 산업안전보건법 시행규칙 <b>별표 21</b>(주기는 제190조), 특수건강진단은 <b>별표 22</b>·<b>별표 23</b>(시기·주기), 배치전 건강진단은 제203조·제204조입니다. AI 판정이 확실하지 않으면 <b>확인 필요</b>로 표시되고, 그 아래 회색 줄은 <a href="hazard-cycle.html" style="color:var(--primary-dark);font-weight:700">법령 별표 표와 자동 대조한 주기</a>입니다.</div>
+      <div class="sec-head">법적 관리 대상 <span class="hint">법령 엔진 판정 (별표 21·22·23·12·시행령 별표 13)</span></div>
+      <div id="judgeBox"><div class="muted">법령 데이터를 불러오는 중…</div></div>
+    </div>
+
+    <div class="sblock">
+      <div class="sec-head">구성성분 <span class="hint">AI 추출값입니다. 고치면 바로 다시 판정합니다</span></div>
+      <div id="subsEdit"></div>
     </div>
 
     <div class="sblock">
@@ -849,6 +1017,8 @@ function renderSummary() {
     btn.classList.toggle('on');
     redraw();
   });
+
+  bindJudge();
 }
 
 // 입력 → 상태 반영

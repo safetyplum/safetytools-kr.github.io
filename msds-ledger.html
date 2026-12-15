@@ -739,6 +739,10 @@
       return;
     }
     var cols = activeCols();
+    // 좁은 화면에서는 제품 정보 칸(카드 머리말에 이미 있음)을 표에서 빼 가로 스크롤을 줄인다
+    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+      cols = cols.filter(function (c) { return c.scope !== 'p'; });
+    }
     var html = '';
     D.products.forEach(function (p) {
       var j = p.judgment || judgeProduct(p);
@@ -927,6 +931,14 @@
     D.products.push(demoProduct());
     renderProducts();
   };
+
+  /* 화면 폭이 바뀌면 표 구성을 다시 그린다 */
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(max-width: 640px)');
+    var onMq = function () { if (D.products.length) renderProducts(); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq);
+    else if (mq.addListener) mq.addListener(onMq);
+  }
 
   /* ── 버튼 상태 ─────────────────────────────────────── */
   function updateButtons() {

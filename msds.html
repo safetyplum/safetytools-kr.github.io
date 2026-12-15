@@ -417,8 +417,8 @@
 
 <script src="assets/site.js?v=3.4"></script>
   <script src="assets/search.js?v=1.2"></script>
-<script src="assets/msds-judge.js?v=1.0"></script>
-<script src="assets/msds-store.js?v=1.0"></script>
+<script src="assets/msds-judge.js?v=1.1"></script>
+<script src="assets/msds-store.js?v=1.1"></script>
 <script>
 /* =========================================================
    상태
@@ -685,10 +685,10 @@ function normalize(r) {
   const m = r.management || {};
   return {
     basic: {
-      product_name: b.product_name || '', product_use: b.product_use || '',
-      manufacturer: b.manufacturer || '', supplier: b.supplier || '',
-      emergency_phone: b.emergency_phone || '', msds_no: b.msds_no || '',
-      revision_date: b.revision_date || ''
+      product_name: MsdsJudge.cleanField(b.product_name, 60), product_use: MsdsJudge.cleanField(b.product_use, 60),
+      manufacturer: MsdsJudge.cleanField(b.manufacturer, 40), supplier: MsdsJudge.cleanField(b.supplier, 40),
+      emergency_phone: MsdsJudge.cleanField(b.emergency_phone, 30), msds_no: MsdsJudge.cleanField(b.msds_no, 40),
+      revision_date: MsdsJudge.cleanField(b.revision_date, 24)
     },
     substances: Array.isArray(r.substances) ? r.substances : [],
     measurement: { status: (r.measurement && r.measurement.status) || '확인 필요', reason: (r.measurement && r.measurement.reason) || '', items: (r.measurement && r.measurement.items) || [] },

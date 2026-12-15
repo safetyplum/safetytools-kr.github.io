@@ -160,6 +160,23 @@
     return rows;
   }
 
+  /* ── 추출 문자열 정리 ──────────────────────────────────── */
+  // AI가 값 칸에 추론 과정을 길게 적어 넣는 경우가 있다(제조사 칸에 주소·설명까지).
+  // 회사명·제품명처럼 짧아야 하는 칸은 첫 구분자까지만 남긴다.
+  var META_RE = /(엄밀히|표현하자면|작성함|따라서|여기서는|같음|동일함|원문|기준\s*제|정리하|명시|아래와\s*같이)/;
+  function cleanField(v, maxLen) {
+    var t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    var limit = maxLen || 40;
+    if (t.length > limit || META_RE.test(t)) {
+      var cut = t.split(/\s*[\/,;(]\s*/)[0] || t;
+      if (cut.length < 2) cut = t.slice(0, limit);
+      t = cut.replace(/[:\s·]+$/, '').trim();
+      if (t.length > limit * 2) t = t.slice(0, limit * 2) + '…';
+    }
+    return t;
+  }
+
   /* ── 성상·용도 분류 ────────────────────────────────────── */
   function classifyForm(text, laws) {
     var t = String(text || '');
@@ -714,6 +731,7 @@
     use: use,
     judge: judge,
     casCheck: casCheck,
+    cleanField: cleanField,
     parseContent: parseContent,
     extractSections: extractSections,
     parseComposition: parseComposition,

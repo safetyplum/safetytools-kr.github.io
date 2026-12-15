@@ -330,6 +330,16 @@
     return entryOf(r, '산화아연').measurement.basis;
   });
 
+
+  /* 21. AI가 값 칸에 추론 과정을 넣은 문자열 정리 */
+  t('21 제조사 칸 정리(cleanField)', function (d) {
+    var long = '유니테크, 경기도 안산시 단원구 별망로 459번길 45, 031-495-8072, 긴급전화번호: 070-4185-2771 / 유니테크 형태로 동일함 (제조자/공급자 공통)';
+    expect(d, '제조사', J.cleanField(long, 40), '유니테크');
+    expect(d, '짧은 값', J.cleanField('구조용접착제 D타입', 60), '구조용접착제 D타입');
+    expect(d, '빈값', J.cleanField('', 40), '');
+    return 'ok';
+  });
+
   var pass = 0, fail = 0;
   for (var i = 0; i < results.length; i++) { if (results[i].ok) pass++; else fail++; }
   return { total: results.length, pass: pass, fail: fail, results: results };

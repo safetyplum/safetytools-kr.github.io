@@ -332,8 +332,8 @@
 
 <script src="assets/site.js?v=3.4"></script>
 <script src="assets/search.js?v=1.2"></script>
-<script src="assets/msds-judge.js?v=1.0"></script>
-<script src="assets/msds-store.js?v=1.0"></script>
+<script src="assets/msds-judge.js?v=1.1"></script>
+<script src="assets/msds-store.js?v=1.1"></script>
 <script>
 (function () {
   'use strict';
@@ -595,10 +595,13 @@
       id: 'p' + Date.now() + Math.random().toString(36).slice(2, 6),
       file: meta.name, addedAt: Date.now(),
       basic: {
-        product_name: basic.product_name || meta.name.replace(/\.pdf$/i, ''),
-        product_use: basic.product_use || '', manufacturer: basic.manufacturer || basic.supplier || '',
-        supplier: basic.supplier || '', emergency_phone: basic.emergency_phone || '',
-        msds_no: basic.msds_no || '', revision_date: basic.revision_date || ''
+        product_name: MsdsJudge.cleanField(basic.product_name, 60) || meta.name.replace(/\.pdf$/i, ''),
+        product_use: MsdsJudge.cleanField(basic.product_use, 60),
+        manufacturer: MsdsJudge.cleanField(basic.manufacturer || basic.supplier, 40),
+        supplier: MsdsJudge.cleanField(basic.supplier, 40),
+        emergency_phone: MsdsJudge.cleanField(basic.emergency_phone, 30),
+        msds_no: MsdsJudge.cleanField(basic.msds_no, 40),
+        revision_date: MsdsJudge.cleanField(basic.revision_date, 24)
       },
       ghs: {
         signal_word: ghs.signal_word || '',

@@ -136,7 +136,7 @@
       background: #fff; border: 1.5px solid var(--slate-200); border-radius: 9999px; padding: 4px 10px; cursor: pointer; }
     .chips button.yes { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
     .chips button.no { background: var(--slate-100); border-color: var(--slate-300); color: var(--slate-500); text-decoration: line-through; }
-    .ptable { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ptable { width: 100%; min-width: 1120px; border-collapse: collapse; font-size: 12px; }
     .ptable th, .ptable td { border-bottom: 1px solid var(--slate-100); padding: 7px 8px; text-align: left; vertical-align: top; }
     .ptable th { background: #fff; font-size: 11px; font-weight: 800; color: var(--slate-500); white-space: nowrap; position: sticky; top: 0; }
     .ptable td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -150,7 +150,7 @@
     .jcell.excl { color: var(--primary-dark); }
     .jcell.unk { color: var(--slate-600); }
     .jcell.none { color: var(--slate-400); }
-    .basis { color: var(--slate-500); font-size: 11px; max-width: 340px; }
+    .basis { color: var(--slate-500); font-size: 11px; width: 240px; min-width: 200px; line-height: 1.5; }
     .basis details summary { cursor: pointer; color: var(--primary-dark); font-weight: 700; font-size: 11px; }
     .tw { overflow-x: auto; }
     .pfoot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 9px 13px; border-top: 1px dashed var(--slate-200);
@@ -714,10 +714,12 @@
   function basisCell(a, b) {
     if (!a && !b) return '';
     var main = a ? (a.basis || '') : '';
-    var sub = '';
-    if (b && b.note) sub = b.note;
-    if (a && a.note) sub = (sub ? sub + ' ' : '') + a.note;
-    return '<div class="basis">' + esc(main) + (sub ? '<details><summary>근거·메모</summary>' + esc(sub) + '</details>' : '') + '</div>';
+    var note = [a && a.note, b && b.note].filter(Boolean).join(' ');
+    var short = main.length > 46 ? main.slice(0, 46) + '…' : main;
+    var more = (main.length > 46 || note);
+    return '<div class="basis">' + esc(short)
+      + (more ? '<details><summary>근거·메모</summary>' + esc(main) + (note ? '<br>' + esc(note) : '') + '</details>' : '')
+      + '</div>';
   }
   function userCell(p, s, colId) {
     var v = (s && s.user && s.user[colId]) || '';

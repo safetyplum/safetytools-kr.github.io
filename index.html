@@ -12,8 +12,12 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#10b981">
   <link rel="canonical" href="https://safetytools.app/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="세이프티툴즈 SafetyTools">
+  <meta property="og:site_name" content="세이프티툴즈">
   <meta property="og:title" content="세이프티툴즈 SafetyTools | 산업안전보건 실무 도구 12종">
   <meta property="og:description" content="도수율·강도율·종합재해지수(FSI) 계산, 안전보건관리자 선임 진단, 특별안전교육 대상 작업 검색, 과태료 기준까지 — 산업안전보건 실무자를 위한 무료 웹 도구.">
   <meta property="og:url" content="https://safetytools.app/">
@@ -28,18 +32,31 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "세이프티툴즈 SafetyTools",
-    "url": "https://safetytools.app/",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web",
-    "inLanguage": "ko-KR",
-    "description": "산업안전보건 실무자를 위한 재해율(도수율·강도율·FSI·연천인율) 계산기, 안전보건관리자 선임 진단, 특별안전교육 대상 작업 검색, 과태료·법정기준 조회 도구.",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "KRW"
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://safetytools.app/#website",
+        "name": "세이프티툴즈",
+        "alternateName": ["SafetyTools", "세이프티툴즈 SafetyTools"],
+        "url": "https://safetytools.app/",
+        "inLanguage": "ko-KR"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "세이프티툴즈",
+        "alternateName": ["SafetyTools", "세이프티툴즈 SafetyTools"],
+        "url": "https://safetytools.app/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "ko-KR",
+        "description": "산업안전보건 실무자를 위한 재해율(도수율·강도율·FSI·연천인율) 계산기, 안전보건관리자 선임 진단, 특별안전교육 대상 작업 검색, 과태료·법정기준 조회 도구.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        }
+      }
+    ]
   }
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">

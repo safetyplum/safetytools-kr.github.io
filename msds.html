@@ -548,6 +548,33 @@ function loadGhs() {
   })));
 }
 
+/* 적정 보호구 아이콘 (KOSHA/ISO 7010 의무 안전표지풍) — 배열 순서가 매칭 우선순위 */
+const PPE = [
+  { file: 'shield', name: '보안면', keys: ['안면', '보안면', '페이스실드', '얼굴보호', 'faceshield'] },
+  { file: 'goggles', name: '보안경', keys: ['보안경', '보호안경', '고글', '눈보호', 'goggle'] },
+  { file: 'respirator', name: '호흡보호구', keys: ['호흡보호', '공기호흡기', '방독', '방진', '송기', '마스크', 'respirator', 'mask'] },
+  { file: 'gloves', name: '보호장갑', keys: ['장갑', 'glove'] },
+  { file: 'suit', name: '보호복', keys: ['보호복', '내화학복', '방호복', '화학복', '앞치마', '작업복', 'coverall', 'apron', 'suit'] },
+  { file: 'boots', name: '안전화', keys: ['안전화', '안전장화', '장화', 'boot'] },
+  { file: 'ear', name: '청력보호구', keys: ['귀마개', '귀덮개', '청력', '방음', 'hearing', 'earmuff', 'earplug'] },
+  { file: 'helmet', name: '안전모', keys: ['안전모', '헬멧', '머리보호', 'helmet'] }
+];
+const PPE_IMG = {};
+function loadPpe() {
+  return Promise.all(PPE.concat([{ file: 'default' }]).map(p => new Promise(res => {
+    const im = new Image();
+    im.onload = () => { PPE_IMG[p.file] = im; res(); };
+    im.onerror = () => res();
+    im.src = 'assets/ppe/' + p.file + '.svg?v=1';
+  })));
+}
+/* 보호구 이름 문자열 → 아이콘. 매칭 실패 시 기본 아이콘 */
+function ppeIcon(name) {
+  const q = String(name || '').toLowerCase().replace(/[\s·,\-_/()\[\]]/g, '');
+  for (const p of PPE) { if (p.keys.some(k => q.indexOf(k.replace(/\s/g, '')) > -1)) return PPE_IMG[p.file] || PPE_IMG.default || null; }
+  return PPE_IMG.default || null;
+}
+
 /* =========================================================
    파일 읽기
    ========================================================= */
@@ -1503,6 +1530,7 @@ function noticeData() {
 
 async function drawNotice() {
   await loadGhs();
+  await loadPpe();
   if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
   const o = noticeData();
   const cv = $('noticeCanvas');
@@ -1619,57 +1647,79 @@ function layoutNotice(cv, o, s, dry) {
   /* 1. 유해성·위험성 분류 */
   head('1. 유해성·위험성 분류');
   const s1y = y;
+  /* 그림문자 — A4 게시물에서 멀리서도 보이도록 크게 (1~3개 22mm, 2줄 이상 18.5mm) */
+  const nPic = o.pictograms.length;
+  const picSize = (nPic <= 3 ? 22 : 18.5) * s;
+  const picGap = 2.4 * s;
+  let picRows = [];
+  if (nPic) {
+    const r = nPic <= 3 ? 1 : Math.ceil(nPic / 4);
+    const base = Math.floor(nPic / r), rem = nPic % r;
+    for (let i = 0; i < r; i++) picRows.push(base + (i < rem ? 1 : 0));
+  }
+  const picRowW = picRows.map(cnt => cnt * picSize + (cnt - 1) * picGap);
+  const picBlockW = picRowW.length ? Math.max.apply(null, picRowW) : 0;
+  const picBlockH = picRows.length ? picRows.length * picSize + (picRows.length - 1) * picGap : 0;
+  const hazardTextW = picBlockW ? CW - picBlockW - 5 * s : CW;
+
   if (o.hazardClass.length) {
     o.hazardClass.forEach(c => {
       const size = 3.9 * s;
       setFont(ctx, size, 800);
-      const lines = wrapText(ctx, c, CW - 48);
+      const lines = wrapText(ctx, c, hazardTextW);
       lines.forEach(ln => { t(ln, X, y + size * 0.86, size, 800, '#111827'); y += size * 1.45; });
       y += 0.8;
     });
   } else {
     para('원문에 분류 정보가 없습니다.', 3.4 * s, 500, '#64748b');
   }
-  /* 그림문자 (섹션 오른쪽에 위에서부터 정렬) */
-  if (o.pictograms.length) {
-    const n = o.pictograms.length;
-    const rows = n <= 3 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)];
-    const size = 15 * s;
-    const gap = 2.2 * s;
-    rows.forEach((cnt, ri) => {
-      const rowW = cnt * size + (cnt - 1) * gap;
-      const sx = X + CW - rowW;
-      if (!dry) for (let i = 0; i < cnt; i++) {
-        const img = GHS_IMG[o.pictograms[ri === 0 ? i : rows[0] + i]];
-        if (img) { try { ctx.drawImage(img, sx + i * (size + gap), s1y + ri * (size + gap), size, size); } catch (e) {} }
+  if (nPic && !dry) {
+    let idx = 0;
+    picRows.forEach((cnt, ri) => {
+      const sx = X + CW - picRowW[ri];
+      for (let i = 0; i < cnt; i++) {
+        const img = GHS_IMG[o.pictograms[idx++]];
+        if (img) { try { ctx.drawImage(img, sx + i * (picSize + picGap), s1y + ri * (picSize + picGap), picSize, picSize); } catch (e) {} }
       }
     });
-    const blockH = rows.length * size + (rows.length - 1) * gap;
-    if (s1y + blockH + 2 > y) y = s1y + blockH + 2;
   }
+  if (picBlockH && s1y + picBlockH + 2 > y) y = s1y + picBlockH + 2;
   y += 1.5;
 
   /* 2. 취급 시 주의사항 */
   head('2. 취급 시 주의사항');
   bullets(o.handling, 3.45 * s);
   if (o.ppe.length) {
-    const size = 3.15 * s, h = 7.2 * s, gapX = 2.2 * s, padX = 3.1 * s;
+    const size = 3.2 * s;
+    const d = 10.4 * s;                 // 보호구 표지 지름(mm)
+    const cardH = d + 2.4 * s;
+    const gapX = 2.2 * s, padX = 2.2 * s, gapT = 1.9 * s;
     t('적정 보호구', X, y + size * 0.9, size, 800, '#065f46');
     y += size * 1.9;
     let cx = X, cy = y;
     o.ppe.forEach(name => {
       setFont(ctx, size, 700);
-      const w = ctx.measureText(name).width + padX * 2;
-      if (cx + w > X + CW) { cx = X; cy += h + gapX; }
+      const maxT = CW - (padX * 2 + d + gapT);
+      let label = String(name);
+      if (ctx.measureText(label).width > maxT) {
+        while (label.length > 1 && ctx.measureText(label + '…').width > maxT) label = label.slice(0, -1);
+        label += '…';
+      }
+      const w = padX * 2 + d + gapT + ctx.measureText(label).width;
+      if (cx > X && cx + w > X + CW) { cx = X; cy += cardH + gapX; }
       if (!dry) {
-        ctx.fillStyle = '#eef2ff'; ctx.strokeStyle = '#c7d2fe'; ctx.lineWidth = 0.25;
-        roundRect(ctx, cx, cy, w, h, 1.6); ctx.fill(); ctx.stroke();
-        setFont(ctx, size, 700); ctx.fillStyle = '#3730a3';
-        ctx.fillText(name, cx + padX, cy + h / 2 + size * 0.36);
+        ctx.fillStyle = '#f0f6ff'; ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 0.25;
+        roundRect(ctx, cx, cy, w, cardH, 2.0); ctx.fill(); ctx.stroke();
+        const ir = d / 2, icx = cx + padX + ir, icy = cy + cardH / 2;
+        const img = ppeIcon(name);
+        if (img) { try { ctx.drawImage(img, icx - ir, icy - ir, d, d); } catch (e) {} }
+        else { ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(icx, icy, ir, 0, Math.PI * 2); ctx.fill(); }
+        setFont(ctx, size, 700); ctx.fillStyle = '#1e3a8a';
+        ctx.fillText(label, icx + ir + gapT, cy + cardH / 2 + size * 0.36);
       }
       cx += w + gapX;
     });
-    y = cy + h + 3;
+    y = cy + cardH + 3;
   }
   y += 2;
 

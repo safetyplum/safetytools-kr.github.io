@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="안전모 착용">
+  <circle cx="256" cy="256" r="248" fill="#1d4ed8"/>
+  <g fill="#ffffff">
+    <path d="M116 292c0-90 62-146 140-146s140 56 140 146z"/>
+    <rect x="92" y="288" width="328" height="38" rx="19"/>
+  </g>
+  <path d="M176 330c22 66 138 66 160 0" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+</svg>

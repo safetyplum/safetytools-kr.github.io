@@ -565,7 +565,7 @@ function loadPpe() {
     const im = new Image();
     im.onload = () => { PPE_IMG[p.file] = im; res(); };
     im.onerror = () => res();
-    im.src = 'assets/ppe/' + p.file + '.svg?v=3';
+    im.src = 'assets/ppe/' + p.file + '.svg?v=4';
   })));
 }
 /* 보호구 이름 문자열 → 아이콘. 매칭 실패 시 기본 아이콘 */

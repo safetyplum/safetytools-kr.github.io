@@ -988,6 +988,14 @@
       buildComposite().then(function (cv) {
         var area = $('printArea');
         area.innerHTML = '<img src="' + cv.toDataURL('image/png') + '" alt="소방시설 배치도">';
+        /* A4 한 장에 들어가도록 결과물 비율에 맞춰 가로·세로를 고른다 */
+        var rule = document.getElementById('printPageRule');
+        if (!rule) {
+          rule = document.createElement('style');
+          rule.id = 'printPageRule';
+          document.head.appendChild(rule);
+        }
+        rule.textContent = '@page { size: A4 ' + ((cv.height / cv.width) > 0.69 ? 'portrait' : 'landscape') + '; margin: 8mm; }';
         document.body.classList.add('fm-printing');
         setTimeout(function () {
           window.print();
@@ -1189,8 +1197,7 @@
     ctx.stroke();
 
     /* 도면 정보 */
-    label('샘플 공장 1층 평면도', 1180, 120, 22, '#334155', 800);
-    sub('연습용 가상 도면 · 축척 없음', 1180, 152);
+    sub('연습용 가상 도면', 110, 890);
 
     return cv.toDataURL('image/png');
   }

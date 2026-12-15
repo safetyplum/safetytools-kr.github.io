@@ -155,7 +155,7 @@
     .stage {
       position: relative; display: block; width: 100%; min-height: 240px; line-height: 0;
       border: 1px solid var(--slate-200); border-radius: 10px; overflow: hidden; background: #fff;
-      touch-action: pan-y;
+      touch-action: manipulation; /* 모바일에서 두 손가락 확대로 도면을 키워 볼 수 있게 */
     }
     .stage.placing { cursor: crosshair; }
     .stage.busy { opacity: .55; }

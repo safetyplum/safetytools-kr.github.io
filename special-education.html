@@ -218,7 +218,7 @@
     .acc-body .callout { margin-top: 12px; }
     .acc-body table { font-size: 12px; }
     .faq-item > .acc h3 { font-size: 13.5px; }
-    details, section { scroll-margin-top: 112px; }
+    details, section, .tab-panel { scroll-margin-top: var(--anchor-top, 150px); }
 
     @media (max-width: 560px) {
       .hero h1 { font-size: 17.5px; }
@@ -1197,7 +1197,10 @@
       return Math.max(0, hd.offsetHeight - (brand ? brand.offsetHeight : 0));
     }
     function syncTabsTop() {
-      document.documentElement.style.setProperty('--tabs-top', tabsTop() + 'px');
+      var t = tabsTop();
+      document.documentElement.style.setProperty('--tabs-top', t + 'px');
+      /* 헤더(스크롤 시 남는 부분) + 탭 바 높이만큼 앵커 위치를 띄운다 */
+      document.documentElement.style.setProperty('--anchor-top', (t + 76) + 'px');
     }
     syncTabsTop();
     window.addEventListener('resize', syncTabsTop);

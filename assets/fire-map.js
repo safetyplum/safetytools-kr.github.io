@@ -11,13 +11,13 @@
 
   /* ---------------- 기본 정의 ---------------- */
   var TYPES = {
-    ext:     { emo: '\uD83E\uDDEF', name: '소화기',        short: '소화기',   unit: '기', color: '#dc2626' },
-    hydrant: { emo: '\uD83D\uDE92', name: '옥내소화전',    short: '소화전',   unit: '개', color: '#ea580c' },
-    alarm:   { emo: '\uD83D\uDEA8', name: '발신기',        short: '발신기',   unit: '개', color: '#d97706' },
-    exit:    { emo: '\uD83D\uDEAA', name: '비상구·유도등', short: '비상구',   unit: '개', color: '#059669' },
-    shutter: { emo: '\uD83D\uDEE1\uFE0F', name: '방화셔터·문', short: '셔터',  unit: '개', color: '#2563eb' },
-    aed:     { emo: '\u2764\uFE0F', name: 'AED·구급함',    short: 'AED',      unit: '개', color: '#db2777' },
-    memo:    { emo: '\uD83D\uDCDD', name: '메모',          short: '메모',     unit: '개', color: '#475569' }
+    ext:     { emo: '\uD83E\uDDEF', name: '소화기',        short: '소화기',   unit: '기', color: '#dc2626', josa: '가' },
+    hydrant: { emo: '\uD83D\uDE92', name: '옥내소화전',    short: '소화전',   unit: '개', color: '#ea580c', josa: '이' },
+    alarm:   { emo: '\uD83D\uDEA8', name: '발신기',        short: '발신기',   unit: '개', color: '#d97706', josa: '가' },
+    exit:    { emo: '\uD83D\uDEAA', name: '비상구·유도등', short: '비상구',   unit: '개', color: '#059669', josa: '이' },
+    shutter: { emo: '\uD83D\uDEE1\uFE0F', name: '방화셔터·문', short: '셔터',  unit: '개', color: '#2563eb', josa: '이' },
+    aed:     { emo: '\u2764\uFE0F', name: 'AED·구급함',    short: 'AED',      unit: '개', color: '#db2777', josa: '이' },
+    memo:    { emo: '\uD83D\uDCDD', name: '메모',          short: '메모',     unit: '개', color: '#475569', josa: '가' }
   };
   var ORDER = ['ext', 'hydrant', 'alarm', 'exit', 'shutter', 'aed', 'memo'];
   var SITE_TYPES = ['ext', 'hydrant', 'alarm', 'exit', 'shutter', 'aed'];
@@ -341,7 +341,7 @@
         $('extBar').hidden = S.tool !== 'ext';
         $('stage').classList.toggle('placing', !!S.tool);
         $('stageHint').textContent = S.tool
-          ? '도면을 누르면 ' + TYPES[S.tool].name + '이(가) 찍힙니다. 마커를 끌어 옮기고, 한 번 더 누르면 라벨을 고칠 수 있습니다.'
+          ? '도면을 누르면 ' + TYPES[S.tool].name + TYPES[S.tool].josa + ' 찍힙니다. 마커를 끌어 옮기고, 한 번 더 누르면 라벨을 고칠 수 있습니다.'
           : '도구를 고르지 않고 도면을 누르면 표시할 수 없습니다. 위에서 🧯 소화기 같은 도구를 먼저 고르세요.';
       });
     });

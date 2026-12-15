@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="안전화 착용">
   <circle cx="256" cy="256" r="248" fill="#1d4ed8"/>
-  <path d="M152 166h134v130h50c66 0 84 22 84 46 0 20-16 32-42 32H202c-32 0-50-16-50-42z" fill="#ffffff"/>
+  <path d="M156 156h128c6 0 10 4 10 10v112h40c60 0 82 22 82 44 0 18-14 30-40 30H202c-28 0-46-14-46-40z" fill="#ffffff"/>
+  <rect x="150" y="368" width="292" height="28" rx="12" fill="#ffffff"/>
   <g fill="none" stroke="#1d4ed8" stroke-width="12" stroke-linecap="round">
-    <path d="M196 196h46"/>
-    <path d="M196 230h46"/>
-    <path d="M170 352h230"/>
+    <path d="M198 196h48"/>
+    <path d="M198 230h48"/>
+    <path d="M188 278h60"/>
   </g>
 </svg>

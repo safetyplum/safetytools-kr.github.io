@@ -82,6 +82,9 @@
   <style>
     /* ── 이 페이지 전용 UI ───────────────────────────────────────── */
 
+    /* [hidden]은 항상 숨긴다 (.chip 같은 display 지정이 UA 기본값을 덮지 않게) */
+    [hidden] { display: none !important; }
+
     /* 탭 패널 */
     .tab-panel[hidden] { display: none !important; }
     .js #special-task-list.collapsed { display: none; }
@@ -1402,6 +1405,15 @@
 
 <script>
     /* ── ⏱️ 특별교육 시간·일정 계산기 (assets/special-education.js) ── */
+    /* 알림 토스트 (복사 결과 안내) */
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      if (!t) return;
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(function () { t.classList.remove('show'); }, 2000);
+    }
+
     var EDU = window.SpecialEduCalc;
 
     function eduEl(id) { return document.getElementById(id); }

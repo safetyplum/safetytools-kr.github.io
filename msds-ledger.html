@@ -288,7 +288,7 @@
   <!-- 5. 저장된 대장 -->
   <div class="card">
     <div class="card-title">5️⃣ 이 브라우저에 쌓인 대장</div>
-    <div class="card-desc">msds.html에서 「대장에 추가」를 누른 제품도 여기에 함께 쌓입니다. 브라우저를 닫아도 남아 있고, PC와 휴대폰은 서로 다른 저장소입니다.</div>
+    <div class="card-desc">MSDS 분석·경고표지(<a href="/msds" style="color:var(--primary-dark);font-weight:700">/msds</a>)에서 「대장에 추가」를 누른 제품도 여기에 함께 쌓입니다. 브라우저를 닫아도 남아 있고, PC와 휴대폰은 서로 다른 저장소입니다.</div>
     <div class="btn-row" style="margin-top:4px">
       <button class="btn" id="btnLoadStore">📂 불러오기</button>
       <button class="btn" id="btnWipe" style="display:none">🗑 저장된 대장 비우기</button>
@@ -1339,7 +1339,7 @@
   loadLaws().then(function () {
     if (!API_BASE) showErr('AI 분석 서버 주소가 아직 설정되지 않았습니다. 「예시로 먼저 보기」로 화면을 확인할 수 있습니다.');
     $('btnDemo').style.display = 'inline-flex';
-    // msds.html에서 넘어온 경우 안내
+    // /msds 에서 넘어온 경우 안내
     if (location.search.indexOf('demo=1') > -1) $('btnDemo').click();
     if (D.products.length) renderProducts();
   }).catch(function (e) {

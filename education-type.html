@@ -188,6 +188,13 @@
     @media (min-width: 760px) {
       #edu-result { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
     }
+    @media (min-width: 900px) {
+      #edu-result { grid-template-columns: repeat(3, 1fr); }
+    }
+    /* 결과가 하나뿐이면 읽기 좋은 폭으로 */
+    @media (min-width: 760px) {
+      #edu-result > .res:only-child { grid-column: 1 / span 2; max-width: 560px; }
+    }
     .res {
       background: #fff; border: 1px solid var(--slate-200); border-radius: 12px;
       padding: 11px 12px 10px; box-shadow: var(--shadow-sm);

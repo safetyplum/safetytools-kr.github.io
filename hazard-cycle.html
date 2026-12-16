@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>작측·특검 대상 물질 주기 조회기 | 세이프티툴즈 SafetyTools</title>
-  <meta name="description" content="산업안전보건법 시행규칙 별표 21·22·23 원문 기준으로 유해인자별 작업환경측정 대상·주기(반기 1회, 3개월·1년 조건)와 특수건강진단 대상·배치전 건강진단·첫 검진 시기·주기(6·12·24개월)를 물질명·영문명·CAS로 바로 찾아봅니다. 무료.">
-  <meta name="keywords" content="작업환경측정 주기, 특수건강진단 주기, 배치전 건강진단, 별표 21, 별표 22, 별표 23, 작업환경측정 대상 유해인자, 특수건강진단 대상 유해인자, CAS 검색, 산업안전보건법 시행규칙, 산안법, 안전보건">
+  <meta name="description" content="산업안전보건법 시행규칙 별표 21·22·23 원문 기준으로 유해인자별 작업환경측정 대상·주기(반기 1회, 3개월·1년 조건)와 특수건강진단 대상·배치전 건강진단·첫 검진 시기·주기를 물질명·영문명·CAS로 찾고, 작업환경측정 제외 기준(허용소비량·임시·단시간·함유량)과 특수건강진단은 제외 기준이 없음을 함께 확인합니다. 무료.">
+  <meta name="keywords" content="작업환경측정 주기, 작업환경측정 제외 기준, 허용소비량, 임시작업, 단시간작업, 특별관리물질, 허가대상 유해물질, 특수건강진단 주기, 배치전 건강진단, 별표 21, 별표 22, 별표 23, 작업환경측정 대상 유해인자, 특수건강진단 대상 유해인자, CAS 검색, 산업안전보건법 시행규칙, 산안법, 안전보건">
   <meta name="author" content="SafetyTools">
   <meta name="naver-site-verification" content="f81363db5ac560be8457c3b7a4648926fcea162b" />
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -166,8 +166,49 @@
     .lawbox + .lawbox { margin-top: 8px; }
     .srcline { margin-top: 10px; font-size: 11.5px; color: var(--slate-400); line-height: 1.6; word-break: break-all; }
 
+    /* ---- 제외 기준 ---- */
+    .pill2.nb { background: #fff7ed; border-color: #fed7aa; color: #b45309; }
+    .hsum span.x { background: #fff7ed; color: #b45309; }
+    .exbox { margin-top: 10px; border: 1.5px solid var(--slate-200); border-radius: 10px; background: #fff; padding: 10px 12px; }
+    .exhead { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--slate-900); }
+    .st { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; border-radius: 9999px; padding: 1px 7px; border: 1px solid; white-space: nowrap; }
+    .st.ok { background: var(--blue-light); border-color: var(--blue-border); color: var(--blue); }
+    .st.no, .st.must { background: var(--red-light); border-color: var(--red-border); color: #b91c1c; }
+    .st.na { background: var(--slate-100); border-color: var(--slate-200); color: var(--slate-500); }
+    .st.rule { background: #fff7ed; border-color: #fed7aa; color: #b45309; }
+    .exrows { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+    .exrows li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 11.5px; color: var(--slate-600); line-height: 1.55; }
+    .exrows .lbl { flex: 0 0 auto; font-weight: 800; color: var(--slate-700); }
+    .exrows .tx { flex: 1 1 200px; min-width: 0; }
+    .exrows .src { flex: 1 1 100%; font-size: 10.5px; color: var(--slate-400); }
+
+    .qc { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--slate-200); }
+    .qc-lbl { font-size: 11px; font-weight: 800; color: var(--slate-400); letter-spacing: .02em; }
+    .qc-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .qc-btns button { appearance: none; font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--slate-600);
+      background: #fff; border: 1.5px solid var(--slate-200); border-radius: 9999px; padding: 5px 11px; cursor: pointer;
+      transition: background .12s, border-color .12s, color .12s; }
+    .qc-btns button:hover:not(:disabled) { border-color: var(--slate-300); color: var(--slate-900); }
+    .qc-btns button[aria-pressed="true"],
+    .qc-btns button[aria-pressed="true"]:hover:not(:disabled) { background: var(--slate-900); border-color: var(--slate-900); color: #fff; }
+    .qc-btns button:disabled { opacity: .45; cursor: default; }
+    .qcres { margin-top: 8px; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 800; line-height: 1.45; }
+    .qcres small { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; opacity: .9; }
+    .qcres.can { background: var(--blue-light); color: var(--blue); }
+    .qcres.must { background: var(--red-light); color: #b91c1c; }
+    .qcres.out { background: #ecfdf5; color: var(--primary-darker); }
+    .qcres.na { background: var(--slate-100); color: var(--slate-500); }
+
+    .refcard > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
+    .refcard > summary::-webkit-details-marker { display: none; }
+    .refcard > summary .hint { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--primary-dark); }
+    .refcard:not([open]) > summary .hint::after { content: '펼치기'; }
+    .refcard[open] > summary .hint::after { content: '접기'; }
+
     @media (max-width: 560px) {
       .hhead { flex-direction: column; gap: 6px; }
+      .exrows .tx { flex: 1 1 100%; }
+      .qc-btns button { flex: 1 1 auto; padding: 6px 8px; }
       .dgrid { grid-template-columns: 1fr; }
       .cnt-table th, .cnt-table td { padding: 8px 9px; font-size: 11.5px; }
     }
@@ -216,13 +257,14 @@
 
   <section class="hero">
     <h1>작측·특검 대상 물질 주기 조회기</h1>
-    <p>물질명 · 영문명 · CAS 번호로 찾으면 <b>작업환경측정 대상 여부와 주기</b>, <b>특수건강진단 대상 여부 · 배치전 건강진단 · 첫 검진 시기 · 주기</b>를 산업안전보건법 시행규칙 <b>별표 21 · 22 · 23</b> 원문 그대로 보여 줍니다.</p>
+    <p>물질명 · 영문명 · CAS 번호로 찾으면 <b>작업환경측정 대상 여부와 주기</b>, <b>특수건강진단 대상 여부 · 배치전 건강진단 · 첫 검진 시기 · 주기</b>를 산업안전보건법 시행규칙 <b>별표 21 · 22 · 23</b> 원문 그대로 보여 주고, 물질마다 <b>작업환경측정 제외 기준</b>(함유량 · 허용소비량 · 임시·단시간)과 <b>제외 불가 물질 여부</b>를 함께 표시합니다.</p>
   </section>
 
   <div class="notice" role="note">
     <b>기준 법령</b>
     <ul>
-      <li>산업안전보건법 시행규칙 [시행 2026. 12. 8.] [고용노동부령 제490호, 타법개정] — <b>별표 21</b>(작업환경측정 대상 유해인자), <b>별표 22</b>(특수건강진단 대상 유해인자), <b>별표 23</b>(특수건강진단의 시기 및 주기), <b>제190조</b>(작업환경측정 주기 및 횟수), <b>제202조~제204조</b>(특수건강진단 시기·주기, 배치전 건강진단).</li>
+      <li>산업안전보건법 시행규칙 [시행 2026. 12. 8.] [고용노동부령 제490호, 타법개정] — <b>별표 21</b>(작업환경측정 대상 유해인자), <b>별표 22</b>(특수건강진단 대상 유해인자), <b>별표 23</b>(특수건강진단의 시기 및 주기), <b>제186조</b>(작업환경측정 대상·제외), <b>제190조</b>(작업환경측정 주기 및 횟수), <b>제201조~제204조</b>(특수건강진단 대상·시기·주기, 배치전 건강진단).</li>
+      <li>제외 기준은 <b>산업안전보건기준에 관한 규칙</b> 제420조(임시·단시간 작업 정의)·<b>제421조</b>(허용소비량 적용 제외와 단서)·제605조제2호(분진작업 적용 제외)와 <b>「작업환경측정 및 정도관리 등에 관한 고시」(고용노동부고시 제2020-44호) 제5조</b>(임시·단시간 제외가 적용되지 않는 물질)를 함께 봅니다.</li>
       <li>목록은 법령 별표 원문을 그대로 옮겼습니다. 화학물질 명칭·CAS 표기와 "등" 표시(이성질체 등 동일 속성 물질이 2개 이상 존재할 수 있음)도 원문을 따랐습니다.</li>
       <li>실제 대상 판정은 <b>취급 물질의 함유량·취급 형태·노출 실태</b>에 따라 달라집니다. 최종 판단은 법령 원문과 관할 고용노동관서의 유권해석으로 확인하세요.</li>
     </ul>
@@ -247,6 +289,15 @@
       </div>
     </div>
     <div class="filter-row">
+      <span class="filter-lbl">제외 기준</span>
+      <div class="chips" id="chipsExempt">
+        <button type="button" data-x="all" class="on">전체</button>
+        <button type="button" data-x="noex">측정 제외 불가</button>
+        <button type="button" data-x="sp">특별관리물질</button>
+        <button type="button" data-x="pm">허가대상</button>
+      </div>
+    </div>
+    <div class="filter-row">
       <span class="filter-lbl">유해인자 구분</span>
       <div class="chips" id="chipsGroup">
         <button type="button" data-g="all" class="on">전체</button>
@@ -267,6 +318,32 @@
     </div>
     <div class="hlist" id="list"></div>
   </div>
+
+  <!-- 제외 기준 -->
+  <details class="card refcard" id="exempt">
+    <summary class="card-title">🧾 작업환경측정 제외 기준 한눈에 보기 <span class="hint"></span></summary>
+    <div class="card-desc" style="margin:8px 0 12px">시행규칙 제186조제1항 단서의 네 가지 사유와, 그 사유를 쓸 수 없는 물질입니다. 물질 카드마다 같은 내용을 그 물질 기준으로 다시 표시합니다.</div>
+    <div class="table-responsive">
+      <table class="cnt-table">
+        <thead><tr><th>제외 사유</th><th>요건</th><th>쓸 수 없는 경우</th></tr></thead>
+        <tbody>
+          <tr><td>허용소비량 이하</td><td>관리대상 유해물질(안전보건규칙 별표 12)의 시간당 소비량이 허용소비량(작업장 공기부피 ÷ 15 g) 이하</td><td>특별관리물질 취급 장소, 유기화합물 취급 특별장소, 지하실, 환기가 불충분한 실내작업장(규칙 제421조 단서)</td></tr>
+          <tr><td>임시·단시간 작업</td><td>임시작업(월 24시간 미만) 또는 단시간작업(1일 1시간 미만). 월 10~24시간 작업이 매월 되풀이되거나 1일 1시간 미만이 매일 되풀이되면 제외 불가</td><td>허가대상 유해물질·특별관리물질(고시 제5조)</td></tr>
+          <tr><td>분진작업 적용 제외</td><td>안전보건규칙 제605조제2호에 따라 분진작업에서 빠지는 작업장(습기가 있는 상태 등)</td><td>분진에 관한 측정만 해당</td></tr>
+          <tr><td>노출수준 현저히 낮음</td><td>고용노동부장관이 고시한 작업장(주유소)</td><td>직업병 유소견자 발생·근로자대표 요구·관서 명령 시 1개월 안에 측정</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="lawbox">
+      <b>측정 제외 불가 물질</b> — <b>허가대상 유해물질</b>(시행령 제88조, 별표 21 제1호 마목 12종)과 <b>특별관리물질</b>(안전보건규칙 별표 12 괄호 표기)은 임시·단시간 작업이라도 측정해야 하고, 최근 1년 변화가 없어도 주기를 <b>연 1회로 늘릴 수 없습니다</b>(고시 제5조, 시행규칙 제190조제2항 단서). 이 사이트 214종 가운데 <b>49종</b>입니다 — 위 <b>제외 기준</b> 칸에서 바로 걸러 볼 수 있습니다.
+    </div>
+    <div class="lawbox">
+      <b>특수건강진단은 다릅니다</b> — 별표 22 유해인자에 노출되는 업무에 종사하면 <b>취급·노출 시 원칙적으로 대상</b>입니다(법 제130조제1항). 측정처럼 허용소비량·임시·단시간·노출수준으로 빼는 규정이 없습니다. 별표 22의 함유량 기준(대부분 1퍼센트, 벤조트리클로라이드 0.5퍼센트)은 <b>제품에 얼마나 들어 있는지</b>를 가릴 때만 쓰고, 배치전 건강진단은 따로 실시합니다(제204조).
+    </div>
+    <div class="srcline">
+      출처: 시행규칙 제186조·제190조·제201조, 별표 21·22, 안전보건규칙 제420조·제421조·제605조, 「작업환경측정 및 정도관리 등에 관한 고시」(고용노동부고시 제2020-44호) 제5조.
+    </div>
+  </details>
 
   <!-- 주기 기준 -->
   <div class="card">
@@ -309,7 +386,7 @@
       </table>
     </div>
     <div class="lawbox">
-      <b>측정을 하지 않을 수 있는 경우</b>(제186조제1항 단서) — ① 관리대상 유해물질의 허용소비량을 초과하지 않는 작업장(해당 물질 측정만) ② 안전보건규칙 제420조제8호 임시 작업·제9호 단시간 작업(고시 물질 취급은 제외) ③ 분진작업 적용 제외 작업장(분진 측정만) ④ 노출 수준이 노출기준에 비해 현저히 낮아 고용노동부장관이 고시하는 작업장.
+      <b>측정을 하지 않을 수 있는 경우</b>(제186조제1항 단서) — 허용소비량 이하, 임시·단시간 작업, 분진작업 적용 제외, 노출수준이 현저히 낮은 고시 작업장입니다. 다만 허가대상 유해물질·특별관리물질은 임시·단시간·허용소비량 제외가 적용되지 않습니다. 사유별 요건과 제한은 위 <b>‘작업환경측정 제외 기준 한눈에 보기’</b>에, 물질별 판정은 각 물질 카드에 있습니다.
     </div>
     <div class="lawbox">
       <b>혼합물</b> — 별표 21·22의 각 목은 일정 비율 이상 함유한 혼합물도 대상으로 규정합니다(예: 유기화합물은 용량비율 1퍼센트 이상 함유한 혼합물). 제품(MSDS) 단위로 판정할 때는 구성성분 함유량과 함께 확인하세요.
@@ -323,7 +400,7 @@
 
   <div class="container" style="padding-top:0;">
     <div class="callout callout-info">
-      <b>📥 데이터로 받기</b> — 유해인자 214종의 측정·건강진단 주기를 JSON·CSV로 공개합니다.
+      <b>📥 데이터로 받기</b> — 유해인자 214종의 측정·건강진단 주기와 제외 기준(관리대상·특별관리물질·허가대상·함유량 기준)을 JSON·CSV로 공개합니다.
       <a href="data/hazard-cycle.json" download style="font-weight:700;">JSON</a> ·
       <a href="data/hazard-cycle.csv" download style="font-weight:700;">CSV</a>
       <span style="font-size:11.5px;color:var(--slate-500);">(출처: 시행규칙 별표 21·22·23 · 기준일 2026-12-08)</span>
@@ -352,12 +429,14 @@
     <div class="footer-note">본 사이트의 판정 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
-<script src="assets/hazard-data.js?v=1.0"></script>
+<script src="assets/hazard-data.js?v=1.1"></script>
+<script src="assets/hazard-exempt.js?v=1.0"></script>
 <script>
 (function () {
   var D = window.HAZARD_DATA || { list: [], groups: {} };
   var LIST = D.list || [];
   var GROUPS = D.groups || {};
+  var EX = window.HazardExempt;
 
   var ROW = {
     1: { first: '1개월 이내', cycle: '6개월', who: 'N,N-디메틸아세트아미드·디메틸포름아미드(제1호)' },
@@ -371,6 +450,7 @@
   var q = '';
   var target = 'all';
   var group = 'all';
+  var ex = 'all';
   var openId = null;
 
   var $q = document.getElementById('q');
@@ -393,6 +473,9 @@
     if (target === 'spec' && !item.s) return false;
     if (target === 'both' && !(item.m && item.s)) return false;
     if (group !== 'all' && item.g !== group) return false;
+    if (ex === 'noex' && !(item.m && (item.sp || item.pm))) return false;
+    if (ex === 'sp' && item.sp !== 1) return false;
+    if (ex === 'pm' && item.pm !== 1) return false;
     if (!q) return true;
     var hay = norm(item.k) + '|' + norm(item.e) + '|' + norm(item.c);
     // 여러 단어 검색(공백 구분) 지원
@@ -425,12 +508,60 @@
     } else {
       out.push('<span>특검 비대상</span>');
     }
+    if (item.m && (item.sp === 1 || item.pm === 1)) out.push('<span class="x">측정 제외 불가</span>');
     return out.join('');
+  }
+
+  /* ── 제외 기준 표시 ─────────────────────────────── */
+  function exRow(lbl, r) {
+    return '<li><span class="lbl">' + lbl + '</span>'
+      + '<span class="st ' + r.tone + '">' + esc(r.tag) + '</span>'
+      + '<span class="tx">' + esc(r.text) + '</span>'
+      + (r.src ? '<span class="src">근거: ' + esc(r.src) + '</span>' : '')
+      + '</li>';
+  }
+
+  function qcBox(item, c) {
+    var r = EX.quickCheck(item, {});
+    var off = function (on) { return on ? '' : ' disabled'; };
+    return '<div class="qc">'
+      + '<div class="qc-lbl">제외 가능 여부 빠른 체크 — 해당하는 것을 누르면 바로 판정합니다</div>'
+      + '<div class="qc-btns">'
+      + '<button type="button" data-qc="content" aria-pressed="false"' + off(c.chem) + '>함유량 기준 미만</button>'
+      + '<button type="button" data-qc="temp" aria-pressed="false"' + off(c.temp.tone === 'ok') + '>임시·단시간 작업</button>'
+      + '<button type="button" data-qc="usage" aria-pressed="false"' + off(c.usage.tone === 'ok') + '>허용소비량 이하</button>'
+      + '</div>'
+      + '<div class="qcres ' + r.tone + '" data-qcres>' + esc(r.label) + '<small>' + esc(r.note) + '</small></div>'
+      + '</div>';
+  }
+
+  function exBox(item, c) {
+    if (!EX) return '';
+    c = c || EX.classify(item);
+    var head = '<div class="exhead">🧾 작업환경측정 제외 기준'
+      + (c.noExempt ? '<span class="st no">측정 제외 불가</span>' : (c.meas ? '' : '<span class="st na">측정 비대상</span>'))
+      + (c.sp ? '<span class="st rule">특별관리물질</span>' : '')
+      + (c.pm ? '<span class="st rule">허가대상</span>' : '')
+      + '</div>';
+
+    var body;
+    if (!c.meas) {
+      body = '<div class="hnote">별표 21의 작업환경측정 대상 유해인자가 아니어서 제외 기준을 따질 필요가 없습니다. 위 <b>작업환경측정</b> 칸을 참고하세요.</div>';
+    } else {
+      body = '<ul class="exrows">'
+        + exRow('함유량', c.content)
+        + exRow('임시·단시간', c.temp)
+        + exRow('허용소비량', c.usage)
+        + (c.dust ? exRow('분진작업', c.dust) : '')
+        + '</ul>' + qcBox(item, c);
+    }
+    return '<div class="exbox">' + head + body + '</div>';
   }
 
   function detail(item) {
     var gname = GROUPS[item.g] || '';
     var r = rowOf(item);
+    var c = EX ? EX.classify(item) : null;
 
     var meas = item.m
       ? '<div class="dcard on meas">'
@@ -438,7 +569,9 @@
         + '<div class="wrap"><span class="kv">기본 <b>반기 1회 이상</b></span><span class="kv">최초 <b>30일 이내</b></span></div>'
         + '<ul>'
         + '<li><b>3개월 1회</b>로 단축: 노출기준 초과(고시 물질) 또는 노출기준 2배 초과 측정치</li>'
-        + '<li><b>연 1회</b>로 완화: 최근 1년 변화 없음 + 소음 2회 연속 85dB 미만 또는 그 밖의 인자 2회 연속 노출기준 미만</li>'
+        + (c && c.noExempt
+          ? '<li><b>연 1회 완화 불가</b>: 허가대상·특별관리물질은 최근 1년 변화가 없어도 주기를 연 1회로 늘릴 수 없습니다(고시 제5조·제190조제2항 단서)</li>'
+          : '<li><b>연 1회</b>로 완화: 최근 1년 변화 없음 + 소음 2회 연속 85dB 미만 또는 그 밖의 인자 2회 연속 노출기준 미만</li>')
         + '</ul></div>'
       : '<div class="dcard"><h4>🧪 작업환경측정 <span class="pill2 off">비대상</span></h4>'
         + '<div class="none">별표 21의 작업환경측정 대상 유해인자에 들지 않습니다.</div></div>';
@@ -446,8 +579,9 @@
     var spec = item.s
       ? '<div class="dcard on spec">'
         + '<h4>🩺 특수건강진단 <span class="pill2 spec">대상</span></h4>'
-        + '<div class="wrap"><span class="kv">배치전 <b>실시</b></span><span class="kv">첫 검진 <b>' + r.first + '</b></span><span class="kv">주기 <b>' + r.cycle + '</b></span></div>'
+        + '<div class="wrap"><span class="kv">배치전 <b>실시</b></span><span class="kv">첫 검진 <b>' + r.first + '</b></span><span class="kv">주기 <b>' + r.cycle + '</b></span><span class="kv">제외 기준 <b>없음</b></span></div>'
         + '<ul>'
+        + '<li><b>취급·노출 시 원칙적 대상</b> — 허용소비량·임시·단시간·노출수준으로 제외하는 규정이 없습니다(법 제130조제1항·별표 22)</li>'
         + '<li>시기·주기 근거: 별표 23 <b>' + r.who + '</b></li>'
         + '<li>배치전 건강진단 면제: 같은 유해인자 건강진단 후 6개월(제4~6호 유해인자는 12개월) 미경과 + 건강진단개인표 제출</li>'
         + '<li>주기 단축: 노출기준 이상 공정·직업병 유소견자 발생 공정·의사 소견 시 다음 회에 한정 1/2</li>'
@@ -461,6 +595,7 @@
 
     return '<div class="hbody">'
       + '<div class="dgrid">' + meas + spec + '</div>'
+      + exBox(item, c)
       + note
       + '<div class="hnote">구분: <b>' + esc(gname) + '</b>'
       + (item.c ? ' · CAS <b>' + esc(item.c) + '</b>' : '')
@@ -486,6 +621,7 @@
       + '</span>'
       + '<span class="htags">'
       + (item.m ? '<span class="pill2 meas">측정</span>' : '')
+      + (item.m && (item.sp === 1 || item.pm === 1) ? '<span class="pill2 nb">제외불가</span>' : '')
       + (item.s ? '<span class="pill2 spec">특검</span>' : '')
       + (!item.m && !item.s ? '<span class="pill2 off">비대상</span>' : '')
       + '</span>'
@@ -520,6 +656,26 @@
   }
 
   $list.addEventListener('click', function (e) {
+    var qb = e.target.closest('[data-qc]');
+    if (qb && !qb.disabled) {
+      var card = qb.closest('.hitem');
+      var item = findItem(parseInt(card.getAttribute('data-i'), 10));
+      if (!item) return;
+      var box = qb.parentNode;
+      var pressed = qb.getAttribute('aria-pressed') === 'true';
+      qb.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+      var sel = {}, bs = box.querySelectorAll('[data-qc]');
+      for (var k = 0; k < bs.length; k++) {
+        if (bs[k].getAttribute('aria-pressed') === 'true') sel[bs[k].getAttribute('data-qc')] = true;
+      }
+      var r = EX.quickCheck(item, sel);
+      var res = card.querySelector('[data-qcres]');
+      if (res) {
+        res.className = 'qcres ' + r.tone;
+        res.innerHTML = esc(r.label) + '<small>' + esc(r.note) + '</small>';
+      }
+      return;
+    }
     var btn = e.target.closest('[data-toggle]');
     if (!btn) return;
     var id = parseInt(btn.getAttribute('data-toggle'), 10);
@@ -542,6 +698,7 @@
 
   var $ct = document.getElementById('chipsTarget');
   var $cg = document.getElementById('chipsGroup');
+  var $cx = document.getElementById('chipsExempt');
   $ct.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-t]');
     if (!b) return;
@@ -554,6 +711,13 @@
     if (!b) return;
     group = b.getAttribute('data-g');
     syncChips($cg, 'data-g', group);
+    render();
+  });
+  if ($cx) $cx.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-x]');
+    if (!b) return;
+    ex = b.getAttribute('data-x');
+    syncChips($cx, 'data-x', ex);
     render();
   });
 
@@ -578,6 +742,8 @@
     if (g && (GROUPS[g] || g === 'all')) { group = g; syncChips($cg, 'data-g', g); }
     var tt = p.get('t');
     if (tt && ['all', 'meas', 'spec', 'both'].indexOf(tt) > -1) { target = tt; syncChips($ct, 'data-t', tt); }
+    var xx = p.get('x');
+    if (xx && ['all', 'noex', 'sp', 'pm'].indexOf(xx) > -1) { ex = xx; if ($cx) syncChips($cx, 'data-x', xx); }
     var id = parseInt(p.get('id'), 10);
     if (!isNaN(id) && findItem(id)) openId = id;
   })();

@@ -129,6 +129,16 @@
     eq('마목 근거', c.content.src, '별표 21 제1호 마목');
   });
 
+  t('12b 삼산화비소는 별표 22만 있는 물질이라 측정 비대상·특검 대상이다', function () {
+    var it = byName('삼산화비소');
+    eq('m', it.m, 0); eq('s', it.s, 1);
+    var c = H.classify(it);
+    eq('측정', c.meas, false);
+    eq('noExempt', c.noExempt, false);
+    eq('근거', c.content.src, '별표 22 제1호 나목');
+    eq('허가대상 표시', it.pm, 1);
+  });
+
   t('13 소음: 함유량·임시·허용소비량 제외가 모두 해당 없음', function () {
     var c = H.classify(byName('소음'));
     eq('측정', c.meas, true);

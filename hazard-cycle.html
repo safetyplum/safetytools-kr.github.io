@@ -147,6 +147,9 @@
     .dcard .none { margin-top: 6px; font-size: 12px; color: var(--slate-500); }
     .hnote { margin-top: 10px; font-size: 11.5px; color: var(--slate-500); line-height: 1.55; }
     .hnote b { color: var(--slate-700); }
+    .hwhy { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      margin-top: 4px; font-size: 11.5px; color: var(--slate-500); line-height: 1.45; word-break: break-word; }
+    .hwhy b { font-weight: 800; color: var(--slate-600); }
     .hactions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
     .hactions a { font-size: 11.5px; font-weight: 700; color: var(--primary-dark); text-decoration: none;
       border: 1px solid var(--primary-border); background: var(--primary-light); border-radius: 8px; padding: 5px 10px; }
@@ -275,7 +278,7 @@
     <div class="card-title">🔍 물질 찾기</div>
     <div class="card-desc">예: 톨루엔, toluene, 108-88-3, 크롬, 석면, 소음</div>
     <div class="searchbar" style="margin-top:10px">
-      <input type="search" id="q" autocomplete="off" spellcheck="false" placeholder="물질명 · 영문명 · CAS 번호" aria-label="물질 검색">
+      <input type="search" id="q" autocomplete="off" spellcheck="false" placeholder="물질명 · 영문명 · CAS 번호 · 비고(예: 자외선)" aria-label="물질 검색">
       <button type="button" class="clear" id="btnClear">지우기</button>
     </div>
 
@@ -468,6 +471,27 @@
     });
   }
 
+  // 검색어가 대상 문자열에 (공백 무시하고) 모두 들어 있는지 — 여러 단어 검색(공백 구분) 지원
+  function hasAll(hay, words) {
+    for (var i = 0; i < words.length; i++) {
+      if (hay.indexOf(norm(words[i])) < 0) return false;
+    }
+    return true;
+  }
+
+  function words() { return q.split(/\s+/).filter(Boolean); }
+
+  // 물질명·영문명·CAS
+  function headHit(item) {
+    return hasAll(norm(item.k) + '|' + norm(item.e) + '|' + norm(item.c), words());
+  }
+
+  // 법령 비고(세부 물질·유해인자 명칭 등)
+  function noteHit(item) {
+    if (!item.n) return false;
+    return hasAll(norm(item.n), words());
+  }
+
   function match(item) {
     if (target === 'meas' && !item.m) return false;
     if (target === 'spec' && !item.s) return false;
@@ -477,24 +501,19 @@
     if (ex === 'sp' && item.sp !== 1) return false;
     if (ex === 'pm' && item.pm !== 1) return false;
     if (!q) return true;
-    var hay = norm(item.k) + '|' + norm(item.e) + '|' + norm(item.c);
-    // 여러 단어 검색(공백 구분) 지원
-    var words = q.split(/\s+/).filter(Boolean);
-    for (var i = 0; i < words.length; i++) {
-      if (hay.indexOf(norm(words[i])) < 0) return false;
-    }
-    return true;
+    return headHit(item) || noteHit(item);
   }
 
   function rowOf(item) { return item.r ? ROW[item.r] : null; }
 
-  // 검색어와 가까운 항목을 위로 (완전일치 → 앞부분일치 → 부분일치)
+  // 검색어와 가까운 항목을 위로 (완전일치 → 앞부분일치 → 부분일치 → 비고만 일치)
   function score(item, nq) {
     var k = norm(item.k), e = norm(item.e), c = norm(item.c);
     if (k === nq || c === nq) return 0;
     if (k.indexOf(nq) === 0 || e.indexOf(nq) === 0) return 1;
     if (k.indexOf(nq) > -1) return 2;
-    return 3;
+    if (e.indexOf(nq) > -1 || c.indexOf(nq) > -1) return 3;
+    return 4;  // 물질명에 없고 법령 비고에서만 걸린 경우 — 맨 뒤로
   }
 
   function sumChips(item) {
@@ -617,6 +636,9 @@
       + (item.e ? ' · ' + esc(item.e) : '')
       + (item.c ? ' · <span class="cas">CAS ' + esc(item.c) + '</span>' : '')
       + '</span>'
+      + (q && !headHit(item) && noteHit(item)
+        ? '<span class="hwhy"><b>법령 비고에서 검색됨</b> · ' + esc(item.n) + '</span>'
+        : '')
       + '<span class="hsum">' + sumChips(item) + '</span>'
       + '</span>'
       + '<span class="htags">'
@@ -642,7 +664,7 @@
     $cntSum.textContent = rows.length ? ('작업환경측정 ' + mcnt + ' · 특수건강진단 ' + scnt) : '';
 
     if (!rows.length) {
-      $list.innerHTML = '<div class="empty"><b>찾는 물질이 없습니다.</b><br>물질명의 일부(예: 톨루엔 → "톨루")나 CAS 번호(예: 108-88-3)로 다시 찾아보세요.<br>별표 21·22에 없는 물질이면 측정·특검 대상이 아닙니다.</div>';
+      $list.innerHTML = '<div class="empty"><b>찾는 물질이 없습니다.</b><br>물질명의 일부(예: 톨루엔 → "톨루")나 CAS 번호(예: 108-88-3), 법령 비고의 세부 명칭(예: 자외선 → 유해광선)으로 다시 찾아보세요.<br>별표 21·22에 없는 물질이면 측정·특검 대상이 아닙니다.</div>';
       return;
     }
     var html = '';

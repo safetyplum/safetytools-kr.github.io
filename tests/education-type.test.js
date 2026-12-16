@@ -283,6 +283,26 @@
     d.detail.push(JSON.stringify(counts));
   });
 
+  /* ── 화면(HTML) 동작 ────────────────────────────────── */
+  t('35 검색 전에는 기본 결과 카드 3개를 그리지 않는다', function (d) {
+    var html = g.__EDU_HTML || null;
+    if (!html && typeof require === 'function') {
+      html = require('fs').readFileSync(require('path').join(__dirname, '..', 'education-type.html'), 'utf8');
+    }
+    if (!html) { d.detail.push('HTML 미제공 — 검사 생략'); return; }
+
+    ok('renderDefault 제거', html.indexOf('renderDefault') === -1);
+    ok('자주 찾는 교육 안내 제거', html.indexOf('자주 찾는 교육</b>입니다') === -1);
+    ok('POPULAR 목록 제거', html.indexOf('POPULAR') === -1);
+    ok('renderEmpty 정의', /function renderEmpty\(\)/.test(html));
+    ok('초기 호출이 renderEmpty', /renderEmpty\(\);\s*\n/.test(html));
+
+    var shell = html.match(/<div id="edu-result"[^>]*>([\s\S]*?)<\/div>/);
+    ok('edu-result 컨테이너', shell);
+    ok('초기 결과 비어 있음', shell[1].trim() === '');
+    d.detail.push('기본 노출 카드 없음 — 칩·검색어 입력 시에만 렌더');
+  });
+
   var pass = 0, fail = 0;
   for (var i = 0; i < results.length; i++) { if (results[i].ok) pass++; else fail++; }
   var out = { total: results.length, pass: pass, fail: fail, results: results };

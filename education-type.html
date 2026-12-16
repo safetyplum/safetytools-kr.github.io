@@ -685,8 +685,8 @@
     var F = window.EduTypeFinder;
     if (!F) return;
 
-    var POPULAR = ['hearing', 'cardio', 'msds'];   /* 검색 전 기본 노출 */
     var INITIAL = 3;                                /* 처음 보여 줄 결과 수 */
+    var HINT = '교육 이름을 입력하거나 칩을 누르세요.';   /* 검색 전 안내 */
 
     var input = document.getElementById('edu-q');
     var chips = document.getElementById('edu-chips');
@@ -742,16 +742,19 @@
       reset.hidden = !q;
     }
 
-    function renderDefault() {
+    /* 검색어가 없을 때 — 카드를 미리 깔지 않고 안내만 남긴다 */
+    function renderEmpty() {
       expanded = false;
-      var list = POPULAR.map(function (id) { return F.byId(id); }).filter(Boolean);
-      renderList(list, '<b>자주 찾는 교육</b>입니다. 검색어를 넣으면 그 교육의 구분이 바로 나옵니다.', '');
+      curList = null;
+      result.innerHTML = '';
+      status.textContent = HINT;
       moreBtn.hidden = true;
+      reset.hidden = true;
     }
 
     function render(q) {
       expanded = false;
-      if (!q) { renderDefault(); return; }
+      if (!q) { renderEmpty(); return; }
       var list = F.search(q);
       if (!list.length) {
         curList = [];
@@ -813,7 +816,7 @@
       expanded = true;
       if (!curList) return;
       var q = (input.value || '').trim();
-      var head = q ? "'" + esc(q) + "' — <b>" + curList.length + "건</b>" : '<b>자주 찾는 교육</b>';
+      var head = "'" + esc(q) + "' — <b>" + curList.length + "건</b>";
       renderList(curList, head, q);
     });
 
@@ -879,7 +882,7 @@
       });
     }
 
-    renderDefault();
+    renderEmpty();
 
     /* ── 탭 ──────────────────────────────────────────────── */
     var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tabbar-btn'));

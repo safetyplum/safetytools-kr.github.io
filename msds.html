@@ -903,7 +903,7 @@ function renderFileInfo() {
   setFileInfo(`<b>${esc(S.fileName)}</b> ${badge} <span class="muted">${extra}</span> ${btns}`);
 }
 
-const MSDS_CACHE_KEY = 'safetytools_msds_cache_v9';
+const MSDS_CACHE_KEY = 'safetytools_msds_cache_v10';
 const MSDS_CACHE_MAX = 8;
 const KOSHA_MSDS_NO_RE = /\b([A-Z]{2}\d{5}-\d{8,12})\b/g;
 
@@ -1239,7 +1239,8 @@ function normalize(r) {
     basic: {
       product_name: MsdsJudge.cleanField(b.product_name, 60), product_use: MsdsJudge.cleanField(b.product_use, 60),
       manufacturer: MsdsJudge.cleanField(b.manufacturer, 40), supplier: MsdsJudge.cleanField(b.supplier, 40),
-      emergency_phone: MsdsJudge.cleanField(b.emergency_phone, 30), msds_no: MsdsJudge.cleanField(b.msds_no, 40),
+      emergency_phone: MsdsJudge.cleanField(b.emergency_phone, 40), general_phone: MsdsJudge.cleanField(b.general_phone, 40),
+      msds_no: MsdsJudge.cleanField(b.msds_no, 40),
       doc_no: MsdsJudge.cleanField(b.doc_no, 40),
       msds_no_source: b.msds_no_source || '',
       revision_date: MsdsJudge.cleanField(b.revision_date, 24)
@@ -1619,6 +1620,16 @@ function renderSummary() {
     (jPreview.warnings && jPreview.warnings.length > 0) ||
     (jPreview.all || []).some(s => (s.casCheck && !s.casCheck.valid && s.cas) || (s.measurement && s.measurement.level === 'unk'))
   );
+  const hasEmergPhone = !!(a.basic && a.basic.emergency_phone);
+  const hasGeneralPhone = !!(a.basic && a.basic.general_phone);
+  const phoneSample = (a.basic && (a.basic.emergency_phone || a.basic.general_phone)) || '';
+  const isForeignPhone = /(?:^\s*\+(?!82)|00[12]-|1-?800-|CHEMTREC)/i.test(phoneSample);
+  const foreignHint = isForeignPhone ? ' <span class="badge cond" style="font-size:10px;padding:1px 5px" title="국내 긴급 연락 시 119 또는 안전보건공단(1644-4544) 참고">해외 번호</span>' : '';
+  const phoneFieldsHtml = hasEmergPhone
+    ? field('basic.emergency_phone', '긴급 전화번호' + foreignHint) + (hasGeneralPhone ? field('basic.general_phone', '공급자 대표전화') : '')
+    : (hasGeneralPhone
+        ? field('basic.general_phone', '공급자 연락처 <span class="badge cond" style="font-size:10px;padding:1px 5px">긴급번호 미기재</span>' + foreignHint)
+        : field('basic.emergency_phone', '긴급 전화번호'));
 
   $('summary').innerHTML = `
     ${S.analyzedProduct ? `<div class="target-banner">🎯 분석 기준 제품: ${esc(S.analyzedProduct)}</div>` : ''}
@@ -1629,7 +1640,7 @@ function renderSummary() {
         ${field('basic.product_use', '용도')}
         ${field('basic.manufacturer', '제조자')}
         ${field('basic.supplier', '공급자')}
-        ${field('basic.emergency_phone', '긴급 전화번호')}
+        ${phoneFieldsHtml}
         ${field('basic.msds_no', '공단 MSDS 번호' + ((a.basic && (!a.basic.msds_no || a.basic.msds_no_source === 'scan')) ? ' <span class="badge cond" style="font-size:10px;padding:1px 5px">육안 확인</span>' : ''))}
         ${field('basic.revision_date', '개정일')}
       </div>
@@ -1943,7 +1954,8 @@ function labelData() {
   const a = S.a || {};
   const b = a.basic || {};
   const name = (b.product_name || '') + (b.product_use ? ' (' + b.product_use + ')' : '');
-  const supplier = [b.supplier || b.manufacturer, b.emergency_phone].filter(Boolean).join(' · ');
+  const phone = b.emergency_phone || b.general_phone || '';
+  const supplier = [b.supplier || b.manufacturer, phone].filter(Boolean).join(' · ');
   return {
     W: S.size.w, H: S.size.h, dpi: S.dpi,
     product: name.trim(),

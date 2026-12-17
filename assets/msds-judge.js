@@ -332,7 +332,7 @@
 
     var basic = input.basic || {};
     var ans = input.answers || {};
-    var usageRaw = [basic.product_use, input.usageRaw].filter(Boolean).join(' / ');
+    var usageRaw = [basic.product_use, basic.product_name, input.usageRaw].filter(Boolean).join(' / ');
     var usageClasses = classifyUsage(usageRaw + ' ' + (input.usageText || ''), laws);
     var usageIds = [], i;
     for (i = 0; i < usageClasses.length; i++) usageIds.push(usageClasses[i].id);
@@ -356,6 +356,21 @@
       hydraulicOnly: answer(ans, 'hydraulicOnly')
     };
     if (ctx.welding == null && usageIds.indexOf('welding') > -1) ctx.welding = true;
+    var subsPre = input.substances || [];
+    if (ctx.welding == null && subsPre.length >= 2) {
+      var hasFe = false, hasAlloy = false;
+      for (i = 0; i < subsPre.length; i++) {
+        if (!subsPre[i]) continue;
+        var sc = firstCas(subsPre[i].c || subsPre[i].cas);
+        var sn = String(subsPre[i].n || subsPre[i].name || '');
+        if (sc === '7439-89-6' || /^철$/i.test(sn) || /\biron\b/i.test(sn)) hasFe = true;
+        if (sc === '7440-47-3' || sc === '7440-02-0' || sc === '7439-96-5' || /크롬|니켈|망간/.test(sn)) hasAlloy = true;
+      }
+      var prodSig = String((basic.product_name || '') + ' ' + (basic.product_use || '')).toLowerCase();
+      if (hasFe && hasAlloy && /용접|weld|electrode|flux|tig|mig|cgs|bkd|tgc/.test(prodSig)) {
+        ctx.welding = true;
+      }
+    }
     if (ctx.spray == null && form === 'aerosol') ctx.spray = true;
     if (ctx.metalCutting == null && usageIds.indexOf('metalworking') > -1) ctx.metalCutting = true;
 

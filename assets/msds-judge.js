@@ -281,7 +281,13 @@
       }
     }
     var psm = (c && IDX.psmCas[c]) || IDX.psmName[nk] || null;
-    return { sub: s, via: via, dust: dust, psm: psm, cas: c, polymer: polymer };
+    var oxidizedFromIron = false;
+    if (!s && (c === '7439-89-6' || nk === '철' || nk === 'iron' || nk === 'fe') && IDX.byName['산화철']) {
+      s = IDX.byName['산화철'];
+      via = 'iron-oxide';
+      oxidizedFromIron = true;
+    }
+    return { sub: s, via: via, dust: dust, psm: psm, cas: c, polymer: polymer, oxidizedFromIron: oxidizedFromIron };
   }
 
   function dustSubstance(laws, group) {
@@ -503,6 +509,7 @@
     entry.listName = sub.k;
     entry.group = sub.g;
     entry.itemNo = sub.i;
+    if (lk.oxidizedFromIron) entry.flags.oxidizedFromIron = true;
 
     var row = rowInfo(laws, sub.r);
 
@@ -512,16 +519,30 @@
     entry.special = judgeSpecial(sub, ctx, content, row, entry);
 
     /* ── 관리대상·특별관리·PSM ─────────────────────── */
-    if (sub.mg === 1) {
+    if (entry.flags.oxidizedFromIron) {
+      entry.mgmt = ctx.welding === true
+        ? mk('ok', '별표 12 금속류(철) — 용접 시 산화철(분진·흄) 발생 가능', sub.mix || '')
+        : mk('cond', '별표 12 금속류(철) — 용접·산화 공정으로 산화철(분진·흄) 발생 시 관리대상 해당 여부 확인', sub.mix || '');
+    } else if (sub.mg === 1) {
       entry.mgmt = mk('ok', '별표 12 ' + (sub.mgCat || '') + (sub.mgName && sub.mgName !== sub.k ? ' — ' + sub.mgName : ''), sub.mix || '');
     } else if (sub.mg === null) {
       entry.mgmt = mk('unk', sub.mgNote || '별표 12 개별 표기 없음', '');
     } else {
       entry.mgmt = mk('none', '안전보건규칙 별표 12 목록에 없습니다.', '');
     }
-    entry.specialMgmt = sub.sp
-      ? mk('ok', '별표 12 특별관리물질', sub.spNote || '')
-      : mk('none', '', '');
+    if (sub.k === '크롬 및 그 무기화합물' && ctx.welding === true) {
+      entry.flags.chromiumWelding = true;
+      entry.specialMgmt = mk('cond', '별표 12 특별관리물질(용접 시 6가 크롬 전환 가능)',
+        '원재료는 금속·3가 크롬이나 용접 공정에서 6가 크롬이 발생하면 특별관리물질 관리(취급일지·고지·국소배기장치 등) 대상이 됩니다.');
+      entry.measurement.note = (entry.measurement.note ? entry.measurement.note + ' ' : '') +
+        '용접 등 고온 산화 공정에서는 금속·3가 크롬이 6가 크롬으로 전환될 수 있어, 크롬(3가·불용성)과 별도로 6가 크롬 작업환경측정 실시 여부를 공정·측정기관과 확인하세요.';
+      entry.special.note = (entry.special.note ? entry.special.note + ' ' : '') +
+        '용접 시 6가 크롬이 발생할 수 있어 크롬(3가 등)과 별도로 6가 크롬 특수건강진단 대상 여부도 확인하세요.';
+    } else {
+      entry.specialMgmt = sub.sp
+        ? mk('ok', '별표 12 특별관리물질', sub.spNote || '')
+        : mk('none', '', '');
+    }
 
     var psm = lk.psm || (sub.psm ? { n: sub.psm.n, q: sub.psm.q } : null);
     if (psm) {
@@ -590,6 +611,14 @@
     }
 
     // 금속류 — 노출형태 지정 물질은 형태에 따라 제외 가능
+    if (entry.flags.oxidizedFromIron) {
+      if (ctx.welding === true) {
+        return mk('ok', '철(Fe)은 용접 시 고온 산화되어 산화철(분진·흄) 및 용접 흄으로 발생합니다(별표 21 제1호 나목 산화철 · 제3호 바목 용접 흄).',
+          '실제 작업환경측정 시 용접 흄 외에 산화철 별도 측정 여부는 공정·측정기관과 확인하세요.');
+      }
+      return mk('cond', '원료는 금속 철(7439-89-6)이나, 용접·가열·연마 등으로 산화철(분진·흄)이 발생하면 별표 21 대상이 됩니다.',
+        '상온 고형 취급으로 흄·분진이 비산하지 않으면 제외됩니다.');
+    }
     var formMetal = (laws.formMetals || {})[firstCas(sub.c)];
     if (formMetal || sub.g === 'met') {
       var formNote = formMetal ? ('별표 21 노출형태 지정(' + formMetal + ')') : '별표 21 금속류';
@@ -642,6 +671,12 @@
       if (ctx.form === 'unknown') return mk('cond', '별표 22 제2호 나목 광물성 분진 — 성상·노출 업무 확인 필요.', cycle);
       if (ctx.wet === true) return mk('cond', '습식 작업으로 분진 노출이 적더라도 특검에는 별표 16 같은 면제 규정이 없습니다.', '노출 업무 여부와 건강진단 필요성을 담당자·측정기관과 확인하세요.');
       return mk('ok', '별표 22 제2호 나목 광물성 분진 — 분진 노출 업무가 예상됩니다.', cycle);
+    }
+    if (entry.flags.oxidizedFromIron) {
+      if (ctx.welding === true) {
+        return mk('ok', '별표 22 제2호 나목·마목 — 용접 시 산화철(분진·흄) 및 용접 흄 노출 업무입니다.', cycle);
+      }
+      return mk('cond', '원료는 금속 철(7439-89-6)이나, 용접·산화 공정으로 산화철 분진·흄 노출 시 별표 22 대상입니다.', cycle);
     }
     if (sub.g === 'met') {
       var formMetal = (laws.formMetals || {})[firstCas(sub.c)];

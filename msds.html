@@ -105,6 +105,20 @@
     .chip { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--slate-200); background: #fff;
       border-radius: 9px; padding: 4px 8px 4px 4px; font-size: 11.5px; font-weight: 700; color: var(--slate-500); cursor: pointer; font-family: inherit; }
     .chip img { width: 22px; height: 22px; display: block; opacity: .35; }
+
+    .btn.danger { background: #fff5f5; border-color: #fecaca; color: #b91c1c; }
+    .btn.danger:hover { background: #fee2e2; border-color: #fca5a5; }
+    .prod-box { margin-bottom: 12px; padding: 12px 14px; border: 1.5px solid var(--primary-border); background: var(--primary-light); border-radius: 12px; }
+    .prod-title { font-size: 13px; font-weight: 800; color: var(--primary-darker); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .prod-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .prod-chip { appearance: none; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--slate-700);
+      background: #fff; border: 1.5px solid var(--slate-200); border-radius: 9999px; padding: 5px 11px; cursor: pointer; }
+    .prod-chip:hover { border-color: var(--primary); color: var(--primary-darker); }
+    .prod-chip.on { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
+    .prod-input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .prod-input-row input { flex: 1 1 220px; background: #fff; }
+    .target-banner { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--primary-darker);
+      background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: 8px; padding: 5px 10px; margin-bottom: 10px; }
     .chip.on { border-color: #ef4444; color: var(--slate-900); background: #fff7f7; }
     .chip.on img { opacity: 1; }
     .chip:hover { border-color: var(--slate-300); }
@@ -307,8 +321,17 @@
   <div class="card" id="aiCard" style="display:none">
     <div class="card-title">2️⃣ AI 요약 · 법적 관리 대상</div>
     <div class="card-desc">추출된 값을 화면에서 바로 고칠 수 있습니다. 고친 내용이 경고표지·관리요령에 그대로 반영됩니다.</div>
+    <div class="prod-box" id="prodBox" style="display:none">
+      <div class="prod-title"><span id="prodTitle">🎯 특정 제품만 골라 분석 (용접봉 등 다중 제품 MSDS용)</span></div>
+      <div class="prod-chips" id="prodChips" style="display:none"></div>
+      <div class="prod-input-row">
+        <input type="text" id="targetProductInput" placeholder="예: CR-13, TGC-80Ni1 (비워 두면 문서 전체 기준 분석)">
+        <button type="button" class="btn small" id="btnClearProduct" style="display:none">선택 해제</button>
+      </div>
+    </div>
     <div class="btn-row" style="margin-top:0">
       <button class="btn primary" id="btnAnalyze">🤖 AI로 요약하기</button>
+      <button class="btn danger" id="btnCancelAnalyze" style="display:none">⏹ 분석 중단</button>
       <span class="muted" id="analyzeStatus"></span>
     </div>
     <div class="errbox" id="analyzeError" style="display:none"></div>
@@ -522,10 +545,21 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 
 const S = {
   fileName: '', pages: 0, text: '', mode: '', images: [],
+  productCandidates: [], targetProduct: '', analyzedProduct: '',
   a: null,                 // 분석 결과
   labelShown: false, noticeShown: false,
   size: { w: 210, h: 297 }, dpi: 300, small: false, wm: true
 };
+
+let analyzeCtrl = null;
+let analyzeAborted = false;
+
+function abortAnalyze() {
+  if (analyzeCtrl) {
+    analyzeAborted = true;
+    try { analyzeCtrl.abort(); } catch (e) {}
+  }
+}
 
 const GHS = [
   { code: 'GHS01', file: 'ghs01', name: '폭발성' },
@@ -596,13 +630,128 @@ drop.addEventListener('drop', e => {
 function showFileErr(msg) { const el = $('fileErr'); el.textContent = msg; el.style.display = msg ? 'block' : 'none'; }
 function setFileInfo(html) { const el = $('fileInfo'); el.innerHTML = html; el.style.display = 'block'; }
 
-async function loadFile(file) {
+function extractProductCandidates(text, sections) {
+  const src = (sections && sections[1]) ? sections[1] : String(text || '').slice(0, 4000);
+  const m = src.match(/(?:가\.\s*제품명|제\s*품\s*명)\s*[:：]?\s*([\s\S]{1,800}?)(?=\n\s*(?:나\.|○\s*용\s*도|권고\s*용도|제조자|2\.|$))/);
+  if (!m) return [];
+  const block = m[1].replace(/\r/g, '');
+  const tokens = block.split(/[,\n/;]+/).map(s => s.replace(/^.*[:：]\s*/, '').trim()).filter(Boolean);
+  const sec3 = (sections && sections[3]) ? sections[3] : '';
+  const skip = /^(?:용접재료|연강용|고장력강용|피복아크\s*용접봉|티그\s*와이어|해당\s*없음|자료\s*없음|N\/A|-)$/i;
+  const out = [];
+  const seen = new Set();
+  for (const t of tokens) {
+    if (skip.test(t) || t.length < 2 || t.length > 35) continue;
+    // 모델명 형태(영문/숫자/하이픈 포함) 또는 3항 표 헤더에 실제 등장하는 토큰 우선
+    const looksLikeModel = /^[A-Za-z0-9][A-Za-z0-9\-_. ]{1,28}$/.test(t) && /[A-Za-z0-9]/.test(t);
+    const inSec3 = sec3 && sec3.indexOf(t) > -1;
+    if ((looksLikeModel || inSec3) && !seen.has(t)) {
+      seen.add(t);
+      out.push({ name: t, inSec3 });
+    }
+  }
+  return out;
+}
+
+function clearSummaryForProductChange(msg) {
+  if (!S.a && !S.labelShown && !S.noticeShown) return;
+  S.a = null; S.analyzedProduct = '';
+  S.labelShown = S.noticeShown = false;
+  $('summary').innerHTML = '';
+  $('labelPreview').style.display = 'none';
+  $('noticePreview').style.display = 'none';
+  if (msg) $('analyzeStatus').textContent = msg;
+}
+
+function renderProductPicker() {
+  const box = $('prodBox'), title = $('prodTitle'), chips = $('prodChips');
+  const inp = $('targetProductInput'), clr = $('btnClearProduct');
+  const cands = S.productCandidates || [];
+  box.style.display = 'block';
+  inp.value = S.targetProduct || '';
+  clr.style.display = S.targetProduct ? 'inline-flex' : 'none';
+
+  if (cands.length >= 2) {
+    title.textContent = `📦 다중 제품 MSDS 감지됨 (${cands.length}종) — 분석할 제품 1개를 선택하세요`;
+    chips.style.display = 'flex';
+    chips.innerHTML = cands.map(c => {
+      const on = S.targetProduct === c.name ? ' on' : '';
+      return `<button type="button" class="prod-chip${on}" data-prod="${esc(c.name)}">${esc(c.name)}</button>`;
+    }).join('');
+    chips.querySelectorAll('.prod-chip').forEach(btn => {
+      btn.onclick = () => {
+        const val = btn.dataset.prod || '';
+        const next = (S.targetProduct === val) ? '' : val;
+        S.targetProduct = next;
+        renderProductPicker();
+        if (S.a && S.analyzedProduct !== next) {
+          clearSummaryForProductChange(next
+            ? `선택 제품(${next}) 기준으로 다시 "AI로 요약하기"를 눌러 주세요.`
+            : '전체 제품 기준으로 다시 "AI로 요약하기"를 눌러 주세요.');
+        }
+      };
+    });
+  } else {
+    title.textContent = '🎯 특정 제품만 골라 분석하기 (용접봉 등 다중 제품 MSDS용 · 선택)';
+    chips.style.display = 'none';
+    chips.innerHTML = '';
+  }
+
+  inp.oninput = () => {
+    S.targetProduct = inp.value.trim();
+    clr.style.display = S.targetProduct ? 'inline-flex' : 'none';
+    chips.querySelectorAll('.prod-chip').forEach(b => b.classList.toggle('on', b.dataset.prod === S.targetProduct));
+    if (S.a && S.analyzedProduct !== S.targetProduct) {
+      clearSummaryForProductChange(S.targetProduct
+        ? `선택 제품(${S.targetProduct}) 기준으로 다시 "AI로 요약하기"를 눌러 주세요.`
+        : '전체 제품 기준으로 다시 "AI로 요약하기"를 눌러 주세요.');
+    }
+  };
+  clr.onclick = () => {
+    S.targetProduct = '';
+    renderProductPicker();
+    if (S.a && S.analyzedProduct) clearSummaryForProductChange('제품 선택을 해제했습니다. 필요하면 다시 요약해 주세요.');
+  };
+}
+
+function resetAll(openPicker) {
+  abortAnalyze();
+  currentFile = null;
+  fileInput.value = '';
+  S.fileName = ''; S.text = ''; S.images = []; S.pages = 0; S.mode = ''; S.a = null;
+  S.productCandidates = []; S.targetProduct = ''; S.analyzedProduct = '';
+  S.sections = {}; S.answers = {}; S.appearance = { raw: '', form: '' }; S.flash = ''; S.final = { measurement: '', special: '' };
+  S.labelShown = S.noticeShown = false;
   showFileErr('');
+  $('fileInfo').style.display = 'none';
+  $('fileInfo').innerHTML = '';
+  $('btnReset').style.display = 'none';
+  $('aiCard').style.display = 'none';
+  $('searchCard').style.display = 'none';
+  $('outCard').style.display = 'none';
+  $('prodBox').style.display = 'none';
+  $('summary').innerHTML = '';
+  $('searchOut').innerHTML = '';
+  $('analyzeError').style.display = 'none';
+  $('analyzeStatus').textContent = '';
+  $('labelPreview').style.display = 'none';
+  $('noticePreview').style.display = 'none';
+  if (openPicker) fileInput.click();
+}
+$('btnReset').onclick = () => resetAll(true);
+
+async function loadFile(file) {
+  abortAnalyze();
+  showFileErr('');
+  fileInput.value = '';
   S.fileName = file.name;
   S.text = ''; S.images = []; S.pages = 0; S.mode = ''; S.a = null;
+  S.productCandidates = []; S.targetProduct = ''; S.analyzedProduct = '';
   S.sections = {}; S.answers = {}; S.appearance = { raw: '', form: '' }; S.flash = ''; S.final = { measurement: '', special: '' };
   $('summary').innerHTML = '';
   $('searchOut').innerHTML = '';
+  $('analyzeError').style.display = 'none';
+  $('analyzeStatus').textContent = '';
   $('aiCard').style.display = 'none';
   $('searchCard').style.display = 'none';
   $('outCard').style.display = 'none';
@@ -624,11 +773,13 @@ async function loadFile(file) {
     return;
   }
 
+  S.productCandidates = extractProductCandidates(S.text, S.sections);
   $('btnReset').style.display = 'inline-flex';
   $('aiCard').style.display = 'block';
   $('searchCard').style.display = 'block';
   $('outCard').style.display = 'block';
   renderFileInfo();
+  renderProductPicker();
 }
 
 function renderFileInfo() {
@@ -736,19 +887,35 @@ async function loadImage(file) {
 /* =========================================================
    AI 분석
    ========================================================= */
-function postJSON(body, timeoutMs) {
+function postJSON(body, timeoutMs, externalSignal) {
   return new Promise((resolve, reject) => {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), timeoutMs || 60000);
+    let timedOut = false;
+    const t = setTimeout(() => { timedOut = true; ctrl.abort(); }, timeoutMs || 60000);
+    const onExtAbort = () => ctrl.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) { clearTimeout(t); reject(new DOMException('Aborted', 'AbortError')); return; }
+      externalSignal.addEventListener('abort', onExtAbort, { once: true });
+    }
     fetch(API_BASE, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body),
       signal: ctrl.signal
-    }).then(r => r.json()).then(j => { clearTimeout(t); resolve(j); })
-      .catch(e => { clearTimeout(t); reject(e); });
+    }).then(r => r.json()).then(j => {
+      clearTimeout(t);
+      if (externalSignal) externalSignal.removeEventListener('abort', onExtAbort);
+      resolve(j);
+    }).catch(e => {
+      clearTimeout(t);
+      if (externalSignal) externalSignal.removeEventListener('abort', onExtAbort);
+      if (timedOut && e && e.name === 'AbortError') reject(new Error('timeout'));
+      else reject(e);
+    });
   });
 }
+
+$('btnCancelAnalyze').onclick = () => abortAnalyze();
 
 $('btnAnalyze').onclick = async () => {
   const err = $('analyzeError'), st = $('analyzeStatus');
@@ -759,30 +926,68 @@ $('btnAnalyze').onclick = async () => {
     return;
   }
   if (!S.text && !S.images.length) return;
-  const btn = $('btnAnalyze');
+
+  abortAnalyze();
+  analyzeAborted = false;
+  const ctrl = new AbortController();
+  analyzeCtrl = ctrl;
+
+  const targetProd = (($('targetProductInput') && $('targetProductInput').value) || S.targetProduct || '').trim();
+  S.targetProduct = targetProd;
+
+  const btn = $('btnAnalyze'), cancelBtn = $('btnCancelAnalyze');
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span> 분석 중...';
-  st.textContent = S.images.length ? '문서 이미지를 읽고 있습니다 (최대 1~2분)' : 'MSDS 원문을 읽고 있습니다 (최대 1~2분)';
+  cancelBtn.style.display = 'inline-flex';
+  st.textContent = (targetProd ? `[${targetProd}] 기준으로 ` : '') +
+    (S.images.length ? '문서 이미지를 읽고 있습니다 (최대 1~2분)' : 'MSDS 원문을 읽고 있습니다 (최대 1~2분)');
+
   try {
     const body = { type: 'msds_analyze' };
-    if (S.text) body.text = S.text.slice(0, 100000);
+    if (targetProd) body.targetProduct = targetProd;
+    if (S.text) {
+      let txt = S.text;
+      if (targetProd) {
+        const guide = `[중요 분석 지시 — 다중 제품 MSDS 중 단일 제품 지정]\n` +
+          `이 MSDS 문서에는 여러 제품이 함께 기재되어 있습니다. 반드시 사용자가 지정한 "${targetProd}" 제품 1종만을 기준으로 추출하세요.\n` +
+          `1) basic.product_name은 "${targetProd}"이 명확히 드러나도록 기재하세요.\n` +
+          `2) 3항(구성성분의 명칭 및 함유량) 표에서 "${targetProd}" 열(column)에 해당하는 성분과 함유량만 추출하고, 해당 열에 "-", "해당없음", 빈칸인 성분은 제외하세요. 다른 제품 수치를 섞지 마세요.\n` +
+          `3) 작업환경측정·특수건강진단·경고표지·관리요령도 오직 "${targetProd}" 성분 기준으로만 판정·작성하세요.\n\n`;
+        txt = guide + txt;
+      }
+      body.text = txt.slice(0, 100000);
+    }
     if (S.images.length) body.images = S.images.map(d => ({ mimeType: 'image/jpeg', data: d }));
-    const res = await postJSON(body, 240000);
+    const res = await postJSON(body, 240000, ctrl.signal);
+    if (ctrl.signal.aborted) return;
     if (!res || !res.ok) { st.textContent = ''; showAnalyzeErr(explainError(res)); return; }
     S.a = normalize(res.result);
+    S.analyzedProduct = targetProd;
+    if (targetProd && S.a.basic) {
+      const pn = S.a.basic.product_name || '';
+      if (pn.toLowerCase().indexOf(targetProd.toLowerCase()) === -1) {
+        S.a.basic.product_name = pn ? `${targetProd} (${pn})` : targetProd;
+      }
+    }
     if (!S.appearance.raw) {
       S.appearance.raw = ((S.a.basic && S.a.basic.product_use) || '') ? '권고 용도: ' + S.a.basic.product_use : '';
     }
     S.appearance.form = S.appearance.form ||
       MsdsJudge.classifyForm(S.appearance.raw + ' ' + ((S.a.basic && S.a.basic.product_use) || ''), JUDGE.laws).form;
     renderSummary();
-    st.textContent = '분석 완료 · 모델 ' + (res.model || '');
+    st.textContent = (targetProd ? `[${targetProd}] ` : '') + '분석 완료 · 모델 ' + (res.model || '');
   } catch (e) {
-    st.textContent = '';
-    showAnalyzeErr('AI 분석에 연결하지 못했습니다(네트워크 오류). 잠시 후 다시 시도해 주세요.');
+    if (analyzeAborted || (e && e.name === 'AbortError')) {
+      st.textContent = '분석을 중단했습니다. 다른 파일을 선택하거나 다시 요약할 수 있습니다.';
+    } else {
+      st.textContent = '';
+      showAnalyzeErr('AI 분석에 연결하지 못했습니다(네트워크 오류). 잠시 후 다시 시도해 주세요.');
+    }
   } finally {
+    if (analyzeCtrl === ctrl) analyzeCtrl = null;
     btn.disabled = false;
     btn.innerHTML = '🤖 AI로 요약하기';
+    cancelBtn.style.display = 'none';
   }
 };
 
@@ -1067,6 +1272,7 @@ function renderSummary() {
   }).join('');
 
   $('summary').innerHTML = `
+    ${S.analyzedProduct ? `<div class="target-banner">🎯 분석 기준 제품: ${esc(S.analyzedProduct)}</div>` : ''}
     <div class="sblock">
       <div class="sec-head">기본 정보 <span class="hint">값을 눌러 바로 고칠 수 있습니다</span></div>
       <div class="fields">
@@ -1418,8 +1624,10 @@ function paintLabel(cv, o, t, dry, offset) {
     else { const top = Math.ceil(n / 2); rows = [top, n - top]; }
     const cols = Math.max.apply(null, rows);
     const cell = cw / cols;
-    const cap = o.small ? Math.min(cw * 0.92, H * 0.40) : Math.min(W * 0.22, H * 0.17);
-    const size = Math.min(cell * 0.96, cap) * Math.sqrt(t);
+    const cap = o.small
+      ? Math.min(cw * 0.92, H * 0.40)
+      : (n <= 2 ? Math.min(W * 0.30, H * 0.23) : Math.min(W * 0.24, H * 0.19));
+    const size = Math.min(cell * 0.94, cap) * Math.sqrt(t);
     const rowGap = Math.max(1.2, size * 0.10);
     rows.forEach((cnt, ri) => {
       if (cnt <= 0) return;
@@ -1611,11 +1819,12 @@ function layoutNotice(cv, o, s, dry) {
     const lines = wrapText(ctx, txt, CW - (indent || 0));
     lines.forEach(ln => { t(ln, X + (indent || 0), y + size * 0.86, size, weight, color); y += size * 1.45; });
   }
-  function bullets(arr, size) {
+  function bullets(arr, size, maxW) {
     if (!arr || !arr.length) return;
+    const w = maxW || CW;
     arr.forEach(item => {
       setFont(ctx, size, 500);
-      const lines = wrapText(ctx, item, CW - 4.4);
+      const lines = wrapText(ctx, item, w - 4.4);
       lines.forEach((ln, i) => {
         if (i === 0) {
           if (!dry) { ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(X + 1.3, y + size * 0.52, size * 0.17, 0, Math.PI * 2); ctx.fill(); }
@@ -1647,9 +1856,7 @@ function layoutNotice(cv, o, s, dry) {
   /* 1. 유해성·위험성 분류 */
   head('1. 유해성·위험성 분류');
   const s1y = y;
-  /* 그림문자 — A4 게시물에서 멀리서도 보이도록 크게 (1~3개 22mm, 2줄 이상 18.5mm) */
   const nPic = o.pictograms.length;
-  const picSize = (nPic <= 3 ? 22 : 18.5) * s;
   const picGap = 2.4 * s;
   let picRows = [];
   if (nPic) {
@@ -1657,10 +1864,10 @@ function layoutNotice(cv, o, s, dry) {
     const base = Math.floor(nPic / r), rem = nPic % r;
     for (let i = 0; i < r; i++) picRows.push(base + (i < rem ? 1 : 0));
   }
-  const picRowW = picRows.map(cnt => cnt * picSize + (cnt - 1) * picGap);
-  const picBlockW = picRowW.length ? Math.max.apply(null, picRowW) : 0;
-  const picBlockH = picRows.length ? picRows.length * picSize + (picRows.length - 1) * picGap : 0;
-  const hazardTextW = picBlockW ? CW - picBlockW - 5 * s : CW;
+  const maxPicCols = picRows.length ? Math.max.apply(null, picRows) : 0;
+  const maxPicRows = picRows.length || 0;
+  const picReserveW = nPic ? Math.min(CW * 0.44, maxPicCols === 1 ? 38 * s : (maxPicCols === 2 ? 68 * s : 82 * s)) : 0;
+  const hazardTextW = picReserveW ? CW - picReserveW - 5 * s : CW;
 
   if (o.hazardClass.length) {
     o.hazardClass.forEach(c => {
@@ -1673,53 +1880,79 @@ function layoutNotice(cv, o, s, dry) {
   } else {
     para('원문에 분류 정보가 없습니다.', 3.4 * s, 500, '#64748b');
   }
-  if (nPic && !dry) {
-    let idx = 0;
-    picRows.forEach((cnt, ri) => {
-      const sx = X + CW - picRowW[ri];
-      for (let i = 0; i < cnt; i++) {
-        const img = GHS_IMG[o.pictograms[idx++]];
-        if (img) { try { ctx.drawImage(img, sx + i * (picSize + picGap), s1y + ri * (picSize + picGap), picSize, picSize); } catch (e) {} }
-      }
-    });
+  const s1LeftH = y - s1y;
+  let picBlockH = 0;
+  if (nPic) {
+    const minPic = (nPic <= 3 ? 22 : 18.5) * s;
+    const maxPic = (nPic <= 3 ? 36 : 28) * s;
+    const maxByW = (picReserveW - (maxPicCols - 1) * picGap) / maxPicCols;
+    const idealByH = (s1LeftH - (maxPicRows - 1) * picGap) / maxPicRows;
+    const picSize = Math.max(minPic, Math.min(maxPic, maxByW, Math.max(minPic, idealByH)));
+    const picRowW = picRows.map(cnt => cnt * picSize + (cnt - 1) * picGap);
+    picBlockH = maxPicRows * picSize + (maxPicRows - 1) * picGap;
+    const picOffsetY = s1LeftH > picBlockH ? (s1LeftH - picBlockH) / 2 : 0;
+    if (!dry) {
+      let idx = 0;
+      picRows.forEach((cnt, ri) => {
+        const sx = X + CW - picRowW[ri];
+        for (let i = 0; i < cnt; i++) {
+          const img = GHS_IMG[o.pictograms[idx++]];
+          if (img) { try { ctx.drawImage(img, sx + i * (picSize + picGap), s1y + picOffsetY + ri * (picSize + picGap), picSize, picSize); } catch (e) {} }
+        }
+      });
+    }
   }
   if (picBlockH && s1y + picBlockH + 2 > y) y = s1y + picBlockH + 2;
   y += 1.5;
 
   /* 2. 취급 시 주의사항 */
   head('2. 취급 시 주의사항');
-  bullets(o.handling, 3.45 * s);
-  if (o.ppe.length) {
-    const size = 3.2 * s;
-    const d = 10.4 * s;                 // 보호구 표지 지름(mm)
-    const cardH = d + 2.4 * s;
-    const gapX = 2.2 * s, padX = 2.2 * s, gapT = 1.9 * s;
-    t('적정 보호구', X, y + size * 0.9, size, 800, '#065f46');
-    y += size * 1.9;
-    let cx = X, cy = y;
-    o.ppe.forEach(name => {
-      setFont(ctx, size, 700);
-      const maxT = CW - (padX * 2 + d + gapT);
-      let label = String(name);
-      if (ctx.measureText(label).width > maxT) {
-        while (label.length > 1 && ctx.measureText(label + '…').width > maxT) label = label.slice(0, -1);
-        label += '…';
-      }
-      const w = padX * 2 + d + gapT + ctx.measureText(label).width;
-      if (cx > X && cx + w > X + CW) { cx = X; cy += cardH + gapX; }
-      if (!dry) {
+  const s2y = y;
+  const nPpe = o.ppe.length;
+  const ppeColW = nPpe ? Math.min(CW * 0.42, nPpe === 1 ? 42 * s : 76 * s) : 0;
+  const handlingTextW = ppeColW ? CW - ppeColW - 5 * s : CW;
+  bullets(o.handling, 3.45 * s, handlingTextW);
+  const s2LeftH = y - s2y;
+  if (nPpe) {
+    const rx = X + CW - ppeColW;
+    const labelSize = 3.1 * s;
+    t('적정 보호구', rx, s2y + labelSize * 0.9, labelSize, 800, '#065f46');
+    const gridTop = s2y + labelSize * 1.65;
+    const cols = nPpe === 1 ? 1 : 2;
+    const rows = Math.ceil(nPpe / cols);
+    const gap = 2.2 * s;
+    const cellW = (ppeColW - (cols - 1) * gap) / cols;
+    const availH = Math.max(s2LeftH - (gridTop - s2y), rows * 20 * s);
+    const maxCardH = (availH - (rows - 1) * gap) / rows;
+    const nameSize = 3.0 * s;
+    const d = Math.max(11 * s, Math.min(18.5 * s, cellW * 0.56, maxCardH - nameSize * 1.9 - 3.6 * s));
+    const cardH = Math.max(d + nameSize * 1.9 + 3.6 * s, Math.min(maxCardH, d + nameSize * 2.2 + 5 * s));
+    if (!dry) {
+      o.ppe.forEach((name, idx) => {
+        const r = Math.floor(idx / cols), c = idx % cols;
+        const cx = rx + c * (cellW + gap);
+        const cy = gridTop + r * (cardH + gap);
         ctx.fillStyle = '#f0f6ff'; ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 0.25;
-        roundRect(ctx, cx, cy, w, cardH, 2.0); ctx.fill(); ctx.stroke();
-        const ir = d / 2, icx = cx + padX + ir, icy = cy + cardH / 2;
+        roundRect(ctx, cx, cy, cellW, cardH, 2.2); ctx.fill(); ctx.stroke();
+        const ir = d / 2, icx = cx + cellW / 2;
+        const icy = cy + (cardH - nameSize * 1.45) / 2;
         const img = ppeIcon(name);
         if (img) { try { ctx.drawImage(img, icx - ir, icy - ir, d, d); } catch (e) {} }
         else { ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(icx, icy, ir, 0, Math.PI * 2); ctx.fill(); }
-        setFont(ctx, size, 700); ctx.fillStyle = '#1e3a8a';
-        ctx.fillText(label, icx + ir + gapT, cy + cardH / 2 + size * 0.36);
-      }
-      cx += w + gapX;
-    });
-    y = cy + cardH + 3;
+        setFont(ctx, nameSize, 700); ctx.fillStyle = '#1e3a8a';
+        let label = String(name);
+        const maxT = cellW - 3.2 * s;
+        if (ctx.measureText(label).width > maxT) {
+          while (label.length > 1 && ctx.measureText(label + '…').width > maxT) label = label.slice(0, -1);
+          label += '…';
+        }
+        ctx.textAlign = 'center';
+        ctx.fillText(label, icx, cy + cardH - 2.4 * s);
+        ctx.textAlign = 'left';
+      });
+    }
+    const ppeEndY = gridTop + rows * cardH + (rows - 1) * gap + 1.5;
+    if (ppeEndY > y) y = ppeEndY;
   }
   y += 2;
 

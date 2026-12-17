@@ -738,19 +738,21 @@ function stopAnalyzeProg(done) {
 function extractProductCandidates(text, sections) {
   const s1 = secText(sections && sections[1]);
   const src = s1 || String(text || '').slice(0, 4000);
-  const m = src.match(/(?:가\.\s*제품명|제\s*품\s*명)\s*[:：]?\s*([\s\S]{1,800}?)(?=\n\s*(?:나\.|○\s*용\s*도|권고\s*용도|제조자|2\.|$))/);
+  const m = src.match(/(?:가\s*\.\s*제\s*품\s*명|제\s*품\s*명)\s*[:：]?\s*([\s\S]{1,1000}?)(?=\n\s*(?:나\s*\.|○\s*용\s*도|권고\s*용도|제조자|2\s*\.|$))/);
   if (!m) return [];
   const block = m[1].replace(/\r/g, '');
   const tokens = block.split(/[,\n/;]+/).map(s => s.replace(/^.*[:：]\s*/, '').trim()).filter(Boolean);
-  const sec3 = secText(sections && sections[3]);
+  const sec3 = secText(sections && sections[3]).replace(/\s*-\s*/g, '-');
   const skip = /^(?:용접재료|연강용|고장력강용|피복아크\s*용접봉|티그\s*와이어|해당\s*없음|자료\s*없음|N\/A|-)$/i;
   const out = [];
   const seen = new Set();
-  for (const t of tokens) {
-    if (skip.test(t) || t.length < 2 || t.length > 35) continue;
+  for (let t of tokens) {
+    // pdf.js가 끼워 넣은 공백 정리 (예: "C S - 200" -> "CS-200", "CS - 204" -> "CS-204")
+    t = t.replace(/\s*-\s*/g, '-').replace(/\b([A-Za-z])\s+([A-Za-z0-9])/g, '$1$2').replace(/\b([A-Za-z])\s+([A-Za-z0-9])/g, '$1$2').trim();
+    if (skip.test(t) || /용접재료|피복아크|티그\s*와이어|완제품/.test(t) || t.length < 2 || t.length > 35) continue;
     if (/^(?:0\d{1,3}|1\d{3})\s*-\s*\d{3,4}\s*-\s*\d{4}$/.test(t) || /^[\d\s\-./]+$/.test(t)) continue;
     // 모델명 형태(영문 포함 + 숫자/하이픈 등) 또는 3항 표 헤더에 실제 등장하는 토큰 우선
-    const looksLikeModel = /^[A-Za-z0-9][A-Za-z0-9\-_. ]{1,28}$/.test(t) && /[A-Za-z]/.test(t);
+    const looksLikeModel = /^[A-Za-z0-9][A-Za-z0-9\-_.]{1,28}$/.test(t) && /[A-Za-z]/.test(t) && /[\d\-]/.test(t);
     const inSec3 = sec3 && sec3.indexOf(t) > -1;
     if ((looksLikeModel || inSec3) && !seen.has(t)) {
       seen.add(t);

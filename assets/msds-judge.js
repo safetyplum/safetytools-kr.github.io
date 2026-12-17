@@ -27,7 +27,7 @@
     ok: { code: 'ok', glyph: '●', label: '해당' },
     cond: { code: 'cond', glyph: '◐', label: '조건부' },
     excl: { code: 'excl', glyph: '○', label: '제외 가능' },
-    unk: { code: 'unk', glyph: '?', label: '확인불가' },
+    unk: { code: 'unk', glyph: '⚠', label: '공급자 확인' },
     none: { code: 'none', glyph: '–', label: '비해당' }
   };
   var RANK = { ok: 5, cond: 4, unk: 3, excl: 2, none: 1 };
@@ -493,7 +493,8 @@
     // 3) 영업비밀·성분 미상
     if (!sub) {
       var nm = norm(s.name);
-      var generic = !nm || nm.length < 2 || /영업비밀|비공개|성분|첨가제|기타|잔량|balance/.test(nm);
+      var hasCas = !!(s.cas && /^\d{2,7}-\d{2}-\d$/.test(String(s.cas).trim()));
+      var generic = !nm || /영업비밀|비공개|성분|첨가제|기타|잔량|balance/.test(nm) || (nm.length < 2 && !hasCas);
       if (tradeSecret || generic) {
         entry.measurement = mk('unk', '성분명·CAS가 공개되지 않아 별표 21과 대조할 수 없습니다.', '공급자에게 성분 공개 요청(산업안전보건법 제112조)');
         entry.special = mk('unk', '성분명·CAS가 공개되지 않아 별표 22와 대조할 수 없습니다.', '');

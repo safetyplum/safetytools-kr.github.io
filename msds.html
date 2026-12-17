@@ -108,15 +108,27 @@
 
     .btn.danger { background: #fff5f5; border-color: #fecaca; color: #b91c1c; }
     .btn.danger:hover { background: #fee2e2; border-color: #fca5a5; }
-    .prod-box { margin-bottom: 12px; padding: 12px 14px; border: 1.5px solid var(--primary-border); background: var(--primary-light); border-radius: 12px; }
+    .prod-box { margin-bottom: 12px; padding: 12px 14px; border: 1.5px solid var(--primary-border); background: var(--primary-light); border-radius: 12px; transition: background .15s, border-color .15s; }
+    .prod-box.disabled { background: var(--slate-50); border-color: var(--slate-200); }
     .prod-title { font-size: 13px; font-weight: 800; color: var(--primary-darker); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .prod-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .prod-chip { appearance: none; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--slate-700);
-      background: #fff; border: 1.5px solid var(--slate-200); border-radius: 9999px; padding: 5px 11px; cursor: pointer; }
-    .prod-chip:hover { border-color: var(--primary); color: var(--primary-darker); }
-    .prod-chip.on { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
-    .prod-input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .prod-input-row input { flex: 1 1 220px; background: #fff; }
+    .prod-box.disabled .prod-title { color: var(--slate-500); }
+    .prod-dd { position: relative; }
+    .prod-dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
+      font-family: inherit; font-size: 13px; font-weight: 700; color: var(--slate-900); background: #fff;
+      border: 1.5px solid var(--primary-border); border-radius: 10px; cursor: pointer; text-align: left; }
+    .prod-dd-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .prod-dd-btn:disabled { background: var(--slate-100); border-color: var(--slate-200); color: var(--slate-400); cursor: not-allowed; }
+    .prod-dd-arrow { font-size: 12px; color: var(--slate-500); flex-shrink: 0; transition: transform .15s; }
+    .prod-dd.open .prod-dd-arrow { transform: rotate(180deg); }
+    .prod-dd-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; background: #fff;
+      border: 1.5px solid var(--primary-border); border-radius: 12px; box-shadow: 0 10px 26px rgba(15,23,42,.12);
+      max-height: 240px; overflow-y: auto; padding: 6px; display: none; }
+    .prod-dd.open .prod-dd-menu { display: block; }
+    .prod-dd-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px;
+      border: 0; background: transparent; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600;
+      color: var(--slate-800); cursor: pointer; text-align: left; }
+    .prod-dd-opt:hover { background: var(--primary-light); color: var(--primary-darker); }
+    .prod-dd-opt.on { background: var(--primary); color: #fff; font-weight: 800; }
     .target-banner { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--primary-darker);
       background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: 8px; padding: 5px 10px; margin-bottom: 10px; }
     .prog-wrap { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
@@ -359,12 +371,14 @@
   <div class="card" id="aiCard" style="display:none">
     <div class="card-title">2️⃣ AI 요약 · 법적 관리 대상</div>
     <div class="card-desc">추출된 값을 화면에서 바로 고칠 수 있습니다. 고친 내용이 경고표지·관리요령에 그대로 반영됩니다.</div>
-    <div class="prod-box" id="prodBox" style="display:none">
-      <div class="prod-title"><span id="prodTitle">🎯 특정 제품만 골라 분석 (용접봉 등 다중 제품 MSDS용)</span></div>
-      <div class="prod-chips" id="prodChips" style="display:none"></div>
-      <div class="prod-input-row">
-        <input type="text" id="targetProductInput" placeholder="예: CR-13, TGC-80Ni1 (비워 두면 문서 전체 기준 분석)">
-        <button type="button" class="btn small" id="btnClearProduct" style="display:none">선택 해제</button>
+    <div class="prod-box disabled" id="prodBox" style="display:none">
+      <div class="prod-title"><span id="prodTitle">🎯 다중 제품 선택 (단일 제품 문서 · 비활성화)</span></div>
+      <div class="prod-dd" id="prodDropdown">
+        <button type="button" class="prod-dd-btn" id="prodSelectBtn" disabled>
+          <span id="prodSelectLabel">단일 제품 MSDS입니다 (선택 불가)</span>
+          <span class="prod-dd-arrow">▾</span>
+        </button>
+        <div class="prod-dd-menu" id="prodSelectMenu" role="listbox"></div>
       </div>
     </div>
     <div class="btn-row" style="margin-top:0">
@@ -756,55 +770,59 @@ function clearSummaryForProductChange(msg) {
   if (msg) $('analyzeStatus').textContent = msg;
 }
 
+let prodDropdownBound = false;
 function renderProductPicker() {
-  const box = $('prodBox'), title = $('prodTitle'), chips = $('prodChips');
-  const inp = $('targetProductInput'), clr = $('btnClearProduct');
+  const box = $('prodBox'), title = $('prodTitle');
+  const dd = $('prodDropdown'), btn = $('prodSelectBtn'), label = $('prodSelectLabel'), menu = $('prodSelectMenu');
   const cands = S.productCandidates || [];
   box.style.display = 'block';
-  inp.value = S.targetProduct || '';
-  clr.style.display = S.targetProduct ? 'inline-flex' : 'none';
+
+  if (!prodDropdownBound) {
+    prodDropdownBound = true;
+    btn.addEventListener('click', e => {
+      if (btn.disabled) return;
+      e.stopPropagation();
+      dd.classList.toggle('open');
+    });
+    document.addEventListener('click', e => {
+      if (!dd.contains(e.target)) dd.classList.remove('open');
+    });
+  }
 
   if (cands.length >= 2) {
-    title.textContent = `📦 다중 제품 MSDS 감지됨 (${cands.length}종) — 분석할 제품 1개를 선택하세요`;
-    chips.style.display = 'flex';
-    chips.innerHTML = cands.map(c => {
-      const on = S.targetProduct === c.name ? ' on' : '';
-      return `<button type="button" class="prod-chip${on}" data-prod="${esc(c.name)}">${esc(c.name)}</button>`;
+    box.classList.remove('disabled');
+    btn.disabled = false;
+    title.textContent = `📦 다중 제품 MSDS 감지됨 (${cands.length}종) — 목록에서 제품 선택`;
+    label.textContent = S.targetProduct ? `선택됨: ${S.targetProduct}` : `제품을 선택하세요 (${cands.length}종 중 1개)`;
+    const opts = [{ name: '', label: '전체 제품 기준 분석 (선택 안 함)' }].concat(
+      cands.map(c => ({ name: c.name, label: c.name }))
+    );
+    menu.innerHTML = opts.map(o => {
+      const on = (S.targetProduct || '') === o.name ? ' on' : '';
+      return `<button type="button" class="prod-dd-opt${on}" role="option" data-prod="${esc(o.name)}"><span>${esc(o.label)}</span>${on ? '<span>✓</span>' : ''}</button>`;
     }).join('');
-    chips.querySelectorAll('.prod-chip').forEach(btn => {
-      btn.onclick = () => {
-        const val = btn.dataset.prod || '';
-        const next = (S.targetProduct === val) ? '' : val;
-        S.targetProduct = next;
+    menu.querySelectorAll('.prod-dd-opt').forEach(opt => {
+      opt.onclick = () => {
+        const val = opt.dataset.prod || '';
+        dd.classList.remove('open');
+        if (S.targetProduct === val && S.a) return;
+        S.targetProduct = val;
         renderProductPicker();
-        if (S.a && S.analyzedProduct !== next) {
-          clearSummaryForProductChange(next
-            ? `선택 제품(${next}) 기준으로 다시 "AI로 요약하기"를 눌러 주세요.`
-            : '전체 제품 기준으로 다시 "AI로 요약하기"를 눌러 주세요.');
+        if (val) {
+          analyzeMsds(false);
+        } else if (S.a) {
+          analyzeMsds(false);
         }
       };
     });
   } else {
-    title.textContent = '🎯 특정 제품만 골라 분석하기 (용접봉 등 다중 제품 MSDS용 · 선택)';
-    chips.style.display = 'none';
-    chips.innerHTML = '';
+    box.classList.add('disabled');
+    dd.classList.remove('open');
+    btn.disabled = true;
+    title.textContent = '🎯 다중 제품 선택 (단일 제품 문서 · 비활성화)';
+    label.textContent = '단일 제품 MSDS입니다 (선택 불가)';
+    menu.innerHTML = '';
   }
-
-  inp.oninput = () => {
-    S.targetProduct = inp.value.trim();
-    clr.style.display = S.targetProduct ? 'inline-flex' : 'none';
-    chips.querySelectorAll('.prod-chip').forEach(b => b.classList.toggle('on', b.dataset.prod === S.targetProduct));
-    if (S.a && S.analyzedProduct !== S.targetProduct) {
-      clearSummaryForProductChange(S.targetProduct
-        ? `선택 제품(${S.targetProduct}) 기준으로 다시 "AI로 요약하기"를 눌러 주세요.`
-        : '전체 제품 기준으로 다시 "AI로 요약하기"를 눌러 주세요.');
-    }
-  };
-  clr.onclick = () => {
-    S.targetProduct = '';
-    renderProductPicker();
-    if (S.a && S.analyzedProduct) clearSummaryForProductChange('제품 선택을 해제했습니다. 필요하면 다시 요약해 주세요.');
-  };
 }
 
 function resetAll(openPicker) {
@@ -1103,7 +1121,7 @@ async function runAnalyze(forceRefresh) {
 
   abortAnalyze();
   analyzeAborted = false;
-  const targetProd = (($('targetProductInput') && $('targetProductInput').value) || S.targetProduct || '').trim();
+  const targetProd = (S.targetProduct || '').trim();
   S.targetProduct = targetProd;
 
   if (!forceRefresh && S.fileHash) {

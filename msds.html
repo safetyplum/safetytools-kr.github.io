@@ -2134,12 +2134,12 @@ async function drawNotice() {
   const o = noticeData();
   const cv = $('noticeCanvas');
   let s = 1.44;
-  for (; s > 0.62; s -= 0.03) {
+  for (; s > 0.48; s -= 0.025) {
     const end = layoutNotice(cv, o, s, true, 0);
-    if (end <= 297 - 18) break;
+    if (end <= 297 - 17) break;
   }
   const baseEnd = layoutNotice(cv, o, s, true, 0);
-  const extraY = Math.max(0, (297 - 19) - baseEnd);
+  const extraY = Math.max(0, (297 - 18) - baseEnd);
   const endY = layoutNotice(cv, o, s, false, extraY);
   if (297 - (endY || 0) >= 5) drawMark(cv, { W: 210, H: 297, dpi: 300 });
   $('noticePreview').style.display = 'block';
@@ -2212,7 +2212,8 @@ function layoutNotice(cv, o, s, dry, extraY) {
   y += 2.2 + secGap * 0.5;
 
   /* 섹션 헬퍼 */
-  const headH = 8.2;
+  const sf = Math.min(1.08, Math.max(0.8, s));
+  const headH = 7.6 * sf;
   function head(title) {
     if (!dry) {
       ctx.fillStyle = '#ecfdf5';
@@ -2220,8 +2221,8 @@ function layoutNotice(cv, o, s, dry, extraY) {
       ctx.fillStyle = '#10b981';
       ctx.fillRect(X, y, 2.0, headH);
     }
-    t(title, X + 5.6, y + 5.7, 4.35 * Math.min(1.2, s), 800, '#065f46');
-    y += headH + 3.0 + secGap * 0.35;
+    t(title, X + 5.4, y + headH * 0.7, 4.3 * Math.min(1.15, s), 800, '#065f46');
+    y += headH + 2.4 * sf + secGap * 0.35;
   }
   function para(txt, size, weight, color, indent) {
     if (!txt) return;
@@ -2337,24 +2338,24 @@ function layoutNotice(cv, o, s, dry, extraY) {
   head('2. 취급 시 주의사항');
   const s2y = y;
   const nPpe = o.ppe.length;
-  const ppeColW = nPpe ? Math.min(CW * 0.43, nPpe === 1 ? 46 * Math.min(1.2, s) : 80 * Math.min(1.2, s)) : 0;
-  const handlingTextW = ppeColW ? CW - ppeColW - 5 * Math.min(1.2, s) : CW;
+  const ppeColW = nPpe ? Math.min(CW * (nPpe >= 5 ? 0.48 : 0.43), nPpe === 1 ? 46 * Math.min(1.15, s) : (nPpe >= 5 ? 92 * Math.min(1.15, s) : 80 * Math.min(1.15, s))) : 0;
+  const handlingTextW = ppeColW ? CW - ppeColW - 5 * Math.min(1.15, s) : CW;
   bullets((o.handling && o.handling.length) ? o.handling : ['원문 내 별도 기재 없음'], 3.65 * s, handlingTextW);
   const s2LeftH = y - s2y;
   if (nPpe) {
     const rx = X + CW - ppeColW;
-    const labelSize = 3.35 * Math.min(1.2, s);
+    const labelSize = 3.35 * Math.min(1.15, s);
     t('적정 보호구', rx, s2y + labelSize * 0.9, labelSize, 800, '#065f46');
-    const gridTop = s2y + labelSize * 1.65;
-    const cols = nPpe === 1 ? 1 : 2;
+    const gridTop = s2y + labelSize * 1.55;
+    const cols = nPpe === 1 ? 1 : (nPpe >= 5 ? 3 : 2);
     const rows = Math.ceil(nPpe / cols);
-    const gap = 2.4 * Math.min(1.2, s);
+    const gap = 2.0 * Math.min(1.15, s);
     const cellW = (ppeColW - (cols - 1) * gap) / cols;
-    const availH = Math.max(s2LeftH - (gridTop - s2y), rows * 22 * Math.min(1.2, s));
+    const availH = Math.max(s2LeftH - (gridTop - s2y), rows * 18 * Math.min(1.15, s));
     const maxCardH = (availH - (rows - 1) * gap) / rows;
-    const nameSize = 3.15 * Math.min(1.2, s);
-    const d = Math.max(12 * s, Math.min(20 * Math.min(1.2, s), cellW * 0.56, maxCardH - nameSize * 2.0 - 4 * Math.min(1.2, s)));
-    const cardH = Math.max(d + nameSize * 2.0 + 4.0, Math.min(maxCardH, d + nameSize * 2.4 + 5.5));
+    const nameSize = (cols === 3 ? 2.85 : 3.15) * Math.min(1.15, s);
+    const d = Math.max(10 * s, Math.min(18 * Math.min(1.15, s), cellW * 0.56, maxCardH - nameSize * 1.9 - 3.4 * Math.min(1.15, s)));
+    const cardH = Math.max(d + nameSize * 1.9 + 3.4, Math.min(maxCardH, d + nameSize * 2.2 + 4.8));
     if (!dry) {
       o.ppe.forEach((name, idx) => {
         const r = Math.floor(idx / cols), c = idx % cols;

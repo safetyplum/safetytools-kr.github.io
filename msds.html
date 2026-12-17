@@ -2333,17 +2333,21 @@ function layoutNotice(cv, o, s, dry, extraY) {
   const picReserveW = nPic ? Math.min(CW * 0.48, maxPicCols === 1 ? 46 * Math.min(1.2, s) : (maxPicCols === 2 ? 82 * Math.min(1.2, s) : 92 * Math.min(1.2, s))) : 0;
   const hazardTextW = picReserveW ? CW - picReserveW - 5 * Math.min(1.15, s) : CW;
 
-  const hazSize = 4.15 * s;
+  const hazSize = 4.05 * s;
+  const hazLineH = hazSize * 1.34;
+  const hazPadY = 1.4 * Math.min(1.15, s);
+  const hazBaseGap = hazSize * 0.36;
   const hazLinesAll = [];
   if (o.hazardClass.length) {
     o.hazardClass.forEach(c => {
       setFont(ctx, hazSize, 700);
-      hazLinesAll.push(wrapText(ctx, c, hazardTextW));
+      hazLinesAll.push(wrapText(ctx, c, hazardTextW - 8.0));
     });
   }
+  const hazCardHeights = hazLinesAll.map(lines => hazPadY * 2 + (lines.length - 1) * hazLineH + hazSize * 0.82);
   let s1LeftH = 0;
   if (hazLinesAll.length) {
-    hazLinesAll.forEach(lines => { s1LeftH += lines.length * hazSize * 1.46 + 1.1; });
+    s1LeftH = hazCardHeights.reduce((a, b) => a + b, 0) + Math.max(0, hazLinesAll.length - 1) * hazBaseGap;
   } else {
     s1LeftH = 3.7 * s * 1.48;
   }
@@ -2363,16 +2367,33 @@ function layoutNotice(cv, o, s, dry, extraY) {
     picBlockH = maxPicRows * picSize + (maxPicRows - 1) * picGap;
   }
   const s1H = Math.max(s1LeftH, picBlockH);
-  const s1TextOffsetY = s1H > s1LeftH ? (s1H - s1LeftH) / 2 : 0;
   const picOffsetY = s1H > picBlockH ? (s1H - picBlockH) / 2 : 0;
 
-  y += s1TextOffsetY;
   if (hazLinesAll.length) {
-    hazLinesAll.forEach(lines => {
-      lines.forEach(ln => { t(ln, X, y + hazSize * 0.86, hazSize, 700, '#111827'); y += hazSize * 1.46; });
-      y += 1.1;
+    const hazExtra = Math.max(0, s1H - s1LeftH);
+    const hazTopPad = hazLinesAll.length === 1 ? hazExtra / 2 : Math.min(hazExtra * 0.1, 2.5);
+    const hazDistGap = hazLinesAll.length > 1 ? hazBaseGap + (hazExtra - hazTopPad * 2) / (hazLinesAll.length - 1) : hazBaseGap;
+    let hzy = s1y + hazTopPad;
+    hazLinesAll.forEach((lines, idx) => {
+      const cardH = hazCardHeights[idx];
+      if (!dry) {
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.25;
+        roundRect(ctx, X, hzy, hazardTextW, cardH, 2.0); ctx.fill(); ctx.stroke();
+      }
+      const visH = (lines.length - 1) * hazLineH + hazSize * 0.80;
+      let ly = hzy + (cardH - visH) / 2 - hazSize * 0.08;
+      if (!dry) {
+        ctx.fillStyle = '#059669';
+        ctx.beginPath(); ctx.arc(X + 3.8, ly + hazSize * 0.48, hazSize * 0.21, 0, Math.PI * 2); ctx.fill();
+      }
+      lines.forEach(ln => {
+        t(ln, X + 7.2, ly + hazSize * 0.86, hazSize, 700, '#111827');
+        ly += hazLineH;
+      });
+      hzy += cardH + (idx < hazLinesAll.length - 1 ? hazDistGap : 0);
     });
   } else {
+    y += s1H > s1LeftH ? (s1H - s1LeftH) / 2 : 0;
     para('원문에 분류 정보가 없습니다.', 3.7 * s, 500, '#64748b');
   }
   if (nPic && !dry) {
@@ -2400,8 +2421,9 @@ function layoutNotice(cv, o, s, dry, extraY) {
     return wrapText(ctx, item, handlingTextW - 8.2);
   });
   const hBaseItemGap = hFs * 0.45;
-  const hCardPadY = 2.0 * Math.min(1.15, s);
-  const hMinH = hLinesAll.reduce((acc, lines) => acc + hCardPadY * 2 + lines.length * hFs * 1.36, 0) + Math.max(0, hLinesAll.length - 1) * hBaseItemGap;
+  const hLineH = hFs * 1.34;
+  const hCardPadY = 1.9 * Math.min(1.15, s);
+  const hMinH = hLinesAll.reduce((acc, lines) => acc + hCardPadY * 2 + (lines.length - 1) * hLineH + hFs * 0.82, 0) + Math.max(0, hLinesAll.length - 1) * hBaseItemGap;
 
   let ppeBlockH = 0;
   let rx = 0, labelSize = 0, gridTop = 0, cols = 1, rows = 1, gap = 0, cellW = 0, ppeNameSize = 0, ppeCardH = 0, d = 0;
@@ -2427,17 +2449,18 @@ function layoutNotice(cv, o, s, dry, extraY) {
   const hDistGap = hLinesAll.length > 1 ? hBaseItemGap + (hExtra - hTopPad * 2) / (hLinesAll.length - 1) : hBaseItemGap;
   let hy = s2y + hTopPad;
   hLinesAll.forEach((lines, idx) => {
-    const itemH = hCardPadY * 2 + lines.length * hFs * 1.36;
+    const itemH = hCardPadY * 2 + (lines.length - 1) * hLineH + hFs * 0.82;
+    const visH = (lines.length - 1) * hLineH + hFs * 0.80;
+    let ly = hy + (itemH - visH) / 2 - hFs * 0.08;
     if (!dry) {
       ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.25;
       roundRect(ctx, X, hy, handlingTextW, itemH, 2.0); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#059669';
-      ctx.beginPath(); ctx.arc(X + 4.0, hy + hCardPadY + hFs * 0.52, hFs * 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(X + 4.0, ly + hFs * 0.48, hFs * 0.22, 0, Math.PI * 2); ctx.fill();
     }
-    let ly = hy + hCardPadY;
     lines.forEach(ln => {
       t(ln, X + 7.6, ly + hFs * 0.86, hFs, 700, '#0f172a');
-      ly += hFs * 1.36;
+      ly += hLineH;
     });
     hy += itemH + (idx < hLinesAll.length - 1 ? hDistGap : 0);
   });
@@ -2599,36 +2622,40 @@ function layoutNotice(cv, o, s, dry, extraY) {
     for (let r = 0; r < spRows; r++) {
       const iL = r * 2, iR = r * 2 + 1;
       const hasR = iR < spillArr.length;
+      const spLineH = spFs * 1.34;
       if (!hasR) {
         setFont(ctx, spFs, 700);
         const lines = wrapText(ctx, spillArr[iL], CW - spPad * 2 - 5.5);
-        const cardH = spPad * 2 + lines.length * spFs * 1.34;
+        const cardH = spPad * 2 + (lines.length - 1) * spLineH + spFs * 0.82;
         if (!dry) {
           ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.28;
           roundRect(ctx, X, y, CW, cardH, 2.2); ctx.fill(); ctx.stroke();
         }
-        let ly = y + spPad;
+        const visH = (lines.length - 1) * spLineH + spFs * 0.80;
+        let ly = y + (cardH - visH) / 2 - spFs * 0.08;
         lines.forEach((ln, li) => {
-          if (li === 0 && !dry) { ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(X + spPad + 1.5, ly + spFs * 0.52, spFs * 0.2, 0, Math.PI * 2); ctx.fill(); }
+          if (li === 0 && !dry) { ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(X + spPad + 1.5, ly + spFs * 0.48, spFs * 0.2, 0, Math.PI * 2); ctx.fill(); }
           t(ln, X + spPad + 5.2, ly + spFs * 0.86, spFs, 700, '#111827');
-          ly += spFs * 1.34;
+          ly += spLineH;
         });
         y += cardH + 1.8;
       } else {
         setFont(ctx, spFs, 700);
         const lL = wrapText(ctx, spillArr[iL], spColW - spPad * 2 - 5.5);
         const lR = wrapText(ctx, spillArr[iR], spColW - spPad * 2 - 5.5);
-        const cardH = spPad * 2 + Math.max(lL.length, lR.length) * spFs * 1.34;
+        const maxLines = Math.max(lL.length, lR.length);
+        const cardH = spPad * 2 + (maxLines - 1) * spLineH + spFs * 0.82;
         [[X, lL], [X + spColW + spGap, lR]].forEach(([cx, lines]) => {
           if (!dry) {
             ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.28;
             roundRect(ctx, cx, y, spColW, cardH, 2.2); ctx.fill(); ctx.stroke();
           }
-          let ly = y + spPad + (cardH - spPad * 2 - lines.length * spFs * 1.34) / 2;
+          const visH = (lines.length - 1) * spLineH + spFs * 0.80;
+          let ly = y + (cardH - visH) / 2 - spFs * 0.08;
           lines.forEach((ln, li) => {
-            if (li === 0 && !dry) { ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(cx + spPad + 1.5, ly + spFs * 0.52, spFs * 0.2, 0, Math.PI * 2); ctx.fill(); }
+            if (li === 0 && !dry) { ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(cx + spPad + 1.5, ly + spFs * 0.48, spFs * 0.2, 0, Math.PI * 2); ctx.fill(); }
             t(ln, cx + spPad + 5.2, ly + spFs * 0.86, spFs, 700, '#111827');
-            ly += spFs * 1.34;
+            ly += spLineH;
           });
         });
         y += cardH + 1.8;

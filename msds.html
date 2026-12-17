@@ -812,9 +812,9 @@ function renderProductPicker() {
         S.targetProduct = val;
         renderProductPicker();
         if (val) {
-          analyzeMsds(false);
+          runAnalyze(false);
         } else if (S.a) {
-          analyzeMsds(false);
+          runAnalyze(false);
         }
       };
     });

@@ -602,16 +602,19 @@
           '분무 시에는 습기·밀폐를 이유로 한 제외가 적용되지 않습니다.');
       }
       if (FORM_LIQUIDY[ctx.form] || ctx.form === 'unknown') {
-        if (ctx.form === 'unknown') {
-          return mk('cond', '별표 21 제3호 가목 광물성 분진' + where + ' — 성상을 확인하지 못했습니다.',
-            '9항 외관·성상을 확인하거나 아래 질문에 답하면 바로 다시 판정합니다.');
-        }
         if (ctx.abrasion === true) {
           return mk('ok', '별표 21 제3호 가목 광물성 분진' + where + ' — 경화 후 연마·절단으로 분진이 발생합니다.',
             '분진작업(별표 16 제6호·제21호 등)에 해당할 수 있습니다.');
         }
         if (ctx.wet === true) {
           return mk('excl', '시행규칙 제186조제1항제3호·안전보건규칙 별표 16 — 습기가 있는 상태의 작업은 분진작업에서 제외됩니다.', '측정은 면제되나 국소배기·보호구 의무는 남습니다.');
+        }
+        if (ctx.form === 'unknown') {
+          if (ctx.wet === false) {
+            return mk('ok', '별표 21 제3호 가목 광물성 분진' + where + ' — 건식 작업으로 분진 발생이 예상됩니다.', entry.dustGroup === '규산(석영)' ? '결정형 규산은 별표 23 제4호(첫 검진 12개월·주기 12개월)입니다.' : '');
+          }
+          return mk('cond', '별표 21 제3호 가목 광물성 분진' + where + ' — 성상(습식/건식)을 확인하지 못했습니다.',
+            '건식/습식 작업 형태를 선택하면 바로 다시 판정합니다.');
         }
         return mk('excl', '시행규칙 제186조제1항제3호·안전보건규칙 별표 16·제606조 — ' + ctx.formLabel + ' 상태로 취급해 분진이 흩날리지 않는 경우 분진작업에서 제외됩니다.',
           '경화 후 연마·절단하거나 분말로 다시 다루면 제외가 무효가 됩니다.');
@@ -631,6 +634,10 @@
         return mk('ok', '철(Fe)은 용접 시 고온 산화되어 산화철(분진·흄) 및 용접 흄으로 발생합니다(별표 21 제1호 나목 산화철 · 제3호 바목 용접 흄).',
           '실제 작업환경측정 시 용접 흄 외에 산화철 별도 측정 여부는 공정·측정기관과 확인하세요.');
       }
+      if (ctx.welding === false && ctx.abrasion !== true && ctx.spray !== true) {
+        return mk('excl', '시행규칙 제186조제1항 본문 — 용접·연마 등 산화철(분진·흄) 발생 공정이 없는 일반 취급은 노출 근로자가 없어 제외됩니다.',
+          '용접·가열·연마 작업이 추가되면 다시 대상이 됩니다.');
+      }
       return mk('cond', '원료는 금속 철(7439-89-6)이나, 용접·가열·연마 등으로 산화철(분진·흄)이 발생하면 별표 21 대상이 됩니다.',
         '상온 고형 취급으로 흄·분진이 비산하지 않으면 제외됩니다.');
     }
@@ -645,6 +652,10 @@
       }
       if (ctx.abrasion === true) {
         return mk('ok', formNote + ' — 연마·절단으로 분진이 발생합니다.', '');
+      }
+      if (ctx.welding === false && ctx.form !== 'powder') {
+        return mk('excl', formNote + ' + 시행규칙 제186조제1항 본문 — 용접·분무·연마 등 분진·흄 비산 공정이 없는 일반 취급 시 제외됩니다.',
+          '용접·가열·연마 공정으로 바뀌면 제외가 무효가 됩니다.');
       }
       if (ctx.form === 'powder') {
         return mk('ok', formNote + ' — 분말 상태로 취급해 분진·흄 노출이 예상됩니다.', '');
@@ -683,19 +694,28 @@
         return mk('excl', '별표 22는 "유해인자에 노출되는 업무에 종사하는 근로자"가 대상입니다(제201조·제202조). ' + ctx.formLabel + ' 상태로 분진 노출 업무가 없으면 대상이 아닙니다.',
           '작업환경측정의 분진작업 면제(별표 16)와 근거가 다르니, 노출 업무가 있는지를 기준으로 판단하세요.');
       }
-      if (ctx.form === 'unknown') return mk('cond', '별표 22 제2호 나목 광물성 분진 — 성상·노출 업무 확인 필요.', cycle);
       if (ctx.wet === true) return mk('cond', '습식 작업으로 분진 노출이 적더라도 특검에는 별표 16 같은 면제 규정이 없습니다.', '노출 업무 여부와 건강진단 필요성을 담당자·측정기관과 확인하세요.');
+      if (ctx.form === 'unknown') {
+        if (ctx.wet === false) return mk('ok', '별표 22 제2호 나목 광물성 분진 — 건식 작업으로 분진 노출 업무가 예상됩니다.', cycle);
+        return mk('cond', '별표 22 제2호 나목 광물성 분진 — 성상(습식/건식)·노출 업무 확인 필요.', cycle);
+      }
       return mk('ok', '별표 22 제2호 나목 광물성 분진 — 분진 노출 업무가 예상됩니다.', cycle);
     }
     if (entry.flags.oxidizedFromIron) {
       if (ctx.welding === true) {
         return mk('ok', '별표 22 제2호 나목·마목 — 용접 시 산화철(분진·흄) 및 용접 흄 노출 업무입니다.', cycle);
       }
+      if (ctx.welding === false && ctx.abrasion !== true && ctx.spray !== true) {
+        return mk('excl', '별표 22는 노출 업무 종사 근로자가 대상입니다(제201조·제202조). 용접·산화 공정이 없으면 대상이 아닙니다.', '');
+      }
       return mk('cond', '원료는 금속 철(7439-89-6)이나, 용접·산화 공정으로 산화철 분진·흄 노출 시 별표 22 대상입니다.', cycle);
     }
     if (sub.g === 'met') {
       var formMetal = (laws.formMetals || {})[firstCas(sub.c)];
       if (ctx.welding === true) return mk('ok', '별표 22 제2호 나목 금속류 — 용접·흄 노출 업무입니다.', cycle);
+      if (ctx.welding === false && ctx.abrasion !== true && ctx.spray !== true && ctx.form !== 'powder') {
+        return mk('excl', '별표 22는 노출 업무 종사 근로자가 대상입니다(제201조·제202조). 용접·분진·흄 비산 공정이 없으면 대상이 아닙니다.', '');
+      }
       if (FORM_LIQUIDY[ctx.form] && ctx.abrasion !== true && ctx.spray !== true) {
         return mk('excl', '별표 22는 노출 업무 종사 근로자가 대상입니다(제201조·제202조). ' + ctx.formLabel + '에 고정되어 흄·분진 노출 업무가 없으면 대상이 아닙니다.',
           formMetal ? '별표 21의 노출형태 지정(' + formMetal + ')과 같은 취지로 보았습니다.' : '');

@@ -184,6 +184,11 @@
       background: #fff; border: 1.5px solid var(--slate-200); border-radius: 9999px; padding: 5px 11px; cursor: pointer; }
     .qchips2 .qchip.yes { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
     .qchips2 .qchip.no { background: var(--slate-100); border-color: var(--slate-300); color: var(--slate-500); text-decoration: line-through; }
+    .cond-opts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .cond-opt { appearance: none; font-family: inherit; font-size: 11px; font-weight: 700; color: #92400e; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; padding: 2px 7px; cursor: pointer; line-height: 1.4; }
+    .cond-opt:hover { background: #fef3c7; border-color: #f59e0b; }
+    .cond-opt.on { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .cond-opt.off { background: var(--slate-100); border-color: var(--slate-300); color: var(--slate-500); }
     .jt-wrap { overflow-x: auto; margin-top: 10px; border: 1px solid var(--slate-200); border-radius: 10px; background: #fff; }
     .jtable { width: 100%; border-collapse: collapse; font-size: 12px; }
     .jtable th, .jtable td { border-bottom: 1px solid var(--slate-100); padding: 7px 9px; text-align: left; vertical-align: top; }
@@ -1395,6 +1400,27 @@ function judgeBoxHTML() {
   const specialList = [];
   const specialCondList = [];
   const mgmtList = [];
+  const condOptsHTML = (s) => {
+    const mLvl = s.measurement && s.measurement.level;
+    const spLvl = s.special && s.special.level;
+    const isCond = mLvl === 'cond' || spLvl === 'cond';
+    const isDust = (s.flags && s.flags.dust) || s.group === 'powder';
+    const isMet = s.group === 'met';
+    const btns = [];
+    if (isDust && (isCond || S.answers.wetWork != null)) {
+      btns.push('<button type="button" class="cond-opt' + (S.answers.wetWork === false ? ' on' : '') + '" data-ans-set="wetWork:false">건식 작업</button>');
+      btns.push('<button type="button" class="cond-opt' + (S.answers.wetWork === true ? ' on' : '') + '" data-ans-set="wetWork:true">습식(물 뿌림)</button>');
+    }
+    if (isMet && (isCond || S.answers.welding != null)) {
+      btns.push('<button type="button" class="cond-opt' + (S.answers.welding === true ? ' on' : '') + '" data-ans-set="welding:true">용접·고온</button>');
+      btns.push('<button type="button" class="cond-opt' + (S.answers.welding === false ? ' on' : '') + '" data-ans-set="welding:false">일반 취급(비산 없음)</button>');
+    }
+    if ((isDust || isMet) && (isCond || S.answers.spray != null) && !isMet) {
+      btns.push('<button type="button" class="cond-opt' + (S.answers.spray === true ? ' on' : '') + '" data-ans-set="spray:' + (S.answers.spray === true ? 'null' : 'true') + '">분무·에어로졸</button>');
+    }
+    return btns.length ? '<div class="cond-opts">' + btns.join('') + '</div>' : '';
+  };
+
   const rows = (j.all || []).map(s => {
     const basis = [s.measurement && s.measurement.basis, s.measurement && s.measurement.note].filter(Boolean).join(' ');
     const sbasis = [s.special && s.special.basis, s.special && s.special.note].filter(Boolean).join(' ');
@@ -1415,7 +1441,7 @@ function judgeBoxHTML() {
     else if (isMgmtCond) tags.push('<span class="badge cond">관리대상(조건확인)</span>');
     if (s.psm) tags.push(esc(s.psm.basis.replace(/^시행령 별표 13 — /, '')));
     return '<tr' + (warn ? ' class="warn"' : '') + '>'
-      + '<td>' + formatSubNameHTML(dispName, cn) + (s.cas ? '<div class="hint">' + esc(s.cas) + (s.casCheck && !s.casCheck.valid ? ' ⚠ 체크섬' : '') + '</div>' : '') + '</td>'
+      + '<td>' + formatSubNameHTML(dispName, cn) + (s.cas ? '<div class="hint">' + esc(s.cas) + (s.casCheck && !s.casCheck.valid ? ' ⚠ 체크섬' : '') + '</div>' : '') + condOptsHTML(s) + '</td>'
       + '<td class="num">' + esc(s.content && s.content.text || '') + '</td>'
       + '<td class="jlvl ' + (s.measurement ? s.measurement.level : 'none') + '">' + (s.measurement ? s.measurement.glyph + ' ' + s.measurement.label : '') + '</td>'
       + '<td class="jlvl ' + (s.special ? s.special.level : 'none') + '">' + (s.special ? s.special.glyph + ' ' + s.special.label : '') + '</td>'
@@ -1499,6 +1525,14 @@ function bindJudge() {
     JUDGE_BOUND = true;
     const root = $('summary');
     root.addEventListener('click', e => {
+      const setBtn = e.target.closest('[data-ans-set]');
+      if (setBtn) {
+        const [k, v] = setBtn.getAttribute('data-ans-set').split(':');
+        if (v === 'null') delete S.answers[k];
+        else S.answers[k] = v === 'true';
+        const b = $('judgeBox'); if (b) b.innerHTML = judgeBoxHTML();
+        return;
+      }
       const chip = e.target.closest('[data-ans]');
       if (chip) {
         const k = chip.getAttribute('data-ans');
@@ -2135,12 +2169,12 @@ async function drawNotice() {
   const o = noticeData();
   const cv = $('noticeCanvas');
   let s = 1.55;
-  for (; s > 0.48; s -= 0.025) {
+  for (; s > 0.48; s -= 0.02) {
     const end = layoutNotice(cv, o, s, true, 0);
-    if (end <= 297 - 16.5) break;
+    if (end <= 297 - 15.0) break;
   }
   const baseEnd = layoutNotice(cv, o, s, true, 0);
-  const extraY = Math.max(0, (297 - 17.5) - baseEnd);
+  const extraY = Math.max(0, (297 - 16.0) - baseEnd);
   const endY = layoutNotice(cv, o, s, false, extraY);
   if (297 - (endY || 0) >= 5) drawMark(cv, { W: 210, H: 297, dpi: 300 });
   $('noticePreview').style.display = 'block';
@@ -2162,12 +2196,12 @@ function layoutNotice(cv, o, s, dry, extraY) {
   if (!dry) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
 
   const ex = Math.max(0, extraY || 0);
-  const secGap = Math.min(3.8, ex / 12);
-  const padBonus = Math.min(1.6, ex / 16);
+  const secGap = Math.min(3.4, ex / 12);
+  const padBonus = Math.min(1.4, ex / 16);
 
   const t = (str, x, y, size, weight, color, align) => {
     if (dry) return;
-    setFont(ctx, size, weight || 600);
+    setFont(ctx, size, weight || 700);
     ctx.fillStyle = color || '#0f172a';
     ctx.textAlign = align || 'left';
     ctx.fillText(str, x, y);
@@ -2178,43 +2212,43 @@ function layoutNotice(cv, o, s, dry, extraY) {
   /* 헤더 */
   if (!dry) {
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, W, 23);
+    ctx.fillRect(0, 0, W, 19.5);
     ctx.fillStyle = '#10b981';
-    ctx.fillRect(0, 23, W, 1.3);
+    ctx.fillRect(0, 19.5, W, 1.2);
   }
-  t('MSDS 관리요령', X, 15.2, 8.6 * Math.min(1.15, s), 800, '#ffffff');
+  t('MSDS 관리요령', X, 13.0, 8.2 * Math.min(1.15, s), 800, '#ffffff');
   if (o.signal === '위험' || o.signal === '경고') {
     const sigCol = o.signal === '위험' ? '#dc2626' : '#d97706';
     const sigTxt = '신호어: ' + o.signal;
     const sw = measure(sigTxt, 3.8, 800) + 7;
     if (!dry) {
       ctx.fillStyle = sigCol;
-      roundRect(ctx, W - X - sw, 7.0, sw, 9.2, 2.0);
+      roundRect(ctx, W - X - sw, 5.4, sw, 8.6, 2.0);
       ctx.fill();
     }
-    t(sigTxt, W - X - sw / 2, 13.0, 3.8, 800, '#ffffff', 'center');
+    t(sigTxt, W - X - sw / 2, 11.1, 3.8, 800, '#ffffff', 'center');
   } else {
-    t('물질안전보건자료 요약 · 사업장 게시용', W - X, 14.8, 3.3, 600, '#cbd5e1', 'right');
+    t('물질안전보건자료 요약 · 사업장 게시용', W - X, 12.8, 3.3, 600, '#cbd5e1', 'right');
   }
 
-  let y = 23 + 7.5 + secGap * 0.4;
+  let y = 19.5 + 5.2 + secGap * 0.35;
 
   /* 제품명 */
-  const nameSize = 8.4 * Math.min(1.22, s);
+  const nameSize = 8.0 * Math.min(1.2, s);
   setFont(ctx, nameSize, 800);
   const nameLines = wrapText(ctx, o.product, CW);
-  nameLines.forEach((ln, i) => t(ln, X, y + nameSize * 0.86 + i * nameSize * 1.15, nameSize, 800, '#0f172a'));
-  y += nameLines.length * nameSize * 1.15 + 2.8;
+  nameLines.forEach((ln, i) => t(ln, X, y + nameSize * 0.86 + i * nameSize * 1.12, nameSize, 800, '#0f172a'));
+  y += nameLines.length * nameSize * 1.12 + 2.0;
 
   if (o.meta) {
-    t(o.meta, X, y + 3.0, 3.3 * Math.min(1.2, s), 500, '#475569');
-    y += 5.8;
+    t(o.meta, X, y + 2.8, 3.3 * Math.min(1.18, s), 600, '#475569');
+    y += 4.8;
   }
-  y += 2.2 + secGap * 0.5;
+  y += 1.5 + secGap * 0.4;
 
   /* 섹션 헬퍼 */
-  const sf = Math.min(1.12, Math.max(0.86, s));
-  const headH = 8.2 * sf;
+  const sf = Math.min(1.10, Math.max(0.84, s));
+  const headH = 7.0 * sf;
   function head(title) {
     if (!dry) {
       ctx.fillStyle = '#ecfdf5';
@@ -2222,30 +2256,30 @@ function layoutNotice(cv, o, s, dry, extraY) {
       ctx.fillStyle = '#10b981';
       ctx.fillRect(X, y, 2.2, headH);
     }
-    t(title, X + 5.6, y + headH * 0.71, 4.7 * Math.min(1.18, Math.max(0.88, s)), 800, '#065f46');
-    y += headH + 2.2 * sf + secGap * 0.3;
+    t(title, X + 5.4, y + headH * 0.72, 4.65 * Math.min(1.16, Math.max(0.88, s)), 800, '#065f46');
+    y += headH + 1.8 * sf + secGap * 0.25;
   }
   function para(txt, size, weight, color, indent) {
     if (!txt) return;
-    setFont(ctx, size, weight || 600);
+    setFont(ctx, size, weight || 700);
     const lines = wrapText(ctx, txt, CW - (indent || 0));
-    lines.forEach(ln => { t(ln, X + (indent || 0), y + size * 0.86, size, weight || 600, color || '#0f172a'); y += size * 1.38; });
+    lines.forEach(ln => { t(ln, X + (indent || 0), y + size * 0.86, size, weight || 700, color || '#111827'); y += size * 1.35; });
   }
   function bullets(arr, size, maxW, startX) {
     if (!arr || !arr.length) return;
     const bx = startX != null ? startX : X;
     const w = maxW || CW;
     arr.forEach(item => {
-      setFont(ctx, size, 600);
+      setFont(ctx, size, 700);
       const lines = wrapText(ctx, item, w - 4.8);
       lines.forEach((ln, i) => {
         if (i === 0 && !dry) {
           ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(bx + 1.5, y + size * 0.52, size * 0.19, 0, Math.PI * 2); ctx.fill();
         }
-        t(ln, bx + 4.8, y + size * 0.86, size, 600, '#0f172a');
-        y += size * 1.38;
+        t(ln, bx + 4.8, y + size * 0.86, size, 700, '#111827');
+        y += size * 1.35;
       });
-      y += size * 0.24;
+      y += size * 0.18;
     });
   }
   function drawFaIcon(kind, cx, cy, r) {
@@ -2351,7 +2385,7 @@ function layoutNotice(cv, o, s, dry, extraY) {
       }
     });
   }
-  y = s1y + s1H + 2.6 + secGap;
+  y = s1y + s1H + 2.0 + secGap;
 
   /* 2. 취급 시 주의사항 */
   head('2. 취급 시 주의사항');
@@ -2359,7 +2393,7 @@ function layoutNotice(cv, o, s, dry, extraY) {
   const nPpe = o.ppe.length;
   const ppeColW = nPpe ? Math.min(CW * (nPpe >= 5 ? 0.50 : 0.46), nPpe === 1 ? 50 * Math.min(1.15, s) : (nPpe >= 5 ? 94 * Math.min(1.15, s) : 87 * Math.min(1.15, s))) : 0;
   const handlingTextW = ppeColW ? CW - ppeColW - 5 * Math.min(1.15, s) : CW;
-  bullets((o.handling && o.handling.length) ? o.handling : ['원문 내 별도 기재 없음'], 4.1 * s, handlingTextW);
+  bullets((o.handling && o.handling.length) ? o.handling : ['원문 내 별도 기재 없음'], 4.15 * s, handlingTextW);
   const s2LeftH = y - s2y;
   if (nPpe) {
     const rx = X + CW - ppeColW;
@@ -2406,10 +2440,10 @@ function layoutNotice(cv, o, s, dry, extraY) {
 
   /* 3. 응급조치 요령 (2x2 카드 그리드 + 아이콘 + 보충조치) */
   head('3. 응급조치 요령');
-  const faGap = 3.8;
+  const faGap = 3.4;
   const faW = (CW - faGap) / 2;
-  const faPad = 2.9 + padBonus * 0.4;
-  const faFs = 4.05 * s;
+  const faPad = 2.3 + padBonus * 0.35;
+  const faFs = 4.15 * s;
   const faTitleFs = 4.3 * s;
   const cleanEmpty = v => {
     const str = String(v || '').trim();
@@ -2421,14 +2455,14 @@ function layoutNotice(cv, o, s, dry, extraY) {
     ['inhale', '흡입했을 때', cleanEmpty(o.inhale)],
     ['ingest', '먹었을(섭취) 때', cleanEmpty(o.ingest)]
   ];
-  const iconR = 2.8 * Math.min(1.15, s);
+  const iconR = 2.7 * Math.min(1.15, s);
   for (let row = 0; row < 2; row++) {
     const cL = faCards[row * 2], cR = faCards[row * 2 + 1];
-    setFont(ctx, faFs, 600);
+    setFont(ctx, faFs, 700);
     const lL = wrapText(ctx, cL[2], faW - faPad * 2);
     const lR = wrapText(ctx, cR[2], faW - faPad * 2);
-    const hL = faPad * 2 + Math.max(iconR * 2, faTitleFs * 1.4) + 1.0 + lL.length * faFs * 1.38;
-    const hR = faPad * 2 + Math.max(iconR * 2, faTitleFs * 1.4) + 1.0 + lR.length * faFs * 1.38;
+    const hL = faPad * 2 + Math.max(iconR * 2, faTitleFs * 1.35) + 0.8 + lL.length * faFs * 1.34;
+    const hR = faPad * 2 + Math.max(iconR * 2, faTitleFs * 1.35) + 0.8 + lR.length * faFs * 1.34;
     const cardH = Math.max(hL, hR);
     [[X, cL, lL], [X + faW + faGap, cR, lR]].forEach(([cx, c, lines]) => {
       if (!dry) {
@@ -2437,27 +2471,27 @@ function layoutNotice(cv, o, s, dry, extraY) {
       }
       drawFaIcon(c[0], cx + faPad + iconR, y + faPad + iconR * 0.85, iconR);
       t(c[1], cx + faPad + iconR * 2 + 2.2, y + faPad + faTitleFs * 0.95, faTitleFs, 800, '#0f172a');
-      let ly = y + faPad + Math.max(iconR * 2, faTitleFs * 1.4) + 1.0;
-      const txtColor = c[2] === '원문 내 별도 기재 없음' ? '#64748b' : '#0f172a';
-      lines.forEach(ln => { t(ln, cx + faPad, ly + faFs * 0.86, faFs, 600, txtColor); ly += faFs * 1.38; });
+      let ly = y + faPad + Math.max(iconR * 2, faTitleFs * 1.35) + 0.8;
+      const txtColor = c[2] === '원문 내 별도 기재 없음' ? '#64748b' : '#111827';
+      lines.forEach(ln => { t(ln, cx + faPad, ly + faFs * 0.86, faFs, 700, txtColor); ly += faFs * 1.34; });
     });
-    y += cardH + 2.4;
+    y += cardH + 1.9;
   }
   const supp = String(o.firstAidSupp || '').trim();
   if (supp && !/^(없음|해당\s*없음|정보\s*없음|자료\s*없음|원문 내 별도 기재 없음)$/i.test(supp)) {
-    setFont(ctx, faFs, 600);
+    setFont(ctx, faFs, 700);
     const sLines = wrapText(ctx, supp, CW - 7);
-    const sH = 4.8 + faTitleFs * 1.3 + sLines.length * faFs * 1.36;
+    const sH = 4.2 + faTitleFs * 1.25 + sLines.length * faFs * 1.34;
     if (!dry) {
       ctx.fillStyle = '#fefce8'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 0.3;
       roundRect(ctx, X, y, CW, sH, 2.0); ctx.fill(); ctx.stroke();
     }
-    t('추가 응급조치 (보충)', X + 3.5, y + 2.8 + faTitleFs * 0.86, faTitleFs, 800, '#854d0e');
-    let sy = y + 2.8 + faTitleFs * 1.45;
-    sLines.forEach(ln => { t(ln, X + 3.5, sy + faFs * 0.86, faFs, 600, '#713f12'); sy += faFs * 1.36; });
-    y += sH + 2.2;
+    t('추가 응급조치 (보충)', X + 3.5, y + 2.4 + faTitleFs * 0.86, faTitleFs, 800, '#854d0e');
+    let sy = y + 2.4 + faTitleFs * 1.4;
+    sLines.forEach(ln => { t(ln, X + 3.5, sy + faFs * 0.86, faFs, 700, '#713f12'); sy += faFs * 1.34; });
+    y += sH + 1.8;
   }
-  y += 1.4 + secGap;
+  y += 1.2 + secGap;
 
   /* 4. 폭발·화재 (2단: 소화제 칩 배지 + 대처방법) */
   head('4. 폭발·화재 시 대처방법');
@@ -2465,7 +2499,7 @@ function layoutNotice(cv, o, s, dry, extraY) {
   const fLeftW = CW * 0.43;
   const fRightW = CW - fLeftW - fGap;
   const fStartY = y;
-  const fFs = 4.05 * s;
+  const fFs = 4.15 * s;
   const fTitleFs = 4.2 * Math.min(1.2, s);
   function drawChips(txt, cx, cy, maxW, bg, bd, fg) {
     const parts = String(txt || '').split(/[,·/|]+/).map(x => x.trim()).filter(Boolean);
@@ -2512,32 +2546,32 @@ function layoutNotice(cv, o, s, dry, extraY) {
   const fRX = X + fLeftW + fGap;
   t('화재 시 대처방법', fRX, fRY + fTitleFs * 0.86, fTitleFs, 800, '#065f46');
   fRY += fTitleFs * 1.45 + 0.8;
-  setFont(ctx, fFs, 600);
+  setFont(ctx, fFs, 700);
   const fmLines = wrapText(ctx, cleanEmpty(o.fireMethod), fRightW);
   fmLines.forEach(ln => {
-    t(ln, fRX, fRY + fFs * 0.86, fFs, 600, '#0f172a');
-    fRY += fFs * 1.38;
+    t(ln, fRX, fRY + fFs * 0.86, fFs, 700, '#111827');
+    fRY += fFs * 1.34;
   });
-  y = Math.max(fLY, fRY) + 2.4 + secGap;
+  y = Math.max(fLY, fRY) + 1.8 + secGap;
 
   /* 5. 누출 사고 (짧은 항목 다수면 2열 카드 그리드, 긴 항목이면 1열 박스) */
   head('5. 누출 사고 시 대처방법');
   const spillArr = (o.spill && o.spill.length) ? o.spill : ['원문 내 별도 기재 없음'];
-  const spFs = 4.05 * s;
-  const spPad = 2.8 + padBonus * 0.3;
+  const spFs = 4.15 * s;
+  const spPad = 2.3 + padBonus * 0.25;
   const avgSpLen = spillArr.reduce((acc, x) => acc + String(x || '').length, 0) / spillArr.length;
   const useSpGrid = spillArr.length >= 2 && avgSpLen <= 52;
   if (useSpGrid) {
-    const spGap = 3.8;
+    const spGap = 3.4;
     const spColW = (CW - spGap) / 2;
     const spRows = Math.ceil(spillArr.length / 2);
     for (let r = 0; r < spRows; r++) {
       const iL = r * 2, iR = r * 2 + 1;
       const hasR = iR < spillArr.length;
       if (!hasR) {
-        setFont(ctx, spFs, 600);
+        setFont(ctx, spFs, 700);
         const lines = wrapText(ctx, spillArr[iL], CW - spPad * 2 - 5.5);
-        const cardH = spPad * 2 + lines.length * spFs * 1.38;
+        const cardH = spPad * 2 + lines.length * spFs * 1.34;
         if (!dry) {
           ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.28;
           roundRect(ctx, X, y, CW, cardH, 2.2); ctx.fill(); ctx.stroke();
@@ -2545,36 +2579,36 @@ function layoutNotice(cv, o, s, dry, extraY) {
         let ly = y + spPad;
         lines.forEach((ln, li) => {
           if (li === 0 && !dry) { ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(X + spPad + 1.5, ly + spFs * 0.52, spFs * 0.2, 0, Math.PI * 2); ctx.fill(); }
-          t(ln, X + spPad + 5.2, ly + spFs * 0.86, spFs, 600, '#0f172a');
-          ly += spFs * 1.38;
+          t(ln, X + spPad + 5.2, ly + spFs * 0.86, spFs, 700, '#111827');
+          ly += spFs * 1.34;
         });
-        y += cardH + 2.2;
+        y += cardH + 1.8;
       } else {
-        setFont(ctx, spFs, 600);
+        setFont(ctx, spFs, 700);
         const lL = wrapText(ctx, spillArr[iL], spColW - spPad * 2 - 5.5);
         const lR = wrapText(ctx, spillArr[iR], spColW - spPad * 2 - 5.5);
-        const cardH = spPad * 2 + Math.max(lL.length, lR.length) * spFs * 1.38;
+        const cardH = spPad * 2 + Math.max(lL.length, lR.length) * spFs * 1.34;
         [[X, lL], [X + spColW + spGap, lR]].forEach(([cx, lines]) => {
           if (!dry) {
             ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.28;
             roundRect(ctx, cx, y, spColW, cardH, 2.2); ctx.fill(); ctx.stroke();
           }
-          let ly = y + spPad + (cardH - spPad * 2 - lines.length * spFs * 1.38) / 2;
+          let ly = y + spPad + (cardH - spPad * 2 - lines.length * spFs * 1.34) / 2;
           lines.forEach((ln, li) => {
             if (li === 0 && !dry) { ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(cx + spPad + 1.5, ly + spFs * 0.52, spFs * 0.2, 0, Math.PI * 2); ctx.fill(); }
-            t(ln, cx + spPad + 5.2, ly + spFs * 0.86, spFs, 600, '#0f172a');
-            ly += spFs * 1.38;
+            t(ln, cx + spPad + 5.2, ly + spFs * 0.86, spFs, 700, '#111827');
+            ly += spFs * 1.34;
           });
         });
-        y += cardH + 2.2;
+        y += cardH + 1.8;
       }
     }
     y += secGap;
   } else {
     let spNeedH = spPad * 2;
     spillArr.forEach(item => {
-      setFont(ctx, spFs, 600);
-      spNeedH += wrapText(ctx, item, CW - spPad * 2 - 4.8).length * spFs * 1.38 + spFs * 0.24;
+      setFont(ctx, spFs, 700);
+      spNeedH += wrapText(ctx, item, CW - spPad * 2 - 4.8).length * spFs * 1.35 + spFs * 0.18;
     });
     if (!dry) {
       ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.28;
@@ -2582,22 +2616,22 @@ function layoutNotice(cv, o, s, dry, extraY) {
     }
     y += spPad;
     bullets(spillArr, spFs, CW - spPad * 2, X + spPad);
-    y += spPad - spFs * 0.24 + 2.0 + secGap;
+    y += spPad - spFs * 0.18 + 1.8 + secGap;
   }
 
   /* 6. 저장 및 폐기 */
   head('6. 저장 및 폐기 방법');
-  const colGap = 4.5;
+  const colGap = 4.2;
   const colW = (CW - colGap) / 2;
-  const colPad = 2.9 + padBonus * 0.35;
-  const stFs = 4.0 * s;
+  const colPad = 2.4 + padBonus * 0.3;
+  const stFs = 4.05 * s;
   const stTitleFs = 4.25 * Math.min(1.2, s);
   const measureCol = (arr) => {
-    let ch = colPad * 2 + stTitleFs * 1.55;
+    let ch = colPad * 2 + stTitleFs * 1.45;
     const list = (arr && arr.length) ? arr : ['원문 내 별도 기재 없음'];
     list.forEach(item => {
-      setFont(ctx, stFs, 600);
-      ch += wrapText(ctx, item, colW - colPad * 2 - 4.5).length * stFs * 1.38 + 0.8;
+      setFont(ctx, stFs, 700);
+      ch += wrapText(ctx, item, colW - colPad * 2 - 4.5).length * stFs * 1.34 + 0.6;
     });
     return ch;
   };
@@ -2609,17 +2643,17 @@ function layoutNotice(cv, o, s, dry, extraY) {
     }
     let cy = y + colPad;
     t(title, x + colPad, cy + stTitleFs * 0.86, stTitleFs, 800, tc);
-    cy += stTitleFs * 1.55;
+    cy += stTitleFs * 1.45;
     const list = (arr && arr.length) ? arr : ['원문 내 별도 기재 없음'];
     list.forEach(item => {
-      setFont(ctx, stFs, 600);
+      setFont(ctx, stFs, 700);
       const lines = wrapText(ctx, item, colW - colPad * 2 - 4.5);
       lines.forEach((ln, i) => {
         if (i === 0 && !dry) { ctx.fillStyle = '#059669'; ctx.beginPath(); ctx.arc(x + colPad + 1.3, cy + stFs * 0.52, stFs * 0.19, 0, Math.PI * 2); ctx.fill(); }
-        t(ln, x + colPad + 4.5, cy + stFs * 0.86, stFs, 600, '#0f172a');
-        cy += stFs * 1.38;
+        t(ln, x + colPad + 4.5, cy + stFs * 0.86, stFs, 700, '#111827');
+        cy += stFs * 1.34;
       });
-      cy += 0.8;
+      cy += 0.6;
     });
   };
   renderColBox(X, '저장 방법', o.storage, '#f0fdf4', '#bbf7d0', '#065f46');

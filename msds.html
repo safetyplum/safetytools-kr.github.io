@@ -736,9 +736,10 @@ function stopAnalyzeProg(done) {
 }
 
 function extractProductCandidates(text, sections) {
-  const s1 = secText(sections && sections[1]);
-  const src = s1 || String(text || '').slice(0, 4000);
-  const m = src.match(/(?:가\s*\.\s*제\s*품\s*명|제\s*품\s*명)\s*[:：]?\s*([\s\S]{1,1000}?)(?=\n\s*(?:나\s*\.|○\s*용\s*도|권고\s*용도|제조자|2\s*\.|$))/);
+  const s1 = secText(sections && sections[1]) || '';
+  const head = String(text || '').slice(0, 5000);
+  const re = /(?:가\s*\.\s*제\s*품\s*명|제\s*품\s*명)\s*[:：]?\s*([\s\S]{1,1000}?)(?=\n\s*(?:나\s*\.|○\s*용\s*도|권고\s*용도|제조자|2\s*\.|$))/;
+  const m = (s1 && s1.match(re)) || head.match(re);
   if (!m) return [];
   const block = m[1].replace(/\r/g, '');
   const tokens = block.split(/[,\n/;]+/).map(s => s.replace(/^.*[:：]\s*/, '').trim()).filter(Boolean);

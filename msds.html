@@ -202,6 +202,31 @@
     .jwarning { margin-top: 10px; padding: 8px 11px; background: var(--amber-light); border: 1px solid var(--amber-border); border-radius: 9px; font-size: 12px; color: var(--amber); line-height: 1.55; }
     .jpsm-line { margin-top: 8px; font-size: 12px; color: var(--slate-600); }
     .jpsm-line b { color: var(--slate-900); }
+    .sub-alias { font-weight: 500; color: var(--slate-500); font-size: 11.5px; margin-left: 3px; }
+    .badge.special-mgmt { background: #fef2f2; border-color: #fecaca; color: #b91c1c; font-weight: 800; }
+    .badge.mgmt { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 700; }
+    .jmgmt-line { margin-top: 8px; padding: 8px 11px; border-radius: 9px; font-size: 12px; line-height: 1.55; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .jmgmt-line.special { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .acc-bar { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; padding-top: 12px; border-top: 1px solid var(--slate-200); }
+    .acc-bar-title { font-size: 12.5px; font-weight: 700; color: var(--slate-500); }
+    details.sacc { margin-top: 8px; border: 1px solid var(--slate-200); border-radius: 11px; background: #fff; overflow: hidden; }
+    details.sacc > summary { list-style: none; cursor: pointer; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--slate-800); background: var(--slate-50); user-select: none; }
+    details.sacc > summary::-webkit-details-marker { display: none; }
+    details.sacc > summary::before { content: '▸'; font-size: 12px; color: var(--slate-400); margin-right: 4px; transition: transform .15s; }
+    details.sacc[open] > summary::before { transform: rotate(90deg); }
+    details.sacc > summary .acc-left { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+    details.sacc > summary .acc-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .acc-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; background: #fff; border: 1px solid var(--slate-200); color: var(--slate-600); white-space: nowrap; }
+    .acc-badge.ok { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
+    .acc-badge.warn { background: var(--amber-light); border-color: var(--amber-border); color: var(--amber); }
+    details.sacc .acc-body { padding: 12px 13px 14px; border-top: 1px solid var(--slate-100); }
+    details.excerpts-acc { margin-top: 10px; border: 1px solid var(--slate-200); border-radius: 10px; background: var(--slate-50); }
+    details.excerpts-acc > summary { cursor: pointer; padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: var(--slate-600); list-style: none; }
+    details.excerpts-acc > summary::-webkit-details-marker { display: none; }
+    details.excerpts-acc[open] > summary { border-bottom: 1px solid var(--slate-200); }
+    details.excerpts-acc .excerpts { padding: 10px 12px; margin-top: 0; }
+    .out-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 11px; margin-bottom: 12px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 9px; font-size: 12px; color: var(--slate-600); }
+    .cache-note { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--primary-dark); font-weight: 700; }
 
     @media (max-width: 640px) {
       .opt-row { grid-template-columns: 1fr 1fr; }
@@ -339,6 +364,7 @@
     </div>
     <div class="btn-row" style="margin-top:0">
       <button class="btn primary" id="btnAnalyze">🤖 AI로 요약하기</button>
+      <button class="btn small" id="btnReanalyze" style="display:none">↻ 캐시 무시하고 다시 분석</button>
       <button class="btn danger" id="btnCancelAnalyze" style="display:none">⏹ 분석 중단</button>
       <span class="muted" id="analyzeStatus"></span>
     </div>
@@ -366,6 +392,7 @@
   <div class="card" id="outCard" style="display:none">
     <div class="card-title">4️⃣ 경고표지 · 관리요령 만들기</div>
     <div class="card-desc">경고표지는 입력한 가로×세로(mm) 비율에 맞춰 그립니다. 소분용기용은 긴 문구를 빼고 제품명·그림문자·신호어만 담습니다.</div>
+    <div class="out-summary" id="outDataSummary" style="display:none"></div>
 
     <div class="opt-row">
       <label class="field"><span>규격 프리셋</span>
@@ -778,7 +805,7 @@ function resetAll(openPicker) {
   abortAnalyze();
   currentFile = null;
   fileInput.value = '';
-  S.fileName = ''; S.text = ''; S.images = []; S.pages = 0; S.mode = ''; S.a = null;
+  S.fileName = ''; S.fileHash = ''; S.text = ''; S.images = []; S.pages = 0; S.mode = ''; S.a = null;
   S.productCandidates = []; S.targetProduct = ''; S.analyzedProduct = '';
   S.sections = {}; S.answers = {}; S.appearance = { raw: '', form: '' }; S.flash = ''; S.final = { measurement: '', special: '' };
   S.labelShown = S.noticeShown = false;
@@ -809,6 +836,7 @@ async function loadFile(file) {
   stopAnalyzeProg(false);
   fileInput.value = '';
   S.fileName = file.name;
+  S.fileHash = '';
   S.text = ''; S.images = []; S.pages = 0; S.mode = ''; S.a = null;
   S.productCandidates = []; S.targetProduct = ''; S.analyzedProduct = '';
   S.sections = {}; S.answers = {}; S.appearance = { raw: '', form: '' }; S.flash = ''; S.final = { measurement: '', special: '' };
@@ -884,9 +912,68 @@ function renderFileInfo() {
   if (bt) bt.onclick = () => { S.images = []; setFileInfo(`<b>${esc(S.fileName)}</b> <span class="badge ok">텍스트만 사용</span>`); };
 }
 
+const MSDS_CACHE_KEY = 'safetytools_msds_cache_v7';
+const MSDS_CACHE_MAX = 8;
+(function cleanupOldMsdsCache() {
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (k.indexOf('safetytools_msds_cache_') === 0 && k !== MSDS_CACHE_KEY) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+})();
+
+async function computeFileHash(buf, file) {
+  try {
+    if (window.crypto && crypto.subtle && buf) {
+      const slice = buf.byteLength > 262144 ? buf.slice(0, 262144) : buf;
+      const digest = await crypto.subtle.digest('SHA-256', slice);
+      const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+      return hex + '_' + buf.byteLength;
+    }
+  } catch (e) {}
+  return (file.name || 'file') + '_' + (file.size || 0) + '_' + (file.lastModified || 0);
+}
+
+function readMsdsCache() {
+  try {
+    const raw = localStorage.getItem(MSDS_CACHE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) { return []; }
+}
+
+function getCachedAnalyze(fileHash, targetProd) {
+  if (!fileHash) return null;
+  const key = fileHash + '::' + (targetProd || '').trim().toLowerCase();
+  const list = readMsdsCache();
+  const idx = list.findIndex(x => x && x.key === key);
+  if (idx < 0) return null;
+  const hit = list[idx];
+  hit.lastUsed = Date.now();
+  list.splice(idx, 1);
+  list.unshift(hit);
+  try { localStorage.setItem(MSDS_CACHE_KEY, JSON.stringify(list.slice(0, MSDS_CACHE_MAX))); } catch (e) {}
+  return hit;
+}
+
+function setCachedAnalyze(fileHash, targetProd, result, model) {
+  if (!fileHash || !result) return;
+  const key = fileHash + '::' + (targetProd || '').trim().toLowerCase();
+  const list = readMsdsCache().filter(x => x && x.key !== key);
+  list.unshift({ key, ts: Date.now(), lastUsed: Date.now(), model: model || '', result });
+  try { localStorage.setItem(MSDS_CACHE_KEY, JSON.stringify(list.slice(0, MSDS_CACHE_MAX))); } catch (e) {}
+}
+
+function fmtCacheTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 async function loadPdf(file) {
   if (!window.pdfjsLib) throw new Error('PDF 라이브러리를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.');
   const buf = await file.arrayBuffer();
+  S.fileHash = await computeFileHash(buf, file);
   const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
   currentFile = file;
   S.pages = pdf.numPages;
@@ -994,10 +1081,14 @@ function postJSON(body, timeoutMs, externalSignal) {
 }
 
 $('btnCancelAnalyze').onclick = () => abortAnalyze();
+if ($('btnReanalyze')) $('btnReanalyze').onclick = () => runAnalyze(true);
 
-$('btnAnalyze').onclick = async () => {
-  const err = $('analyzeError'), st = $('analyzeStatus');
+$('btnAnalyze').onclick = () => runAnalyze(false);
+
+async function runAnalyze(forceRefresh) {
+  const err = $('analyzeError'), st = $('analyzeStatus'), reBtn = $('btnReanalyze');
   err.style.display = 'none';
+  if (reBtn) reBtn.style.display = 'none';
   if (!API_BASE) {
     err.textContent = 'AI 분석 서버가 아직 연결되지 않았습니다. 잠시 후 다시 시도해 주세요.';
     err.style.display = 'block';
@@ -1007,11 +1098,28 @@ $('btnAnalyze').onclick = async () => {
 
   abortAnalyze();
   analyzeAborted = false;
-  const ctrl = new AbortController();
-  analyzeCtrl = ctrl;
-
   const targetProd = (($('targetProductInput') && $('targetProductInput').value) || S.targetProduct || '').trim();
   S.targetProduct = targetProd;
+
+  if (!forceRefresh && S.fileHash) {
+    const cached = getCachedAnalyze(S.fileHash, targetProd);
+    if (cached && cached.result) {
+      S.a = normalize(cached.result);
+      S.analyzedProduct = targetProd;
+      if (!S.appearance.raw) {
+        S.appearance.raw = ((S.a.basic && S.a.basic.product_use) || '') ? '권고 용도: ' + S.a.basic.product_use : '';
+      }
+      S.appearance.form = S.appearance.form ||
+        MsdsJudge.classifyForm(S.appearance.raw + ' ' + ((S.a.basic && S.a.basic.product_use) || ''), JUDGE.laws).form;
+      renderSummary();
+      st.innerHTML = `<span class="cache-note">⚡ 캐시에서 불러옴 (${fmtCacheTime(cached.ts)} 분석)</span>`;
+      if (reBtn) reBtn.style.display = 'inline-flex';
+      return;
+    }
+  }
+
+  const ctrl = new AbortController();
+  analyzeCtrl = ctrl;
 
   const btn = $('btnAnalyze'), cancelBtn = $('btnCancelAnalyze');
   btn.disabled = true;
@@ -1048,6 +1156,7 @@ $('btnAnalyze').onclick = async () => {
         S.a.basic.product_name = pn ? `${targetProd} (${pn})` : targetProd;
       }
     }
+    if (S.fileHash) setCachedAnalyze(S.fileHash, targetProd, res.result, res.model);
     if (!S.appearance.raw) {
       S.appearance.raw = ((S.a.basic && S.a.basic.product_use) || '') ? '권고 용도: ' + S.a.basic.product_use : '';
     }
@@ -1070,7 +1179,7 @@ $('btnAnalyze').onclick = async () => {
     btn.innerHTML = '🤖 AI로 요약하기';
     cancelBtn.style.display = 'none';
   }
-};
+}
 
 function explainError(res) {
   const code = (res && res.error) || '';
@@ -1194,6 +1303,53 @@ function finalOptions(key) {
     '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + (v || '엔진 판정 그대로') + '</option>').join('');
 }
 
+function formatSubNameHTML(name, commonName) {
+  const n = String(name || '').trim();
+  const c = String(commonName || '').trim();
+  if (!n && !c) return '';
+  if (!c) return '<b>' + esc(n) + '</b>';
+  const nn = n.replace(/[\s()\-_]/g, '').toLowerCase();
+  const cc = c.replace(/[\s()\-_]/g, '').toLowerCase();
+  if (!cc || nn === cc || nn.indexOf(cc) > -1) return '<b>' + esc(n) + '</b>';
+  return '<b>' + esc(n) + '</b><span class="sub-alias">(' + esc(c) + ')</span>';
+}
+
+function formatSubChipText(name, commonName) {
+  const n = String(name || '').trim();
+  const c = String(commonName || '').trim();
+  if (!c) return n;
+  const nn = n.replace(/[\s()\-_]/g, '').toLowerCase();
+  const cc = c.replace(/[\s()\-_]/g, '').toLowerCase();
+  return (!cc || nn === cc || nn.indexOf(cc) > -1) ? n : `${n} (${c})`;
+}
+
+function getCommonNameMap() {
+  const map = {};
+  ((S.a && S.a.substances) || []).forEach(s => {
+    if (!s) return;
+    const cn = String(s.common_name || '').trim();
+    if (!cn) return;
+    if (s.cas) map['cas:' + String(s.cas).trim()] = cn;
+    if (s.name) map['name:' + String(s.name).trim()] = cn;
+  });
+  return map;
+}
+
+function resolveCommonName(s, map) {
+  if (!s || !map) return '';
+  if (s.cas && map['cas:' + String(s.cas).trim()]) return map['cas:' + String(s.cas).trim()];
+  if (s.name && map['name:' + String(s.name).trim()]) return map['name:' + String(s.name).trim()];
+  return '';
+}
+
+function decorateChipName(chipText, map) {
+  const m = String(chipText || '').match(/^(.*?)(\([^()]+\))$/);
+  const rawName = m ? m[1].trim() : String(chipText || '').trim();
+  const suffix = m ? m[2] : '';
+  const cn = map['name:' + rawName] || '';
+  return formatSubChipText(rawName, cn) + (suffix ? ' ' + suffix : '');
+}
+
 function judgeBoxHTML() {
   if (!S.a) return '';
   if (JUDGE.failed) return '<div class="errbox" style="display:block">법령 데이터(data/msds-laws.json)를 불러오지 못해 판정을 계산하지 못했습니다. 새로고침 후 다시 시도해 주세요.</div>';
@@ -1201,16 +1357,29 @@ function judgeBoxHTML() {
   const j = judgeNow();
   if (!j) return '';
   const m = j.summary.measurement, sp = j.summary.special;
+  const cnMap = getCommonNameMap();
+  const specialList = [];
+  const mgmtList = [];
   const rows = (j.all || []).map(s => {
     const basis = [s.measurement && s.measurement.basis, s.measurement && s.measurement.note].filter(Boolean).join(' ');
     const sbasis = [s.special && s.special.basis, s.special && s.special.note].filter(Boolean).join(' ');
     const warn = (s.casCheck && !s.casCheck.valid && s.cas) || s.tradeSecret || (s.measurement && s.measurement.level === 'unk');
+    const cn = resolveCommonName(s, cnMap);
+    const dispName = s.name || s.listName;
+    const isSpec = s.specialMgmt && s.specialMgmt.level === 'ok';
+    const isMgmt = s.mgmt && s.mgmt.level === 'ok';
+    if (isSpec) specialList.push(formatSubChipText(dispName, cn));
+    else if (isMgmt) mgmtList.push(formatSubChipText(dispName, cn));
+    const tags = [];
+    if (isSpec) tags.push('<span class="badge special-mgmt">특별관리물질</span>');
+    else if (isMgmt) tags.push('<span class="badge mgmt">관리대상</span>');
+    if (s.psm) tags.push(esc(s.psm.basis.replace(/^시행령 별표 13 — /, '')));
     return '<tr' + (warn ? ' class="warn"' : '') + '>'
-      + '<td><b>' + esc(s.name || s.listName) + '</b>' + (s.cas ? '<div class="hint">' + esc(s.cas) + (s.casCheck && !s.casCheck.valid ? ' ⚠ 체크섬' : '') + '</div>' : '') + '</td>'
+      + '<td>' + formatSubNameHTML(dispName, cn) + (s.cas ? '<div class="hint">' + esc(s.cas) + (s.casCheck && !s.casCheck.valid ? ' ⚠ 체크섬' : '') + '</div>' : '') + '</td>'
       + '<td class="num">' + esc(s.content && s.content.text || '') + '</td>'
       + '<td class="jlvl ' + (s.measurement ? s.measurement.level : 'none') + '">' + (s.measurement ? s.measurement.glyph + ' ' + s.measurement.label : '') + '</td>'
       + '<td class="jlvl ' + (s.special ? s.special.level : 'none') + '">' + (s.special ? s.special.glyph + ' ' + s.special.label : '') + '</td>'
-      + '<td class="jpsm">' + (s.psm ? esc(s.psm.basis.replace(/^시행령 별표 13 — /, '')) : (s.mgmt && s.mgmt.level === 'ok' ? '관리대상' : '–')) + '</td>'
+      + '<td class="jpsm">' + (tags.length ? tags.join(' ') : '–') + '</td>'
       + '<td class="jbasis"><details><summary>근거</summary>' + esc(basis) + (sbasis ? '<br><span class="hint">특검: ' + esc(sbasis) + '</span>' : '') + '</details></td>'
       + '</tr>';
   }).join('');
@@ -1224,16 +1393,18 @@ function judgeBoxHTML() {
       <div class="jcard ${m.level}">
         <div class="jcard-top"><b>작업환경측정 <span class="hint">별표 21</span></b>${jBadge(m)}</div>
         <div class="jcard-txt">${esc(m.text)}</div>
-        ${m.items && m.items.length ? '<div class="jitems">' + m.items.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : ''}
+        ${m.items && m.items.length ? '<div class="jitems">' + m.items.map(x => '<span>' + esc(decorateChipName(x, cnMap)) + '</span>').join('') + '</div>' : ''}
         <label class="jfinal">최종 판단 <select data-final="measurement">${finalOptions('measurement')}</select></label>
       </div>
       <div class="jcard ${sp.level}">
         <div class="jcard-top"><b>특수건강진단 <span class="hint">별표 22·23</span></b>${jBadge(sp)}</div>
         <div class="jcard-txt">${esc(sp.text)}</div>
-        ${sp.items && sp.items.length ? '<div class="jitems">' + sp.items.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : ''}
+        ${sp.items && sp.items.length ? '<div class="jitems">' + sp.items.map(x => '<span>' + esc(decorateChipName(x, cnMap)) + '</span>').join('') + '</div>' : ''}
         <label class="jfinal">최종 판단 <select data-final="special">${finalOptions('special')}</select></label>
       </div>
     </div>
+    ${specialList.length ? '<div class="jmgmt-line special"><b>⚠ 특별관리물질 (별표 12)</b> ' + specialList.map(esc).join(' · ') + ' <span class="hint" style="color:#991b1b">(취급일지 작성·고지 의무)</span></div>' : ''}
+    ${mgmtList.length ? '<div class="jmgmt-line"><b>📌 관리대상유해물질 (별표 12)</b> ' + mgmtList.map(esc).join(' · ') + '</div>' : ''}
     ${chips ? '<div class="hint" style="display:block;margin:10px 0 2px">사용 형태 — 누르면 AI를 다시 부르지 않고 바로 재판정합니다</div><div class="qchips2">' + chips + '</div>' : ''}
     <div class="jt-wrap"><table class="jtable">
       <thead><tr><th>성분</th><th>함유량</th><th>작측</th><th>특검</th><th>PSM·관리대상</th><th>근거</th></tr></thead>
@@ -1256,15 +1427,16 @@ function subsEditHTML() {
     const bad = s.cas && !MsdsJudge.casCheck(s.cas).valid;
     return `<tr>
       <td class="num">${i + 1}</td>
-      <td><input type="text" data-sub="${i}" data-k="name" value="${esc(s.name || '')}" placeholder="성분명"></td>
+      <td><input type="text" data-sub="${i}" data-k="name" value="${esc(s.name || '')}" placeholder="대표 물질명"></td>
+      <td><input type="text" data-sub="${i}" data-k="common_name" value="${esc(s.common_name || '')}" placeholder="한국어 통칭"></td>
       <td><input type="text" data-sub="${i}" data-k="cas" value="${esc(s.cas || '')}" placeholder="000-00-0" class="${bad ? 'bad' : ''}">${bad ? '<div class="hint" style="color:#b45309">체크섬 확인</div>' : ''}</td>
       <td><input type="text" data-sub="${i}" data-k="content" value="${esc(s.content || '')}" placeholder="예: 30 ~ 40%"></td>
       <td><button type="button" class="btn small" data-subdel="${i}">✕</button></td>
     </tr>`;
   }).join('');
   return `<div class="jt-wrap"><table class="jtable subs">
-      <thead><tr><th>#</th><th>성분명</th><th>CAS No.</th><th>함유량</th><th></th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="5" class="hint">성분 없음</td></tr>'}</tbody>
+      <thead><tr><th>#</th><th>성분명</th><th>통칭(관용명)</th><th>CAS No.</th><th>함유량</th><th></th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6" class="hint">성분 없음</td></tr>'}</tbody>
     </table></div>
     <div class="btn-row" style="margin-top:8px"><button class="btn small" id="btnAddSub">＋ 성분 추가</button></div>`;
 }
@@ -1302,7 +1474,7 @@ function bindJudge() {
         return;
       }
       if (e.target.closest('#btnAddSub')) {
-        S.a.substances.push({ name: '', cas: '', content: '' });
+        S.a.substances.push({ name: '', common_name: '', cas: '', content: '' });
         const sb = $('subsEdit'); if (sb) sb.innerHTML = subsEditHTML();
         const b3 = $('judgeBox'); if (b3) b3.innerHTML = judgeBoxHTML();
       }
@@ -1354,6 +1526,25 @@ function renderSummary() {
     return `<button type="button" class="chip ${on ? 'on' : ''}" data-ghs="${g.code}"><img src="assets/ghs/${g.file}.svg" alt="${g.name}"><span>${g.name}</span></button>`;
   }).join('');
 
+  const subsCount = (a.substances || []).length;
+  const picCount = (a.ghs && a.ghs.pictograms || []).length;
+  const mgmt = a.management || {};
+  const mgmtChecks = [
+    (mgmt.handling || []).length > 0,
+    (mgmt.ppe || []).length > 0,
+    mgmt.first_aid_eye && mgmt.first_aid_eye !== '원문 내 별도 기재 없음',
+    mgmt.fire_media && mgmt.fire_media !== '원문 내 별도 기재 없음',
+    (mgmt.spill || []).length > 0,
+    (mgmt.storage || []).length > 0
+  ];
+  const mgmtFilled = mgmtChecks.filter(Boolean).length;
+  const mgmtMissing = 6 - mgmtFilled;
+  const jPreview = judgeNow();
+  const hasSubWarn = jPreview && (
+    (jPreview.warnings && jPreview.warnings.length > 0) ||
+    (jPreview.all || []).some(s => (s.casCheck && !s.casCheck.valid && s.cas) || (s.measurement && s.measurement.level === 'unk'))
+  );
+
   $('summary').innerHTML = `
     ${S.analyzedProduct ? `<div class="target-banner">🎯 분석 기준 제품: ${esc(S.analyzedProduct)}</div>` : ''}
     <div class="sblock">
@@ -1374,48 +1565,119 @@ function renderSummary() {
       <div id="judgeBox"><div class="muted">법령 데이터를 불러오는 중…</div></div>
     </div>
 
-    <div class="sblock">
-      <div class="sec-head">구성성분 <span class="hint">AI 추출값입니다. 고치면 바로 다시 판정합니다</span></div>
-      <div id="subsEdit"></div>
+    <div class="acc-bar">
+      <span class="acc-bar-title">세부 항목 편집 · 참고 (눌러서 펼치기)</span>
+      <button type="button" class="btn small" id="btnToggleAllAcc">전체 펼치기</button>
     </div>
 
-    <div class="sblock">
-      <div class="sec-head">유해성·위험성 · 경고표지 항목</div>
-      <div class="fields">
-        <label class="field"><span>신호어</span>
-          <select data-path="ghs.signal_word">
-            ${['', '위험', '경고'].map(v => `<option value="${v}" ${a.ghs.signal_word === v ? 'selected' : ''}>${v || '(없음)'}</option>`).join('')}
-          </select>
-        </label>
+    <details class="sacc" id="accSubs"${hasSubWarn ? ' open' : ''}>
+      <summary>
+        <span class="acc-left">구성성분 편집</span>
+        <span class="acc-badges">
+          <span class="acc-badge ${subsCount ? 'ok' : 'warn'}">${subsCount}개 성분</span>
+          ${hasSubWarn ? '<span class="acc-badge warn">확인 필요</span>' : ''}
+        </span>
+      </summary>
+      <div class="acc-body">
+        <div class="hint" style="margin-bottom:8px;display:block">AI 추출값입니다. 고치면 위 법적 관리 대상이 바로 다시 판정됩니다.</div>
+        <div id="subsEdit"></div>
       </div>
-      <div class="hint" style="margin:8px 0 4px;display:block">그림문자 (누르면 켜고 끌 수 있습니다 · 4개부터 2줄 배치)</div>
-      <div class="ghs-row" id="ghsChips">${ghsChips}</div>
-      ${area('ghs.hazard_class', '유해성·위험성 분류 (한 줄에 하나)', 3, 'lines', '예: 피부 부식성/피부 자극성 : 구분2')}
-      ${area('ghs.hazard_statements', '유해·위험문구 (한 줄에 하나)', 5, 'lines', '예: H315 피부에 자극을 일으킴')}
-      ${area('ghs.precautionary_statements', '예방조치문구 (한 줄에 하나)', 5, 'lines', '예: P280 보호장갑·보안경을 착용하시오.')}
-    </div>
+    </details>
 
-    <div class="sblock">
-      <div class="sec-head">관리요령 내용 <span class="hint">관리요령 만들기에 그대로 쓰입니다</span></div>
-      <div class="fields">
-        ${area('management.handling', '취급 시 주의사항 (한 줄에 하나)', 4, 'lines')}
-        ${area('management.ppe', '적정 보호구 (한 줄에 하나)', 3, 'lines', '예: 보안경 / 방독마스크 / 보호장갑')}
-        ${area('management.first_aid_eye', '응급조치 — 눈', 2, 'text')}
-        ${area('management.first_aid_skin', '응급조치 — 피부', 2, 'text')}
-        ${area('management.first_aid_inhale', '응급조치 — 흡입', 2, 'text')}
-        ${area('management.first_aid_ingest', '응급조치 — 섭취', 2, 'text')}
-        ${area('management.first_aid_supplement', '응급조치 — 추가/보충 (16항 등)', 2, 'text')}
-        ${area('management.fire_media', '소화제', 2, 'text')}
-        ${area('management.fire_media_avoid', '사용금지 소화제', 2, 'text')}
-        ${area('management.fire_method', '화재 시 대처방법', 2, 'text')}
-        ${area('management.spill', '누출 사고 시 대처 (한 줄에 하나)', 3, 'lines')}
-        ${area('management.storage', '저장 방법 (한 줄에 하나)', 3, 'lines')}
-        ${area('management.disposal', '폐기 방법 (한 줄에 하나)', 2, 'lines')}
+    <details class="sacc" id="accGhs">
+      <summary>
+        <span class="acc-left">유해성·위험성 · 경고표지 항목</span>
+        <span class="acc-badges">
+          <span class="acc-badge ok">${esc(a.ghs.signal_word || '신호어 없음')} · 그림문자 ${picCount}개</span>
+        </span>
+      </summary>
+      <div class="acc-body">
+        <div class="fields">
+          <label class="field"><span>신호어</span>
+            <select data-path="ghs.signal_word">
+              ${['', '위험', '경고'].map(v => `<option value="${v}" ${a.ghs.signal_word === v ? 'selected' : ''}>${v || '(없음)'}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <div class="hint" style="margin:8px 0 4px;display:block">그림문자 (누르면 켜고 끌 수 있습니다 · 4개부터 2줄 배치)</div>
+        <div class="ghs-row" id="ghsChips">${ghsChips}</div>
+        ${area('ghs.hazard_class', '유해성·위험성 분류 (한 줄에 하나)', 3, 'lines', '예: 피부 부식성/피부 자극성 : 구분2')}
+        ${area('ghs.hazard_statements', '유해·위험문구 (한 줄에 하나)', 5, 'lines', '예: H315 피부에 자극을 일으킴')}
+        ${area('ghs.precautionary_statements', '예방조치문구 (한 줄에 하나)', 5, 'lines', '예: P280 보호장갑·보안경을 착용하시오.')}
       </div>
-    </div>
+    </details>
 
-    ${a.notes && a.notes.length ? `<div class="sblock"><div class="sec-head">AI 참고 사항</div><ul style="margin:0 0 0 18px;font-size:12.5px;color:var(--slate-600);line-height:1.7">${a.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+    <details class="sacc" id="accMgmt">
+      <summary>
+        <span class="acc-left">관리요령 내용</span>
+        <span class="acc-badges">
+          <span class="acc-badge ok">6개 중 ${mgmtFilled}개 채움</span>
+          ${mgmtMissing > 0 ? `<span class="acc-badge warn">${mgmtMissing}개 미기재</span>` : ''}
+        </span>
+      </summary>
+      <div class="acc-body">
+        <div class="hint" style="margin-bottom:8px;display:block">아래 관리요령 만들기에 그대로 쓰입니다.</div>
+        <div class="fields">
+          ${area('management.handling', '취급 시 주의사항 (한 줄에 하나)', 4, 'lines')}
+          ${area('management.ppe', '적정 보호구 (한 줄에 하나)', 3, 'lines', '예: 보안경 / 방독마스크 / 보호장갑')}
+          ${area('management.first_aid_eye', '응급조치 — 눈', 2, 'text')}
+          ${area('management.first_aid_skin', '응급조치 — 피부', 2, 'text')}
+          ${area('management.first_aid_inhale', '응급조치 — 흡입', 2, 'text')}
+          ${area('management.first_aid_ingest', '응급조치 — 섭취', 2, 'text')}
+          ${area('management.first_aid_supplement', '응급조치 — 추가/보충 (16항 등)', 2, 'text')}
+          ${area('management.fire_media', '소화제', 2, 'text')}
+          ${area('management.fire_media_avoid', '사용금지 소화제', 2, 'text')}
+          ${area('management.fire_method', '화재 시 대처방법', 2, 'text')}
+          ${area('management.spill', '누출 사고 시 대처 (한 줄에 하나)', 3, 'lines')}
+          ${area('management.storage', '저장 방법 (한 줄에 하나)', 3, 'lines')}
+          ${area('management.disposal', '폐기 방법 (한 줄에 하나)', 2, 'lines')}
+        </div>
+      </div>
+    </details>
+
+    ${a.notes && a.notes.length ? `<details class="sacc" id="accNotes">
+      <summary>
+        <span class="acc-left">AI 참고 사항</span>
+        <span class="acc-badges"><span class="acc-badge">${a.notes.length}건</span></span>
+      </summary>
+      <div class="acc-body">
+        <ul style="margin:0 0 0 18px;font-size:12.5px;color:var(--slate-600);line-height:1.7">${a.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+      </div>
+    </details>` : ''}
   `;
+
+  const toggleAllBtn = $('btnToggleAllAcc');
+  if (toggleAllBtn) {
+    const syncToggleLabel = () => {
+      const accs = Array.from(document.querySelectorAll('#summary details.sacc'));
+      const allOpen = accs.length > 0 && accs.every(d => d.open);
+      toggleAllBtn.textContent = allOpen ? '전체 접기' : '전체 펼치기';
+    };
+    syncToggleLabel();
+    toggleAllBtn.onclick = () => {
+      const accs = Array.from(document.querySelectorAll('#summary details.sacc'));
+      const allOpen = accs.length > 0 && accs.every(d => d.open);
+      accs.forEach(d => { d.open = !allOpen; });
+      syncToggleLabel();
+    };
+    document.querySelectorAll('#summary details.sacc').forEach(d => {
+      d.addEventListener('toggle', syncToggleLabel);
+    });
+  }
+
+  const outSum = $('outDataSummary');
+  if (outSum) {
+    outSum.style.display = 'flex';
+    outSum.innerHTML = `<span>입력 데이터 반영됨 · 구성성분 <b>${subsCount}개</b> · 그림문자 <b>${picCount}개</b> · 관리요령 <b>${mgmtFilled}/6항</b></span>`
+      + `<button type="button" class="btn small" id="btnEditInputs">입력 수정하기</button>`;
+    const editBtn = $('btnEditInputs');
+    if (editBtn) {
+      editBtn.onclick = () => {
+        const ghsAcc = $('accGhs');
+        if (ghsAcc) { ghsAcc.open = true; ghsAcc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      };
+    }
+  }
 
   // 그림문자 토글
   $('ghsChips').addEventListener('click', e => {
@@ -1476,7 +1738,10 @@ async function doSearch() {
   if (!q) return;
   const out = $('searchOut');
   const local = localSearch(q);
-  out.innerHTML = `<div class="excerpts">${local.length ? local.map(x => `<div class="excerpt">${x.html}<span class="src">${x.src}</span></div>`).join('') : '<div class="muted">원문에서 이 단어를 찾지 못했습니다. AI에게 질문으로 물어봅니다.</div>'}</div><div id="aiAnswer"><div class="muted" style="margin-top:8px">AI가 원문을 읽고 정리 중…</div></div>`;
+  const excerptBlock = local.length
+    ? `<details class="excerpts-acc"><summary>▸ 원문 발췌 보기 (${local.length}건 · 눌러서 펼치기)</summary><div class="excerpts">${local.map(x => `<div class="excerpt">${x.html}<span class="src">${x.src}</span></div>`).join('')}</div></details>`
+    : `<div class="muted" style="margin-top:8px">원문에서 이 단어를 직접 찾지 못했습니다.</div>`;
+  out.innerHTML = `<div id="aiAnswer"><div class="muted" style="margin-top:8px">AI가 원문을 읽고 정리 중…</div></div>${excerptBlock}`;
   if (!API_BASE || !S.text) { $('aiAnswer').innerHTML = ''; return; }
   try {
     const res = await postJSON({ type: 'msds_search', text: S.text.slice(0, 100000), question: q }, 120000);

@@ -2136,10 +2136,10 @@ async function drawNotice() {
   let s = 1.44;
   for (; s > 0.62; s -= 0.03) {
     const end = layoutNotice(cv, o, s, true, 0);
-    if (end <= 297 - 15) break;
+    if (end <= 297 - 18) break;
   }
   const baseEnd = layoutNotice(cv, o, s, true, 0);
-  const extraY = Math.max(0, (297 - 16) - baseEnd);
+  const extraY = Math.max(0, (297 - 19) - baseEnd);
   const endY = layoutNotice(cv, o, s, false, extraY);
   if (297 - (endY || 0) >= 5) drawMark(cv, { W: 210, H: 297, dpi: 300 });
   $('noticePreview').style.display = 'block';
@@ -2161,8 +2161,8 @@ function layoutNotice(cv, o, s, dry, extraY) {
   if (!dry) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
 
   const ex = Math.max(0, extraY || 0);
-  const secGap = Math.min(7.5, ex * 0.11);
-  const padBonus = Math.min(3.5, ex * 0.045);
+  const secGap = Math.min(4.5, ex / 11.5);
+  const padBonus = Math.min(2.2, ex / 14);
 
   const t = (str, x, y, size, weight, color, align) => {
     if (dry) return;
